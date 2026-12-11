@@ -301,6 +301,7 @@ window.FBDB=function(){
 async function fbImportar(files){
   const fs=ONDB&&ONDB.fs;if(!fs){toast('Primero entra con tu cuenta');return}
   const viajes={},borrar=new Set();let cat=null;
+  files=[...files].sort((a,b)=>(/\.json$/i.test(b.name)?1:0)-(/\.json$/i.test(a.name)?1:0));
   for(const f of files){const t=await f.text();
     if(/\.json$/i.test(f.name)||/^\s*[{[]/.test(t)){const o=JSON.parse(t);(o.viajes||o).forEach(v=>{if(v&&v.id)viajes[v.id]=v});if(o.catalogo)cat=o.catalogo}
     else{const wb=XLSX.read(t,{type:'string'});const R=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true});
