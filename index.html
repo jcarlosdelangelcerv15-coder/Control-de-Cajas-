@@ -280,6 +280,9 @@ td.dc .pts{display:none}
 .pgr{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}.pcard{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .pcard .ph{display:flex;align-items:center;gap:8px;margin-bottom:6px}.pcard .ph b{font-size:15px}.pcard .pt{color:var(--soft);font-size:12.5px;margin-right:auto}.hb.sm{font-size:12px;padding:3px 10px}
 .pcard .pr{display:flex;justify-content:space-between;font-size:13px;padding-top:4px;border-top:1px solid #f0f2f5}.pcard .pc{font-size:11.5px;color:var(--soft);padding-bottom:4px}
+
+.rol{display:inline-flex;gap:3px;margin-right:6px}.rol button{width:30px;height:30px;border:1px solid var(--line);background:#fff;border-radius:7px;font-size:15px;color:var(--ink);cursor:pointer;padding:0}
+.chr .chl{flex:1}
 </style><link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png">
@@ -303,7 +306,7 @@ td.dc .pts{display:none}
 </style>
 <script>
 /* Firebase: misma interfaz que usa la app (collection/onSnapshot, doc/set) */
-window.APPV='1796976757';
+window.APPV='1796997953';
 (function(){function chk(){if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(!t||t===window.APPV)return;const k='appv_'+t;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+t)}).catch(()=>{})}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(chk,5*60*1000)})();
 window.FBDB=function(){
@@ -377,7 +380,7 @@ document.addEventListener('click',e=>{if(e.target&&e.target.id==='fbOut'){if(con
  <div id="info"></div>
  <div class="sheet"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
  <div class="pager" id="pager"></div>
- <details class="more" id="more"><summary>Más: placas de tractos, respaldo <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 11-dic 02:20</span></summary><div id="moreB"></div></details>
+ <details class="more" id="more"><summary>Más: placas de tractos, respaldo <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 11-dic 08:15</span></summary><div id="moreB"></div></details>
 </main>
 <div class="toast" id="toast"></div>
 <script id="datos" type="application/json">null</script>
@@ -702,21 +705,21 @@ function relDatos(){const A=DB.viajes.filter(activo),now=Date.now(),des=relNum('
  return {plan,asig,libres:libres.sort((a,b)=>(a.libre??9e15)-(b.libre??9e15)),des}}
 function hDif(ms){const h=Math.round(Math.abs(ms)/HR);return h<1?'menos de 1 h':h+' h'}
 const dtl=ms=>{const d=new Date(ms),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`};
-let CHE=new Set();
+let CHE=new Set(),ROLV=[];
 const hCorta=ms=>{const d=new Date(ms),h=new Date(),z=n=>String(n).padStart(2,'0'),hm=z(d.getHours())+':'+z(d.getMinutes());const dd=Math.round((new Date(d.toDateString())-new Date(h.toDateString()))/864e5);return dd===0?'hoy '+hm:dd===1?'mañana '+hm:dd===-1?'ayer '+hm:['dom','lun','mar','mié','jue','vie','sáb'][d.getDay()]+' '+d.getDate()+' · '+hm};
 function choferesHTML(L){const now=Date.now(),CH=RELC().ch||{};const en=new Set(L.map(d=>d.op.trim().toLowerCase()));
- const ord=[...L].sort((a,b)=>(b.arriba-a.arriba)||(a.arriba?(a.free||0)-(b.free||0):(a.free??9e15)-(b.free??9e15)));
- const row=d=>{const k=d.op.trim().toLowerCase(),c=CH[k]||{},ab=CHE.has(k);let st,cl='';
+ const ord0=[...L].sort((a,b)=>(b.arriba-a.arriba)||(a.arriba?(a.free||0)-(b.free||0):(a.free??9e15)-(b.free??9e15)));const ROL=RELC().rol||[];const ix=d=>{const i=ROL.indexOf(d.op.trim().toLowerCase());return i<0?1e6:i};const ord=ROL.length?ord0.map((d,i)=>[d,i]).sort((x,y)=>(ix(x[0])-ix(y[0]))||(x[1]-y[1])).map(x=>x[0]):ord0;ROLV=ord.map(d=>d.op.trim().toLowerCase());
+ const row=(d,i)=>{const k=d.op.trim().toLowerCase(),c=CH[k]||{},ab=CHE.has(k);let st,cl='';
   if(d.arriba){if(d.free&&d.free>now)st='Llega '+hCorta(d.free);else{st='En Sinter'+(d.free&&now-d.free>=36e5?' · espera '+hDif(now-d.free):'');cl='okt'}}
   else if(d.desc){st='Descansa'+(d.free?' · hasta '+hCorta(d.free):' · ¿hasta cuándo?');cl='pct'}
   else if(d.free)st='Llega '+hCorta(d.free)+(c.t?' ✎':'');else{st='Sin hora';cl='pct'}
-  return `<div class="chr"><div class="chl"><b>${esc(d.op)}</b>${d.uni?`<span class="mut"> · ${esc(d.uni)}</span>`:''}<div class="chs ${cl}">${st}</div></div><button class="che" data-che="${esc(k)}" title="Cambiar">${ab?'Cerrar':'Cambiar'}</button></div>
+  return `<div class="chr"><div class="chl"><span class="mut" style="font-weight:700;margin-right:4px">${i+1}.</span><b>${esc(d.op)}</b>${d.uni?`<span class="mut"> · ${esc(d.uni)}</span>`:''}<div class="chs ${cl}">${st}</div></div><span class="rol"><button data-rol="${esc(k)}" data-rd="-1" title="Subir">↑</button><button data-rol="${esc(k)}" data-rd="1" title="Bajar">↓</button></span><button class="che" data-che="${esc(k)}" title="Cambiar">${ab?'Cerrar':'Cambiar'}</button></div>
   ${ab?`<div class="chx"><div class="mut" style="margin-bottom:6px">${esc(d.donde)}</div><div class="rlb" style="align-items:center;margin:0"><select data-chs="${esc(k)}" data-chn="${esc(d.op)}"><option value="">Automático (cita + 14 h)</option>${[['camino','Va en camino'],['sinter','Ya está en Sinter'],['descansa','Descansa / Zacatecas']].map(([v,t])=>`<option value="${v}"${c.st===v?' selected':''}>${t}</option>`).join('')}</select>
   <input type="datetime-local" data-cht="${esc(k)}" data-chn="${esc(d.op)}" value="${esc(c.t||'')}">${c.st||c.t?`<button data-chr="${esc(k)}">Quitar cambio</button>`:''}${c.m?`<button data-chd="${esc(k)}">Quitar de la lista</button>`:''}</div></div>`:''}`};
  const otros=(DB.operadores||[]).map(o=>o.nombre).filter(n=>n&&!en.has(n.trim().toLowerCase()));
- return `<section class="rs"><h3>Choferes <span>${L.length}</span></h3>${ord.map(row).join('')||'<p class="note">Ninguno con viaje activo</p>'}
+ return `<section class="rs"><h3>Choferes · orden de salida <span>${L.length}</span></h3>${ord.map(row).join('')||'<p class="note">Ninguno con viaje activo</p>'}
  <div class="rlb" style="margin-top:10px;align-items:center"><input id="chAdd" list="dlChA" placeholder="+ Agregar chofer (o comodín)" style="font-size:14px;padding:7px;border-radius:8px;border:1px solid var(--line);flex:1 1 150px;min-width:0"><datalist id="dlChA">${otros.map(n=>`<option value="${esc(n)}">`).join('')}</datalist><input id="chAddT" placeholder="Tracto" style="font-size:14px;padding:7px;border-radius:8px;border:1px solid var(--line);width:70px;min-width:0"><button id="chAddB">Agregar</button></div>
- <p class="note" style="margin-top:8px">Horas aprox.: cita en planta + 14 h. Toca «Cambiar» si hay retraso o descanso.</p></section>`}
+ <p class="note" style="margin-top:8px">Acomoda el orden de salida con ↑↓. Horas aprox.: cita en planta + 14 h. Toca «Cambiar» si hay retraso o descanso.</p>${(RELC().rol||[]).length?'<div class="rlb"><button data-rolx="1">Volver al orden automático</button></div>':''}</section>`}
 function pintaRel(){const R=RELC(),{plan,asig,libres,des}=relDatos();
  const inp=(k,t)=>`<label>${t}<input type="number" min="0" step="0.5" inputmode="decimal" data-rel="${k}" value="${R[k]??''}" placeholder="por confirmar" class="${R[k]===''||R[k]==null?'pc':''}"></label>`;
  const falta=[viajeH({cliente:'Denso'})==null&&'viaje a Denso',viajeH({cliente:'JAC'})==null&&'viaje a JAC',des==null&&'descanso'].filter(Boolean);
@@ -751,6 +754,8 @@ function pintaRel(){const R=RELC(),{plan,asig,libres,des}=relDatos();
  $('#kpi').querySelectorAll('[data-chr]').forEach(x=>x.onclick=()=>{const C2=CHs(),k=x.dataset.chr;if(C2[k]&&C2[k].m)C2[k]={m:true,n:C2[k].n};else delete C2[k];guardar();setTimeout(pintaRel,0)});
  $('#kpi').querySelectorAll('[data-chd]').forEach(x=>x.onclick=()=>{delete CHs()[x.dataset.chd];guardar();setTimeout(pintaRel,0)});
  if($('#chAddB'))$('#chAddB').onclick=()=>{const n=$('#chAdd').value.trim(),t=$('#chAddT').value.trim();if(!n){toast('Escribe el nombre del chofer');return}CHs()[n.toLowerCase()]={m:true,n,uni:t};guardar();setTimeout(pintaRel,0)};
+ $('#kpi').querySelectorAll('[data-rolx]').forEach(x=>x.onclick=()=>{delete RELC().rol;guardar();pintaRel()});
+ $('#kpi').querySelectorAll('[data-rol]').forEach(x=>x.onclick=()=>{const k=x.dataset.rol,d=+x.dataset.rd,A=[...ROLV],i=A.indexOf(k),j=i+d;if(i<0||j<0||j>=A.length)return;[A[i],A[j]]=[A[j],A[i]];RELC().rol=A;guardar();pintaRel()});
  $('#kpi').querySelectorAll('[data-che]').forEach(x=>x.onclick=()=>{const k=x.dataset.che;CHE.has(k)?CHE.delete(k):CHE.add(k);pintaRel()});
  $('#kpi').querySelectorAll('[data-rlm]').forEach(b=>b.onclick=()=>{RELC().modo=b.dataset.rlm;guardar();setTimeout(pintaRel,0)});
  $('#kpi').querySelectorAll('[data-rel]').forEach(i=>i.onchange=()=>{const x=i.value.trim();RELC()[i.dataset.rel]=x===''?'':+x;guardar();setTimeout(pintaRel,0)});
