@@ -355,7 +355,7 @@ document.addEventListener('click',e=>{if(e.target&&e.target.id==='fbOut'){if(con
  <div id="info"></div>
  <div class="sheet"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
  <div class="pager" id="pager"></div>
- <details class="more" id="more"><summary>Más: placas de tractos, respaldo <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 10-dic 23:25</span></summary><div id="moreB"></div></details>
+ <details class="more" id="more"><summary>Más: placas de tractos, respaldo <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 10-dic 23:30</span></summary><div id="moreB"></div></details>
 </main>
 <div class="toast" id="toast"></div>
 <script id="datos" type="application/json">null</script>
@@ -764,7 +764,7 @@ function pintaPap(){const A=DB.viajes.filter(activo).map(papFila).filter(Boolean
  <div class="pwrap"><table class="ptab"><thead><tr><th>Caja</th>${PCOL.map(([,n,q])=>`<th>${n}<div style="font-weight:500">${q}</div></th>`).join('')}</tr></thead><tbody>${grupos.filter(g=>g[1].length).map(([t,L])=>`<tr class="gr"><td colspan="${PCOL.length+1}">${t} (${L.length})</td></tr>`+L.map(fila).join('')).join('')}</tbody></table></div><div class="pmov">${mov}</div></div>`;
  $('#kpi').querySelectorAll('[data-pcp]').forEach(b=>b.onclick=()=>copiar(b.dataset.pcp));
  $('#kpi').querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{const v=VID(b.dataset.pid);if(!v)return;const k=b.dataset.pk,dx=!!b.dataset.pdx;const D=dx?(v.dx=v.dx||{}):(v.d=v.d||{});const L=dx?dxLista(v):docsDe(v);const n=(L.find(x=>x[0]===k)||[])[1]||k;v.hist=v.hist||[];
-   if(D[k]){if(!confirmar('pq'+k+v.id,`¿Quitar «${n}» de la ${v.caja}?`))return;delete D[k];if(v.ts)delete v.ts[(dx?'Expo':v.sent)+':'+k];v.hist.push({t:ahora(),x:`${dx?'Expo (adelantado)':v.sent}: quitó ${n}`})}
+   if(D[k]){delete D[k];if(v.ts)delete v.ts[(dx?'Expo':v.sent)+':'+k];v.hist.push({t:ahora(),x:`${dx?'Expo (adelantado)':v.sent}: quitó ${n}`})}
    else{D[k]=ahora();stamp(v,(dx?'Expo':v.sent)+':'+k);v.hist.push({t:ahora(),x:`${dx?'Expo (adelantado)':v.sent}: ${n} listo`});toast(`${v.caja}: ${n} ✓`)}
    guardar();setTimeout(pintaPap,0)})}
 
@@ -900,10 +900,10 @@ $('#tb').addEventListener('change',e=>{const el=e.target,tr=el.closest('tr[data-
   const act=DB.viajes.filter(activo);$('#cnt').textContent=$('#cnt').textContent.replace(/Hoy: .*$/,`Hoy: ${act.filter(x=>x.sent==='Impo'&&!cruzado(x)).length} impos, ${act.filter(transito).length} en tránsito, ${act.filter(enPlanta).length} en planta, ${act.filter(x=>x.sent==='Expo').length} expos`)});
 $('#tb').addEventListener('click',e=>{const tr=e.target.closest('tr[data-id]');if(!tr)return;const v=VID(tr.dataset.id);
   if(e.target.closest('[data-dx]')){const k=e.target.closest('[data-dx]').dataset.dx;v.dx=v.dx||{};v.hist=v.hist||[];const n=(dxLista(v).find(x=>x[0]===k)||[])[1];
-    if(v.dx[k]){if(!confirmar('dxq'+k+v.id,`¿Quitar «${n}» de la ${v.caja}?`))return;delete v.dx[k];if(v.ts)delete v.ts['Expo:'+k];v.hist.push({t:ahora(),x:`Expo (adelantado): quitó ${n}`})}else{v.dx[k]=ahora();stamp(v,'Expo:'+k);v.hist.push({t:ahora(),x:`Expo (adelantado): ${n} listo`});toast(`${v.caja}: ${n} ✓ (papeles de la expo)`)}
+    if(v.dx[k]){delete v.dx[k];if(v.ts)delete v.ts['Expo:'+k];v.hist.push({t:ahora(),x:`Expo (adelantado): quitó ${n}`})}else{v.dx[k]=ahora();stamp(v,'Expo:'+k);v.hist.push({t:ahora(),x:`Expo (adelantado): ${n} listo`});toast(`${v.caja}: ${n} ✓ (papeles de la expo)`)}
     guardar();pintar();return}
   if(e.target.closest('[data-dk]')){const k=e.target.closest('[data-dk]').dataset.dk;v.d=v.d||{};v.hist=v.hist||[];
-    {const n0=(docsDe(v).find(x=>x[0]===k)||[])[1];if(v.d[k]){if(!confirmar('dkq'+k+v.id,`¿Quitar «${n0}» de la ${v.caja}?`))return}else if((v.sent==='Expo'&&MOVK.includes(k))||k==='cruzo'){if(!confirmar('dk'+k+v.id,`¿Marcar «${n0}» en la ${v.caja}?`))return}}
+    {const n0=(docsDe(v).find(x=>x[0]===k)||[])[1];if(v.d[k]){if(((v.sent==='Expo'&&MOVK.includes(k))||k==='cruzo')&&!confirmar('dkq'+k+v.id,`¿Quitar «${n0}» de la ${v.caja}?`))return}else if((v.sent==='Expo'&&MOVK.includes(k))||k==='cruzo'){if(!confirmar('dk'+k+v.id,`¿Marcar «${n0}» en la ${v.caja}?`))return}}
     if(v.d[k]){delete v.d[k];if(v.ts)delete v.ts[v.sent+':'+k]}else{v.d[k]=ahora();stamp(v,v.sent+':'+k);if(k==='sin'){v.ubic='Patio Sinter'}if(k==='prog'&&!v.cruceF){EXP.add(v.id);setTimeout(()=>toast('Pon la fecha y hora en que Mario se comprometió a cruzarla'),400)}const n=(docsDe(v).find(x=>x[0]===k)||[])[1];v.hist.push({t:ahora(),x:`${v.sent}: ${n} listo`});{const sig=docsDe(v).find(([kk])=>!v.d[kk]);toast(`${v.caja}: ${n} ✓${sig?' · sigue: '+sig[1]:' · todo listo'}`)}
       if(k==='cruzo'){v.cruzo=hoyISO();if(v.sent==='Expo'){v.estatus='Cruzó expo';v.ubic='Yarda Pan American';toast(`Caja ${v.caja}: cruzó la expo. Sale de Hoy (queda en Histórico)`)}else{v.ubic='Patio Sinter';v.estatus='En ruta';toast(`Caja ${v.caja}: cruzó a México`)}}}
     guardar();pintar();return}
