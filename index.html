@@ -267,6 +267,15 @@ td.st{min-width:210px;max-width:280px;padding:6px 8px!important}
 .dk.sm{font-size:11.5px;padding:2px 8px;border-radius:5px;background:#eef1f5;border:0;color:#3a4458;font-weight:500;line-height:18px}
 .dk.sm:hover{background:#e2e8f3;color:var(--acc)}
 td.dc .pts{display:none}
+
+/* corte semanal */
+.cor .cgr{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-bottom:14px}.ct1{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column}.ct1 b{font-size:26px;letter-spacing:-.02em}.ct1 span{font-size:12px;color:var(--soft)}
+.cwt{font-weight:700;font-size:13px;margin:0 0 8px}.cwk{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:14px;display:flex;gap:6px;align-items:flex-end;flex-wrap:wrap}.cwk .cwt{width:100%}
+.cwb{flex:1;min-width:34px;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:2px;border-radius:6px}.cwb.on{background:#eef2fb}.cwv{font-size:12px;font-weight:700}.cwl{font-size:10.5px;color:var(--soft)}
+.cwbar{width:22px;display:flex;flex-direction:column-reverse;border-radius:4px;overflow:hidden}.cwbar i{background:#2456c8;display:block;min-height:0}.cwbar i.j{background:#d9730d}
+.ctw{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:auto}.ctab{width:100%;border-collapse:collapse;font-size:13px}.ctab th{text-align:left;font-size:11.5px;color:var(--soft);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line)}.ctab td{padding:7px 10px;border-bottom:1px solid #f0f2f5;white-space:nowrap}
+.ctab .ca{color:#0e8a9a;font-weight:600;font-size:12px}.ctab .cc{color:#17855a;font-weight:600;font-size:12px}.ctab .cx{color:#9aa3b2;font-size:12px}
+@media (max-width:600px){.cor .cgr{grid-template-columns:repeat(3,1fr);gap:6px}.ct1{padding:7px 9px}.ct1 b{font-size:20px}.ct1 span{font-size:11px}}
 </style><link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png">
@@ -337,7 +346,7 @@ document.addEventListener('click',e=>{if(e.target&&e.target.id==='fbOut'){if(con
 <header><h1><img src="icons/icon-192.png" class="hlogo" alt="">Control de cajas</h1><input id="q" placeholder="Buscar caja, tracto u operador…" autocomplete="off"><span class="sp"></span><span id="saved" style="font-size:12px;opacity:.85"></span>
 <button class="hb" id="bGT">Pegar lista de GT</button><button class="hb p" id="bNew">+ Caja</button></header>
 <main>
- <div class="bar"><div class="seg" id="seg"><button data-f="act" class="on">Hoy</button><button data-f="I">Impos</button><button data-f="T">En tránsito</button><button data-f="P">En planta</button><button data-f="E">Expos</button><button data-f="all">Histórico</button><button data-f="mov">Movimientos</button><button data-f="pap">Papeles</button><button data-f="res">Resumen</button><button data-f="rel">Relevos</button><button data-f="kpi">Indicadores</button></div>
+ <div class="bar"><div class="seg" id="seg"><button data-f="act" class="on">Hoy</button><button data-f="I">Impos</button><button data-f="T">En tránsito</button><button data-f="P">En planta</button><button data-f="E">Expos</button><button data-f="all">Histórico</button><button data-f="mov">Movimientos</button><button data-f="pap">Papeles</button><button data-f="res">Resumen</button><button data-f="cor">Corte semanal</button><button data-f="rel">Relevos</button><button data-f="kpi">Indicadores</button></div>
  <span class="cnt" id="cnt"></span></div>
  <div id="nc" class="panel" hidden><b>Agregar caja nueva</b> <span class="note">Llena todo. No se guarda nada hasta que le des «Agregar».</span>
   <div class="ncg"><label>Número de caja<input id="ncC" inputmode="numeric" placeholder="ej. 536109"></label>
@@ -361,7 +370,7 @@ document.addEventListener('click',e=>{if(e.target&&e.target.id==='fbOut'){if(con
  <div id="info"></div>
  <div class="sheet"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
  <div class="pager" id="pager"></div>
- <details class="more" id="more"><summary>Más: placas de tractos, respaldo <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 10-dic 23:45</span></summary><div id="moreB"></div></details>
+ <details class="more" id="more"><summary>Más: placas de tractos, respaldo <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 10-dic 23:55</span></summary><div id="moreB"></div></details>
 </main>
 <div class="toast" id="toast"></div>
 <script id="datos" type="application/json">null</script>
@@ -791,7 +800,7 @@ function rerow(v){const rows=[...document.querySelectorAll(`#tb tr[data-id="${v.
 const citaFutura=v=>!!v.citaF&&(v.citaF>hoyISO()||(!!v.citaH&&citaMs(v)>Date.now()));
 function autoCorrige(){let n=0;const now=Date.now();DB.viajes.forEach(v=>{if(v.sent!=='Expo'||!puedeRegresar(v)||!citaFutura(v))return;const c=citaMs(v);delete v.salOK;
   regresaTransito(v,true);v.hist.push({t:ahora(),x:`Corrección automática: se había marcado «salió de planta» antes de su cita (${fHora(c)}). Regresa a tránsito.`});n++});return n}
-function pintar(){if(DB&&DB.viajes){const n=autoCorrige();if(n){guardar();setTimeout(()=>toast(n===1?'Corregí una caja que se había pasado a EXPO antes de su cita':`Corregí ${n} cajas que se habían pasado a EXPO antes de su cita`),300)}}const K=F==='kpi'||F==='res'||F==='rel'||F==='pap'||F==='mov';pintaDonde(K);$('#kpi').hidden=!K;document.querySelector('.sheet').hidden=K;$('#agenda').hidden=K;pintaAlertas();if($('#pager'))$('#pager').hidden=K;if(K){F==='res'?pintaRes():F==='rel'?pintaRel():F==='pap'?pintaPap():F==='mov'?pintaMov():pintaKPI();return}
+function pintar(){if(DB&&DB.viajes){const n=autoCorrige();if(n){guardar();setTimeout(()=>toast(n===1?'Corregí una caja que se había pasado a EXPO antes de su cita':`Corregí ${n} cajas que se habían pasado a EXPO antes de su cita`),300)}}const K=F==='kpi'||F==='res'||F==='rel'||F==='pap'||F==='mov'||F==='cor';pintaDonde(K);$('#kpi').hidden=!K;document.querySelector('.sheet').hidden=K;$('#agenda').hidden=K;pintaAlertas();if($('#pager'))$('#pager').hidden=K;if(K){F==='cor'?pintaCor():F==='res'?pintaRes():F==='rel'?pintaRel():F==='pap'?pintaPap():F==='mov'?pintaMov():pintaKPI();return}
   const L=filas();const P=200,pags=Math.max(1,Math.ceil(L.length/P));PG=Math.min(PG,pags-1);const vis=L.slice(PG*P,PG*P+P);
   $('#th').innerHTML=`<tr>${COLS.map(([k,n,t])=>`<th data-o="${['ro','fz','menu','ie'].includes(t)?'':k}" class="${k==='caja'?'c0':''}">${n}${ORD.k===k?(ORD.d>0?' ▲':' ▼'):''}</th>`).join('')}</tr>`;
   let H='';if(F==='act'&&!ORD.k){let g='';vis.forEach(v=>{const e=sub(v);if(e!==g){g=e;H+=`<tr class="grp g${e}"><td colspan="${COLS.length}"><span class="gd ${e}"></span>${GRP[e]} <span class="gn">${vis.filter(x=>sub(x)===e).length}</span></td></tr>`}H+=filaHTML(v)})}else H=vis.map(filaHTML).join('');
@@ -818,7 +827,7 @@ function alertas(){const A=[],now=Date.now();DB.viajes.filter(activo).forEach(v=
   if(e==='P'&&t['P:lleg']){const h=(now-t['P:lleg'])/HR;if(h>=24)A.push([1,v,`Lleva ${hTxt(h)} en planta sin salir.`])}
   if((e==='I'||e==='T')&&citaMs(v)&&citaMs(v)<now)A.push([2,v,`La cita era ${fF(v.citaF)}${v.citaH?' '+v.citaH:''} y la caja no ha llegado a planta.`]);
  });return A.sort((a,b)=>b[0]-a[0])}
-function pintaAlertas(){const el=$('#alertas');if(!el)return;if(F==='kpi'||F==='res'||F==='rel'||F==='pap'||F==='mov'||F==='all'){el.innerHTML='';return}const A=alertas();
+function pintaAlertas(){const el=$('#alertas');if(!el)return;if(F==='kpi'||F==='res'||F==='rel'||F==='pap'||F==='mov'||F==='cor'||F==='all'){el.innerHTML='';return}const A=alertas();
  el.innerHTML=A.length?`<div class="alr"><b>⚠ ${A.length} ${A.length===1?'cosa por revisar':'cosas por revisar'}</b>${A.map(([n,v,t])=>`<button class="al n${n}" data-q="${esc(v.caja)}"><b>${esc(v.caja)}</b> ${esc(v.cliente||'')} · ${esc(t)}</button>`).join('')}</div>`:'';
  el.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>irACaja(b.dataset.q))}
 function prom(L){return L.length?L.reduce((a,b)=>a+b,0)/L.length:null}
@@ -1005,6 +1014,34 @@ function pintaHcr(){const el=$('#hcr');if(!el)return;if(F!=='all'||Q.trim()){el.
 const MESX={ene:0,feb:1,mar:2,abr:3,may:4,jun:5,jul:6,ago:7,sep:8,sept:8,oct:9,nov:10,dic:11};
 function msHist(h){if(h.ms)return h.ms;const m=String(h.t||'').toLowerCase().match(/(\d{1,2})\s+([a-z]+)\.?,?\s+(\d{1,2}):(\d{2})\s*(a|p)?/);if(!m||MESX[m[2]]==null)return null;let hh=+m[3];if(m[5]==='p'&&hh<12)hh+=12;if(m[5]==='a'&&hh===12)hh=0;
  const now=new Date();let d=new Date(now.getFullYear(),MESX[m[2]],+m[1],hh,+m[4]);if(d-now>2*864e5)d.setFullYear(d.getFullYear()-1);return d.getTime()}
+
+/* Corte semanal (11-dic) */
+let CORD=null;
+function lunesDe(iso){const d=new Date(iso+'T12:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return d}
+function isoD(d){const z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`}
+function semanaDe(lun){const a=isoD(lun),f=new Date(lun);f.setDate(f.getDate()+6);const b=isoD(f);
+ const V=DB.viajes.filter(v=>v.citaF&&v.citaF>=a&&v.citaF<=b);const d0=lun.getTime()-12*36e5,d1=d0+7*864e5;
+ const nov=[];DB.viajes.forEach(v=>(v.hist||[]).forEach(h=>{if(!h.nov)return;const ms=msHist(h);if(ms&&ms>=d0&&ms<d1)nov.push([ms,v,h])}));
+ const can=V.filter(v=>v.estatus==='Cancelada'),act=V.filter(activo),cer=V.filter(v=>!activo(v)&&v.estatus!=='Cancelada');
+ return {a,b,V,nov,can,act,cer,De:V.filter(v=>v.cliente==='Denso').length,Ja:V.filter(v=>v.cliente==='JAC').length}}
+function pintaCor(){if(!CORD)CORD=hoyISO();const lun=lunesDe(CORD),S=semanaDe(lun);
+ const M=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],fd=iso=>{const d=new Date(iso+'T12:00');return d.getDate()+' '+M[d.getMonth()]},DS=['dom','lun','mar','mié','jue','vie','sáb'];
+ const W=[];for(let k=7;k>=0;k--){const l=new Date(lun);l.setDate(l.getDate()-7*k);const x=semanaDe(l);W.push([l,x])}const mx=Math.max(1,...W.map(([,x])=>x.V.length-x.can.length));
+ const tile=(n,l,c)=>`<div class="ct1"${c?` style="border-top:3px solid ${c}"`:''}><b>${n}</b><span>${l}</span></div>`;
+ const L=[...S.V].sort((x,y)=>(x.citaF+(x.citaH||'')).localeCompare(y.citaF+(y.citaH||'')));
+ const est=v=>v.estatus==='Cancelada'?'<span class="cx">Cancelada</span>':activo(v)?`<span class="ca">${esc(ETN[etapa(v)]||'')}</span>`:'<span class="cc">Cerrada</span>';
+ $('#kpi').innerHTML=`<div class="res cor"><div class="rh"><h2>Corte semanal</h2><span class="rb"><button class="hb" data-cw="-7">‹</button><input type="date" id="corD" value="${CORD}" style="font-size:15px;padding:5px 8px;border-radius:8px;border:1px solid var(--line)"><button class="hb" data-cw="7">›</button><button class="hb" id="corCp">Copiar corte</button><button class="hb" id="corX">Descargar Excel</button></span></div>
+ <p class="note" style="margin:0 0 10px">Semana del lunes ${fd(S.a)} al domingo ${fd(S.b)} · cuenta las cajas por su fecha de cita.</p>
+ <div class="cgr">${tile(S.V.length-S.can.length,'Viajes de la semana')}${tile(S.De,'Denso','#2456c8')}${tile(S.Ja,'JAC','#d9730d')}${tile(S.cer.length,'Cerrados','#17855a')}${tile(S.act.length,'Siguen activos','#0e8a9a')}${tile(S.can.length,'Cancelados','#9aa3b2')}${tile(S.nov.length,'Novedades','#c0392b')}</div>
+ <div class="cwk"><div class="cwt">Últimas 8 semanas <span style="font-weight:500;color:var(--soft);font-size:12px">· <i style="display:inline-block;width:8px;height:8px;background:#2456c8;border-radius:2px"></i> Denso <i style="display:inline-block;width:8px;height:8px;background:#d9730d;border-radius:2px"></i> JAC · toca una semana para verla</span></div>${W.map(([l,x])=>{const n=x.V.length-x.can.length,dn=x.De,ja=x.Ja;return `<button class="cwb${isoD(l)===S.a?' on':''}" data-cl="${isoD(l)}" title="${n} viajes"><span class="cwv">${n}</span><span class="cwbar" style="height:${Math.round(70*n/mx)+2}px"><i style="flex:${dn}"></i><i class="j" style="flex:${ja}"></i></span><span class="cwl">${fd(isoD(l))}</span></button>`}).join('')}</div>
+ <div class="ctw"><table class="ctab"><thead><tr><th>Cita</th><th>Caja</th><th>Cliente</th><th>Operador</th><th>Tracto</th><th>Estado</th></tr></thead><tbody>${L.length?L.map(v=>`<tr><td>${DS[new Date(v.citaF+'T12:00').getDay()]} ${fd(v.citaF)}${v.citaH?' · '+esc(v.citaH):''}</td><td><button class="movc" data-mq="${esc(v.caja)}">${esc(v.caja||'—')}</button></td><td>${esc(v.cliente||'')}</td><td>${esc(v.operador||'')}</td><td>${esc(v.unidad||'')}</td><td>${est(v)}</td></tr>`).join(''):'<tr><td colspan="6" class="note" style="padding:14px">Sin cajas con cita esta semana.</td></tr>'}</tbody></table></div>
+ ${S.nov.length?`<div class="cwt" style="margin-top:14px">Novedades de la semana</div><div class="movl">${S.nov.sort((x,y)=>x[0]-y[0]).map(([ms,v,h])=>`<div class="movi n"><time>${DS[new Date(ms).getDay()]} ${new Date(ms).getDate()}</time><button class="movc" data-mq="${esc(v.caja)}">${esc(v.caja)}</button><div class="movt"><b>${esc(h.nov)}:</b> ${esc(h.x)}</div></div>`).join('')}</div>`:''}</div>`;
+ $('#kpi').querySelectorAll('[data-cw]').forEach(b=>b.onclick=()=>{const d=new Date(CORD+'T12:00');d.setDate(d.getDate()+(+b.dataset.cw));CORD=isoD(d);pintaCor()});
+ $('#kpi').querySelectorAll('[data-cl]').forEach(b=>b.onclick=()=>{CORD=b.dataset.cl;pintaCor()});
+ $('#corD').onchange=e=>{if(e.target.value){CORD=e.target.value;pintaCor()}};
+ $('#kpi').querySelectorAll('[data-mq]').forEach(b=>b.onclick=()=>{F='all';document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x.dataset.f==='all'));Q=b.dataset.mq;$('#q').value=Q;pintar();window.scrollTo(0,0)});
+ $('#corCp').onclick=()=>copiar(`Corte semanal ${fd(S.a)} al ${fd(S.b)}\n\nViajes: ${S.V.length-S.can.length} (Denso ${S.De} · JAC ${S.Ja})\nCerrados: ${S.cer.length}\nSiguen activos: ${S.act.length}${S.can.length?'\nCancelados: '+S.can.length:''}${S.nov.length?'\nNovedades: '+S.nov.length:''}\n\n`+L.filter(v=>v.estatus!=='Cancelada').map(v=>`${v.caja} ${v.cliente||''} · ${DS[new Date(v.citaF+'T12:00').getDay()]} ${fd(v.citaF)} · ${v.operador||'sin operador'} · ${activo(v)?ETN[etapa(v)]:'cerrada'}`).join('\n'));
+ $('#corX').onclick=()=>{const R=L.map(v=>({Cita:v.citaF,Hora:v.citaH||'',Caja:v.caja,Cliente:v.cliente||'',Operador:v.operador||'',Tracto:v.unidad||'',Permisionario:v.permisionario||'',Estado:v.estatus==='Cancelada'?'Cancelada':activo(v)?ETN[etapa(v)]:'Cerrada',Factura:v.fact||''}));const wb=XLSX.utils.book_new(),ws=XLSX.utils.json_to_sheet(R.length?R:[{Nota:'Sin cajas'}]);XLSX.utils.book_append_sheet(wb,ws,'Semana');XLSX.writeFile(wb,'Corte_semana_'+S.a+'.xlsx')}}
 let MOVD=null,MOVN=false;
 function pintaMov(){const z=n=>String(n).padStart(2,'0');const hoy=new Date();if(!MOVD)MOVD=`${hoy.getFullYear()}-${z(hoy.getMonth()+1)}-${z(hoy.getDate())}`;
  const d0=new Date(MOVD+'T00:00').getTime(),d1=d0+864e5;const E=[];
