@@ -355,7 +355,7 @@ document.addEventListener('click',e=>{if(e.target&&e.target.id==='fbOut'){if(con
  <div id="info"></div>
  <div class="sheet"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
  <div class="pager" id="pager"></div>
- <details class="more" id="more"><summary>Más: placas de tractos, respaldo <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 10-dic 23:15</span></summary><div id="moreB"></div></details>
+ <details class="more" id="more"><summary>Más: placas de tractos, respaldo <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 10-dic 23:20</span></summary><div id="moreB"></div></details>
 </main>
 <div class="toast" id="toast"></div>
 <script id="datos" type="application/json">null</script>
@@ -533,7 +533,7 @@ function celda(v,[k,,t,w]){
     return `<td class="dc"><div class="docs">${f[0]?`<button class="dk nx" data-dk="${f[0][0]}" title="Clic cuando esté listo">${esc(f[0][1])}</button>`:'<span class="todo">✓ Todo listo</span>'}${pts}<span class="prg">${hechos}/${L.length}</span><button class="mini" data-exp="1" title="Ver detalles y todos los pasos">${EXP.has(v.id)?'▴':'▾'}</button></div>${f.length>1?`<div class="pfal"><span class="pl">También faltan:</span>${f.slice(1).map(([k,n])=>`<button class="dk sm" data-dk="${k}">${esc(n)}</button>`).join('')}</div>`:''}</td>`}
   if(t==='ck')return `<td class="ck"><input type="checkbox" data-f="${k}"${v[k]?' checked':''}></td>`;
   if(t==='menu')return `<td><button class="mini" data-m="1" title="Más">⋯</button></td>`;
-  if(t==='cita')return `<td class="cita"><div class="mct">${v.citaF?citaTag(v)+' Cita '+['dom','lun','mar','mié','jue','vie','sáb'][new Date(v.citaF+'T12:00').getDay()]+' '+fF(v.citaF).replace(/-\d\d$/,'')+(v.citaH?' · '+v.citaH:''):'Sin cita'}</div><div class="c1">${citaTag(v)}<span class="dia">${v.citaF?['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'][new Date(v.citaF+'T12:00').getDay()]:''}</span><input type="date" required data-f="citaF" value="${esc(v.citaF||'')}"><input type="time" required data-f="citaH" value="${esc(v.citaH||'')}"></div><div class="eta"${v.citaF||v.eta?'':' hidden'}><span>ETA</span><input type="time" required data-f="eta" value="${esc(v.eta||'')}">${salida(v)}</div></td>`;
+  if(t==='cita')return `<td class="cita"><div class="mct">${v.citaF?citaTag(v)+' Cita '+['dom','lun','mar','mié','jue','vie','sáb'][new Date(v.citaF+'T12:00').getDay()]+' '+fF(v.citaF).replace(/-\d\d$/,'')+(v.citaH?' · '+v.citaH:''):'Sin cita'}</div><div class="c1">${citaTag(v)}<span class="dia">${v.citaF?['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'][new Date(v.citaF+'T12:00').getDay()]:''}</span><input type="date" required data-f="citaF" value="${esc(v.citaF||'')}"><input type="time" required data-f="citaH" value="${esc(v.citaH||'')}"></div>${v.sent==='Expo'&&!transito(v)&&!enPlanta(v)?`<div class="eta"><span>ETA</span><input type="time" required data-f="eta" value="${esc(v.eta||'')}">${salida(v)}</div>`:`<div class="eta"${v.citaF?'':' hidden'}>${salida(v)}</div>`}</td>`;
   if(v.sent==='Impo'&&!cruzado(v)&&['unidad','operador','permisionario'].includes(k)){
     if(k==='permisionario')return `<td class="t mar">Mario</td>`;
     if(v.cliente!=='JAC')return `<td class="t mar">${k==='operador'?'Del transfer':'Transfer'}</td>`;
