@@ -251,6 +251,16 @@ td.st{min-width:210px;max-width:280px;padding:6px 8px!important}
 .sgl{margin-top:4px}.sgt{display:flex;justify-content:space-between;font-size:11.5px;color:var(--soft);border-bottom:1px solid var(--line);padding:4px 0}.sg2{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}.sgn{font-size:13.5px}.sgn span{display:block;font-size:11.5px;color:var(--soft)}.sgv{text-align:right;white-space:nowrap}.sgv b{font-size:15px;display:block}.sgv span{font-size:11.5px;color:var(--soft)}
 .evh{font-size:12px;color:var(--soft);text-transform:uppercase;letter-spacing:.04em;margin:12px 0 4px}.ev{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}.evn b{display:block;font-size:14px}.evn span{font-size:11.5px;color:var(--soft)}.evs{display:flex;gap:10px}.evk{display:flex;flex-direction:column;align-items:center;font-weight:700;font-size:14px;min-width:52px}.evk i{font-style:normal;font-weight:400;font-size:10.5px;color:var(--soft)}.evk.ok{color:#15803d}.evk.md{color:#b45309}.evk.bj{color:#b91c1c}
 .evst{font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:999px;background:#f1f3f7;color:var(--soft);margin-left:4px;vertical-align:2px}.evst.ok{background:#dcfce7;color:#15803d}.evst.bj{background:#fee2e2;color:#b91c1c}
+
+/* colores por grupo (11-dic) */
+:root{--cI:#2456c8;--cT:#d9730d;--cP:#7a4fd6;--cR:#0e8a9a;--cS:#17855a;--bI:#f2f6fe;--bT:#fff6ec;--bP:#f6f2fe;--bR:#eefafb;--bS:#eef8f2}
+#tb tr.sI td{background:var(--bI)!important}#tb tr.sT td{background:var(--bT)!important}#tb tr.sP td{background:var(--bP)!important}#tb tr.sR td{background:var(--bR)!important}#tb tr.sS td{background:var(--bS)!important}
+#tb tr.sI td.c0{box-shadow:inset 5px 0 var(--cI)!important}#tb tr.sT td.c0{box-shadow:inset 5px 0 var(--cT)!important}#tb tr.sP td.c0{box-shadow:inset 5px 0 var(--cP)!important}#tb tr.sR td.c0{box-shadow:inset 5px 0 var(--cR)!important}#tb tr.sS td.c0{box-shadow:inset 5px 0 var(--cS)!important}
+#tb tr.sI[data-id]:not(.det)::before{background:var(--cI)!important}#tb tr.sT[data-id]:not(.det)::before{background:var(--cT)!important}#tb tr.sP[data-id]:not(.det)::before{background:var(--cP)!important}#tb tr.sR[data-id]:not(.det)::before{background:var(--cR)!important}#tb tr.sS[data-id]:not(.det)::before{background:var(--cS)!important}
+#tb tr.sI .ie{background:var(--cI)!important;color:#fff!important}#tb tr.sT .ie{background:var(--cT)!important;color:#fff!important}#tb tr.sP .ie{background:var(--cP)!important;color:#fff!important}#tb tr.sR .ie{background:var(--cR)!important;color:#fff!important}#tb tr.sS .ie{background:var(--cS)!important;color:#fff!important}
+.gd.I{background:var(--cI)}.gd.T{background:var(--cT)}.gd.P{background:var(--cP)}.gd.R{background:var(--cR)}.gd.S{background:var(--cS)}
+#tb tr.grp td{font-weight:700;color:#fff!important;padding:7px 12px!important;border:0!important}#tb tr.grp td .gd{background:#fff!important}#tb tr.grp td .gn{background:rgba(255,255,255,.25);color:#fff!important;border-radius:9px;padding:0 7px}
+#tb tr.gI td{background:var(--cI)!important}#tb tr.gT td{background:var(--cT)!important}#tb tr.gP td{background:var(--cP)!important}#tb tr.gR td{background:var(--cR)!important}#tb tr.gS td{background:var(--cS)!important}
 </style><link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png">
@@ -345,7 +355,7 @@ document.addEventListener('click',e=>{if(e.target&&e.target.id==='fbOut'){if(con
  <div id="info"></div>
  <div class="sheet"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
  <div class="pager" id="pager"></div>
- <details class="more" id="more"><summary>Más: placas de tractos, respaldo <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 10-dic 21:40</span></summary><div id="moreB"></div></details>
+ <details class="more" id="more"><summary>Más: placas de tractos, respaldo <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 10-dic 23:05</span></summary><div id="moreB"></div></details>
 </main>
 <div class="toast" id="toast"></div>
 <script id="datos" type="application/json">null</script>
@@ -494,14 +504,15 @@ let F='act',Q='',PG=0,ORD={k:'',d:1};
 const COLS=[['caja','Caja','cajaP'],['sent','Etapa','ie'],['cliente','Cliente','sel:Denso,JAC','w70'],['est','Estatus y novedades','est'],['quien','Tracto · Operador','quien'],['docs','Siguiente paso','docs'],['citaF','Cita','cita'],['notas','Notas','txt'],['_','','menu']];
 const etapa=v=>!v.sent?'N':v.sent==='Expo'?'E':enPlanta(v)?'P':transito(v)?'T':'I';
 const ETN={I:'IMPO',T:'TRÁNSITO',P:'EN PLANTA',E:'EXPO',N:'¿?'};
-const GRP={I:'Impos por cruzar',T:'En tránsito a planta',P:'En planta',E:'Expos',N:'Sin definir'};
+const GRP={I:'Impos por cruzar',T:'Impos en tránsito a planta',P:'En planta',R:'Expos en camino a Laredo',S:'Expos en Sinter',E:'Expos',N:'Sin definir'};
+const sub=v=>{const e=etapa(v);if(e!=='E')return e;const k=dondeK(v);return k==='Sinter'||k==='Cruzando'?'S':'R'};
 function filas(){
   const q=Q.trim().toLowerCase();let L=DB.viajes;
   if(['act','I','E','T','P'].includes(F))L=L.filter(activo);if(F==='I')L=L.filter(v=>v.sent==='Impo'&&!cruzado(v));if(F==='T')L=L.filter(transito);if(F==='P')L=L.filter(enPlanta);if(F==='E')L=L.filter(v=>v.sent==='Expo');if(F==='cob')L=L.filter(v=>v.estatus==='Facturada');
   if(DONDE)L=L.filter(v=>activo(v)&&dondeK(v)===DONDE);if(q)L=L.filter(v=>q.split(/\s+/).every(w=>[v.caja,placaDe(v.caja),v.unidad,v.operador,v.permisionario,v.fact,v.gt,v.ccp,v.notas,v.ubic,v.estatus,v.cliente].join(' ').toLowerCase().includes(w)));
   if(ORD.k)L=[...L].sort((a,b)=>String(a[ORD.k]??'').localeCompare(String(b[ORD.k]??''),'es',{numeric:true})*ORD.d);
   else if(F==='all'||F==='cob')L=[...L].sort((a,b)=>fOrd(b).localeCompare(fOrd(a)));
-  else L=[...L].sort((a,b)=>('ITPEN'.indexOf(etapa(a))-'ITPEN'.indexOf(etapa(b)))||((b.prio?1:0)-(a.prio?1:0))||(a.sent===b.sent?0:a.sent==='Impo'?-1:1)||(a.citaF||'9').localeCompare(b.citaF||'9')||String(a.caja).localeCompare(String(b.caja)));
+  else L=[...L].sort((a,b)=>('ITPRSN'.indexOf(sub(a))-'ITPRSN'.indexOf(sub(b)))||((b.prio?1:0)-(a.prio?1:0))||(a.sent===b.sent?0:a.sent==='Impo'?-1:1)||(a.citaF||'9').localeCompare(b.citaF||'9')||String(a.caja).localeCompare(String(b.caja)));
   return L;
 }
 function celda(v,[k,,t,w]){
@@ -767,7 +778,7 @@ function sugeridos(v){const A=DB.viajes.filter(activo),now=Date.now();
 function asignaHTML(v){const S=sugeridos(v);return `<div class="asg"><div class="asgt">⚠ Asigna chofer para bajarla${S.length?' · sugeridos (el primero llega antes):':''}</div>${S.map(c=>`<button class="asb" data-asg="1" data-op="${esc(c.op)}" data-uni="${esc(c.uni)}" data-perm="${esc(c.perm)}" data-cj="${esc(c.caja)}"><b>${esc(c.op)}</b>${c.uni?' · '+esc(c.uni):''}<span>${c.arriba?'Ya está en Sinter':'Llega aprox. '+fHora(c.eta)} · trae ${esc(c.caja)}</span></button>`).join('')}<button class="mini" data-exp="1">Otro chofer…</button></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-asg]');if(!b)return;const tr=b.closest('tr[data-id]');if(!tr)return;const v=VID(tr.dataset.id);
  v.operador=b.dataset.op;v.unidad=b.dataset.uni;v.permisionario=b.dataset.perm;v.hist=v.hist||[];v.hist.push({t:ahora(),x:`Chofer asignado: ${v.operador}${v.unidad?' (tracto '+v.unidad+')':''} · viene con la ${b.dataset.cj}`});guardar();rerow(v);toast(`${v.caja}: asignada a ${v.operador}`)});
-function filaHTML(v){completaPrevios(v);return `<tr data-id="${v.id}" class="${v.sent==='Impo'?'I':v.sent==='Expo'?'E':'X'}${EXP.has(v.id)?' abierta':''}">${COLS.map(c=>celda(v,c)).join('')}</tr>`+(EXP.has(v.id)?detalle(v):'')}
+function filaHTML(v){completaPrevios(v);return `<tr data-id="${v.id}" class="${v.sent==='Impo'?'I':v.sent==='Expo'?'E':'X'} s${sub(v)}${EXP.has(v.id)?' abierta':''}">${COLS.map(c=>celda(v,c)).join('')}</tr>`+(EXP.has(v.id)?detalle(v):'')}
 function rerow(v){const rows=[...document.querySelectorAll(`#tb tr[data-id="${v.id}"]`)];if(!rows.length){pintar();return}const t=document.createElement('tbody');t.innerHTML=filaHTML(v);rows[0].before(...t.children);rows.forEach(r=>r.remove())}
 const citaFutura=v=>!!v.citaF&&(v.citaF>hoyISO()||(!!v.citaH&&citaMs(v)>Date.now()));
 function autoCorrige(){let n=0;const now=Date.now();DB.viajes.forEach(v=>{if(v.sent!=='Expo'||!puedeRegresar(v)||!citaFutura(v))return;const c=citaMs(v);delete v.salOK;
@@ -775,7 +786,7 @@ function autoCorrige(){let n=0;const now=Date.now();DB.viajes.forEach(v=>{if(v.s
 function pintar(){if(DB&&DB.viajes){const n=autoCorrige();if(n){guardar();setTimeout(()=>toast(n===1?'Corregí una caja que se había pasado a EXPO antes de su cita':`Corregí ${n} cajas que se habían pasado a EXPO antes de su cita`),300)}}const K=F==='kpi'||F==='res'||F==='rel'||F==='pap'||F==='mov';pintaDonde(K);$('#kpi').hidden=!K;document.querySelector('.sheet').hidden=K;$('#agenda').hidden=K;pintaAlertas();if($('#pager'))$('#pager').hidden=K;if(K){F==='res'?pintaRes():F==='rel'?pintaRel():F==='pap'?pintaPap():F==='mov'?pintaMov():pintaKPI();return}
   const L=filas();const P=200,pags=Math.max(1,Math.ceil(L.length/P));PG=Math.min(PG,pags-1);const vis=L.slice(PG*P,PG*P+P);
   $('#th').innerHTML=`<tr>${COLS.map(([k,n,t])=>`<th data-o="${['ro','fz','menu','ie'].includes(t)?'':k}" class="${k==='caja'?'c0':''}">${n}${ORD.k===k?(ORD.d>0?' ▲':' ▼'):''}</th>`).join('')}</tr>`;
-  let H='';if(F==='act'&&!ORD.k){let g='';vis.forEach(v=>{const e=etapa(v);if(e!==g){g=e;H+=`<tr class="grp"><td colspan="${COLS.length}"><span class="gd ${e}"></span>${GRP[e]} <span class="gn">${vis.filter(x=>etapa(x)===e).length}</span></td></tr>`}H+=filaHTML(v)})}else H=vis.map(filaHTML).join('');
+  let H='';if(F==='act'&&!ORD.k){let g='';vis.forEach(v=>{const e=sub(v);if(e!==g){g=e;H+=`<tr class="grp g${e}"><td colspan="${COLS.length}"><span class="gd ${e}"></span>${GRP[e]} <span class="gn">${vis.filter(x=>sub(x)===e).length}</span></td></tr>`}H+=filaHTML(v)})}else H=vis.map(filaHTML).join('');
   $('#tb').innerHTML=H||`<tr><td colspan="${COLS.length}" class="t" style="padding:22px;text-align:center">${F==='act'?'No hay cajas activas. Usa «+ Caja» o «Pegar lista de GT».':'Nada que mostrar.'}</td></tr>`;
   const act=DB.viajes.filter(activo),cob=DB.viajes.filter(v=>v.estatus==='Facturada');
   $('#cnt').textContent=`${L.length} filas · Hoy: ${act.filter(v=>v.sent==='Impo'&&!cruzado(v)).length} impos, ${act.filter(transito).length} en tránsito, ${act.filter(enPlanta).length} en planta, ${act.filter(v=>v.sent==='Expo').length} expos`;
