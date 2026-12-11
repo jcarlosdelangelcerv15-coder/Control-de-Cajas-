@@ -261,6 +261,12 @@ td.st{min-width:210px;max-width:280px;padding:6px 8px!important}
 .gd.I{background:var(--cI)}.gd.T{background:var(--cT)}.gd.P{background:var(--cP)}.gd.R{background:var(--cR)}.gd.S{background:var(--cS)}
 #tb tr.grp td{font-weight:700;color:#fff!important;padding:7px 12px!important;border:0!important}#tb tr.grp td .gd{background:#fff!important}#tb tr.grp td .gn{background:rgba(255,255,255,.25);color:#fff!important;border-radius:9px;padding:0 7px}
 #tb tr.gI td{background:var(--cI)!important}#tb tr.gT td{background:var(--cT)!important}#tb tr.gP td{background:var(--cP)!important}#tb tr.gR td{background:var(--cR)!important}#tb tr.gS td{background:var(--cS)!important}
+
+/* chips minimalistas (11-dic) */
+.pfal{gap:4px;margin-top:5px;max-width:470px}.pfal .pl{font-size:11px;color:var(--soft)!important;font-weight:500!important;margin-right:2px}
+.dk.sm{font-size:11.5px;padding:2px 8px;border-radius:5px;background:#eef1f5;border:0;color:#3a4458;font-weight:500;line-height:18px}
+.dk.sm:hover{background:#e2e8f3;color:var(--acc)}
+td.dc .pts{display:none}
 </style><link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png">
@@ -355,7 +361,7 @@ document.addEventListener('click',e=>{if(e.target&&e.target.id==='fbOut'){if(con
  <div id="info"></div>
  <div class="sheet"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
  <div class="pager" id="pager"></div>
- <details class="more" id="more"><summary>Más: placas de tractos, respaldo <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 10-dic 23:30</span></summary><div id="moreB"></div></details>
+ <details class="more" id="more"><summary>Más: placas de tractos, respaldo <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 10-dic 23:45</span></summary><div id="moreB"></div></details>
 </main>
 <div class="toast" id="toast"></div>
 <script id="datos" type="application/json">null</script>
@@ -529,8 +535,8 @@ function celda(v,[k,,t,w]){
     if(false)return `<td class="dc"><div class="docs wr">${L.map(([k,n])=>`<button class="dk${d[k]?' ok':''}${f[0]&&f[0][0]===k?' nx':''}" data-dk="${k}" title="${d[k]?'Listo: '+esc(d[k])+' (clic para quitar)':'Falta'}">${d[k]?'✓ ':''}${esc(n)}</button>`).join('')}<button class="mini" data-exp="1" title="Cerrar">▴</button></div></td>`;
     if(v.sent==='Expo'){const movM=MOVK.some(k=>d[k]);const main=L.find(([k])=>!d[k]&&(MOVK.includes(k)||(!movM&&AVK.includes(k))));
      const pend=L.filter(([k])=>!d[k]&&DOCK.has(k)),avs=L.filter(([k])=>!d[k]&&(!main||k!==main[0])&&AVK.includes(k));const pap=papExpo(v),pok=pap.filter(([k])=>d[k]).length;
-     return `<td class="dc"><div class="docs">${main?`<button class="dk nx" data-dk="${main[0]}" title="Clic cuando pase">${esc(main[1])}</button>`:'<span class="todo">✓ Todo listo</span>'}${pts}<span class="prg">${hechos}/${L.length}</span><button class="mini" data-exp="1" title="Ver detalles y todos los pasos">${EXP.has(v.id)?'▴':'▾'}</button></div><div class="pfal">${pok===pap.length?'<span class="pok">Papeles completos ✓</span>':`<span class="pl">Papeles ${pok}/${pap.length} · faltan:</span>`}${pend.map(([k,n])=>`<button class="dk sm" data-dk="${k}">${esc(n)}</button>`).join('')}</div>${avs.length?`<div class="pfal"><span class="pl">Aviso pendiente:</span>${avs.map(([k,n])=>`<button class="dk sm" data-dk="${k}">${esc(n)}</button>`).join('')}</div>`:''}</td>`}
-    return `<td class="dc"><div class="docs">${f[0]?`<button class="dk nx" data-dk="${f[0][0]}" title="Clic cuando esté listo">${esc(f[0][1])}</button>`:'<span class="todo">✓ Todo listo</span>'}${pts}<span class="prg">${hechos}/${L.length}</span><button class="mini" data-exp="1" title="Ver detalles y todos los pasos">${EXP.has(v.id)?'▴':'▾'}</button></div>${f.length>1?`<div class="pfal"><span class="pl">También faltan:</span>${f.slice(1).map(([k,n])=>`<button class="dk sm" data-dk="${k}">${esc(n)}</button>`).join('')}</div>`:''}</td>`}
+     return `<td class="dc"><div class="docs">${main?`<button class="dk nx" data-dk="${main[0]}" title="Clic cuando pase">${esc(main[1])}</button>`:'<span class="todo">✓ Todo listo</span>'}${pts}<span class="prg">${hechos}/${L.length}</span><button class="mini" data-exp="1" title="Ver detalles y todos los pasos">${EXP.has(v.id)?'▴':'▾'}</button></div><div class="pfal">${pok===pap.length?'<span class="pok">Papeles completos ✓</span>':`<span class="pl">Papeles ${pok}/${pap.length}:</span>`}${pend.map(([k,n])=>`<button class="dk sm" data-dk="${k}" title="${esc(n)}">${esc(sh(v,k))}</button>`).join('')}</div>${avs.length?`<div class="pfal"><span class="pl">Aviso pendiente:</span>${avs.map(([k,n])=>`<button class="dk sm" data-dk="${k}" title="${esc(n)}">${esc(sh(v,k))}</button>`).join('')}</div>`:''}</td>`}
+    return `<td class="dc"><div class="docs">${f[0]?`<button class="dk nx" data-dk="${f[0][0]}" title="Clic cuando esté listo">${esc(f[0][1])}</button>`:'<span class="todo">✓ Todo listo</span>'}${pts}<span class="prg">${hechos}/${L.length}</span><button class="mini" data-exp="1" title="Ver detalles y todos los pasos">${EXP.has(v.id)?'▴':'▾'}</button></div>${f.length>1?`<div class="pfal"><span class="pl">Faltan:</span>${f.slice(1).map(([k,n])=>`<button class="dk sm" data-dk="${k}" title="${esc(n)}">${esc(sh(v,k))}</button>`).join('')}</div>`:''}</td>`}
   if(t==='ck')return `<td class="ck"><input type="checkbox" data-f="${k}"${v[k]?' checked':''}></td>`;
   if(t==='menu')return `<td><button class="mini" data-m="1" title="Más">⋯</button></td>`;
   if(t==='cita')return `<td class="cita"><div class="mct">${v.citaF?citaTag(v)+' Cita '+['dom','lun','mar','mié','jue','vie','sáb'][new Date(v.citaF+'T12:00').getDay()]+' '+fF(v.citaF).replace(/-\d\d$/,'')+(v.citaH?' · '+v.citaH:''):'Sin cita'}</div><div class="c1">${citaTag(v)}<span class="dia">${v.citaF?['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'][new Date(v.citaF+'T12:00').getDay()]:''}</span><input type="date" required data-f="citaF" value="${esc(v.citaF||'')}"><input type="time" required data-f="citaH" value="${esc(v.citaH||'')}"></div><div class="eta"${v.citaF&&v.sent!=='Expo'?'':' hidden'}>${salida(v)}</div></td>`;
@@ -557,8 +563,10 @@ let NOVA=null,NOVT='';const INCOP=['Caja abierta','Sin fotos (BOL / carga)','No 
 const citaTxt=(f,h)=>`${f?fF(f):''} ${h||''}`.trim()||'sin cita';
 const AUTO='Hecho (paso posterior ya marcado)',DOCK=new Set(['lay','mario','ccp','gt','doda','entry']),MOVK=['sin','prog','enc','tcr','cruzo'],AVK=['bol','evi'];
 const papExpo=v=>docsDe(v).filter(([k])=>DOCK.has(k));
+const SHB={cp:'Carta porte',ccp:'CCP',gt:'CCP a GT',trf:'Aviso transfer',jas:'Ready JAS',eng:'Enganchada',cruzo:'Cruzó',lay:'Layout',opm:'Operador',avc:'Gafete/TAG',buck:'Ready Buckland',bol:'BOL y fotos',evi:'Evidencia',doda:'DODA',entry:'Entry',sin:'En Sinter',prog:'Cruce prog.',enc:'En cruce',tcr:'Aviso cruzó'};
+function sh(v,k){if(k==='mario')return v.sent==='Impo'&&v.cliente!=='JAC'?'CP a transfer':'A Carmen';if(k==='cruzo'&&v.sent==='Expo')return 'Pan American';if(k==='lay'&&v.sent==='Impo')return 'Layout+ped.';return SHB[k]||k}
 function dxLista(v){return (DOCS['Expo|'+(v.cliente||'Denso')]||[]).filter(([k])=>DOCK.has(k))}
-function dxLinea(v){const L=dxLista(v),x=v.dx||{},n=L.filter(([k])=>x[k]).length;return `<div class="pfal"><span class="pl">Papeles de la expo (adelantar) ${n}/${L.length}${n<L.length?' · faltan:':' ✓'}</span>${L.filter(([k])=>!x[k]).map(([k,nm])=>`<button class="dk sm" data-dx="${k}">${esc(nm)}</button>`).join('')}</div>`}
+function dxLinea(v){const L=dxLista(v),x=v.dx||{},n=L.filter(([k])=>x[k]).length;return `<div class="pfal"><span class="pl">Papeles expo ${n}/${L.length}${n<L.length?':':' ✓'}</span>${L.filter(([k])=>!x[k]).map(([k,nm])=>`<button class="dk sm" data-dx="${k}" title="${esc(nm)}">${esc(sh({sent:'Expo',cliente:v.cliente},k))}</button>`).join('')}</div>`}
 function dxHTML(v){const L=dxLista(v),x=v.dx||{};return `<div class="fd wide"><span>Papeles de la EXPO que ya vas adelantando (clic para marcar o quitar)</span><div class="docs wr">${L.map(([k,n])=>`<button class="dk${x[k]?' ok':''}" data-dx="${k}">${x[k]?'✓ ':''}${esc(n)}</button>`).join('')}</div></div>`}
 function completaPrevios(v){if(!v.sent)return;const L=docsDe(v),d=v.d=v.d||{};
  if(v.sent==='Expo'){L.forEach(([k])=>{if(d[k]===AUTO)delete d[k]});if(d.cruzo){L.forEach(([k])=>{if(!d[k])d[k]=AUTO});return}
