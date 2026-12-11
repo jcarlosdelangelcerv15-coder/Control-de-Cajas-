@@ -276,6 +276,10 @@ td.dc .pts{display:none}
 .ctw{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:auto}.ctab{width:100%;border-collapse:collapse;font-size:13px}.ctab th{text-align:left;font-size:11.5px;color:var(--soft);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line)}.ctab td{padding:7px 10px;border-bottom:1px solid #f0f2f5;white-space:nowrap}
 .ctab .ca{color:#0e8a9a;font-weight:600;font-size:12px}.ctab .cc{color:#17855a;font-weight:600;font-size:12px}.ctab .cx{color:#9aa3b2;font-size:12px}
 @media (max-width:600px){.cor .cgr{grid-template-columns:repeat(3,1fr);gap:6px}.ct1{padding:7px 9px}.ct1 b{font-size:20px}.ct1 span{font-size:11px}}
+
+.pgr{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}.pcard{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.pcard .ph{display:flex;align-items:center;gap:8px;margin-bottom:6px}.pcard .ph b{font-size:15px}.pcard .pt{color:var(--soft);font-size:12.5px;margin-right:auto}.hb.sm{font-size:12px;padding:3px 10px}
+.pcard .pr{display:flex;justify-content:space-between;font-size:13px;padding-top:4px;border-top:1px solid #f0f2f5}.pcard .pc{font-size:11.5px;color:var(--soft);padding-bottom:4px}
 </style><link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png">
@@ -370,7 +374,7 @@ document.addEventListener('click',e=>{if(e.target&&e.target.id==='fbOut'){if(con
  <div id="info"></div>
  <div class="sheet"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
  <div class="pager" id="pager"></div>
- <details class="more" id="more"><summary>Más: placas de tractos, respaldo <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 10-dic 23:55</span></summary><div id="moreB"></div></details>
+ <details class="more" id="more"><summary>Más: placas de tractos, respaldo <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 11-dic 00:05</span></summary><div id="moreB"></div></details>
 </main>
 <div class="toast" id="toast"></div>
 <script id="datos" type="application/json">null</script>
@@ -1016,7 +1020,14 @@ function msHist(h){if(h.ms)return h.ms;const m=String(h.t||'').toLowerCase().mat
  const now=new Date();let d=new Date(now.getFullYear(),MESX[m[2]],+m[1],hh,+m[4]);if(d-now>2*864e5)d.setFullYear(d.getFullYear()-1);return d.getTime()}
 
 /* Corte semanal (11-dic) */
-let CORD=null;
+let CORD=null,PTXT={};
+function permHTML(S,fd,DS){const V=S.V.filter(v=>v.estatus!=='Cancelada');const P={};
+ V.forEach(v=>{const pm=v.permisionario||'Sin permisionario',op=v.operador||'Sin operador';(P[pm]=P[pm]||{});(P[pm][op]=P[pm][op]||[]).push(v)});
+ const ks=Object.keys(P).sort((a,b)=>Object.values(P[b]).flat().length-Object.values(P[a]).flat().length);PTXT={};
+ if(!ks.length)return '';
+ return `<div class="cwt" style="margin-top:14px">Viajes por permisionario y chofer</div><div class="pgr">${ks.map((pm,i)=>{const ops=P[pm],tot=Object.values(ops).flat().length;
+  PTXT[i]=`Corte semana ${fd(S.a)} al ${fd(S.b)}\nPermisionario: ${pm}\nTotal: ${tot} ${tot===1?'viaje':'viajes'}\n\n`+Object.entries(ops).map(([op,L])=>`${op}${L[0].unidad?' (tracto '+L[0].unidad+')':''}: ${L.length}\n`+L.map(v=>`  • ${v.caja} ${v.cliente||''} · ${DS[new Date(v.citaF+'T12:00').getDay()]} ${fd(v.citaF)}`).join('\n')).join('\n\n');
+  return `<div class="pcard"><div class="ph"><b>${esc(pm)}</b><span class="pt">${tot} ${tot===1?'viaje':'viajes'}</span></div>${Object.entries(ops).map(([op,L])=>`<div class="pr"><span>${esc(op)}${L[0].unidad?` <span class="mut">· ${esc(L[0].unidad)}</span>`:''}</span><b>${L.length}</b></div><div class="pc">${L.map(v=>esc(v.caja)).join(' · ')}</div>`).join('')}</div>`}).join('')}</div>`}
 function lunesDe(iso){const d=new Date(iso+'T12:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return d}
 function isoD(d){const z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`}
 function semanaDe(lun){const a=isoD(lun),f=new Date(lun);f.setDate(f.getDate()+6);const b=isoD(f);
@@ -1035,11 +1046,13 @@ function pintaCor(){if(!CORD)CORD=hoyISO();const lun=lunesDe(CORD),S=semanaDe(lu
  <div class="cgr">${tile(S.V.length-S.can.length,'Viajes de la semana')}${tile(S.De,'Denso','#2456c8')}${tile(S.Ja,'JAC','#d9730d')}${tile(S.cer.length,'Cerrados','#17855a')}${tile(S.act.length,'Siguen activos','#0e8a9a')}${tile(S.can.length,'Cancelados','#9aa3b2')}${tile(S.nov.length,'Novedades','#c0392b')}</div>
  <div class="cwk"><div class="cwt">Últimas 8 semanas <span style="font-weight:500;color:var(--soft);font-size:12px">· <i style="display:inline-block;width:8px;height:8px;background:#2456c8;border-radius:2px"></i> Denso <i style="display:inline-block;width:8px;height:8px;background:#d9730d;border-radius:2px"></i> JAC · toca una semana para verla</span></div>${W.map(([l,x])=>{const n=x.V.length-x.can.length,dn=x.De,ja=x.Ja;return `<button class="cwb${isoD(l)===S.a?' on':''}" data-cl="${isoD(l)}" title="${n} viajes"><span class="cwv">${n}</span><span class="cwbar" style="height:${Math.round(70*n/mx)+2}px"><i style="flex:${dn}"></i><i class="j" style="flex:${ja}"></i></span><span class="cwl">${fd(isoD(l))}</span></button>`}).join('')}</div>
  <div class="ctw"><table class="ctab"><thead><tr><th>Cita</th><th>Caja</th><th>Cliente</th><th>Operador</th><th>Tracto</th><th>Estado</th></tr></thead><tbody>${L.length?L.map(v=>`<tr><td>${DS[new Date(v.citaF+'T12:00').getDay()]} ${fd(v.citaF)}${v.citaH?' · '+esc(v.citaH):''}</td><td><button class="movc" data-mq="${esc(v.caja)}">${esc(v.caja||'—')}</button></td><td>${esc(v.cliente||'')}</td><td>${esc(v.operador||'')}</td><td>${esc(v.unidad||'')}</td><td>${est(v)}</td></tr>`).join(''):'<tr><td colspan="6" class="note" style="padding:14px">Sin cajas con cita esta semana.</td></tr>'}</tbody></table></div>
+ ${permHTML(S,fd,DS)}
  ${S.nov.length?`<div class="cwt" style="margin-top:14px">Novedades de la semana</div><div class="movl">${S.nov.sort((x,y)=>x[0]-y[0]).map(([ms,v,h])=>`<div class="movi n"><time>${DS[new Date(ms).getDay()]} ${new Date(ms).getDate()}</time><button class="movc" data-mq="${esc(v.caja)}">${esc(v.caja)}</button><div class="movt"><b>${esc(h.nov)}:</b> ${esc(h.x)}</div></div>`).join('')}</div>`:''}</div>`;
  $('#kpi').querySelectorAll('[data-cw]').forEach(b=>b.onclick=()=>{const d=new Date(CORD+'T12:00');d.setDate(d.getDate()+(+b.dataset.cw));CORD=isoD(d);pintaCor()});
  $('#kpi').querySelectorAll('[data-cl]').forEach(b=>b.onclick=()=>{CORD=b.dataset.cl;pintaCor()});
  $('#corD').onchange=e=>{if(e.target.value){CORD=e.target.value;pintaCor()}};
  $('#kpi').querySelectorAll('[data-mq]').forEach(b=>b.onclick=()=>{F='all';document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x.dataset.f==='all'));Q=b.dataset.mq;$('#q').value=Q;pintar();window.scrollTo(0,0)});
+ $('#kpi').querySelectorAll('[data-pcp]').forEach(b=>b.onclick=()=>copiar(PTXT[b.dataset.pcp]));
  $('#corCp').onclick=()=>copiar(`Corte semanal ${fd(S.a)} al ${fd(S.b)}\n\nViajes: ${S.V.length-S.can.length} (Denso ${S.De} · JAC ${S.Ja})\nCerrados: ${S.cer.length}\nSiguen activos: ${S.act.length}${S.can.length?'\nCancelados: '+S.can.length:''}${S.nov.length?'\nNovedades: '+S.nov.length:''}\n\n`+L.filter(v=>v.estatus!=='Cancelada').map(v=>`${v.caja} ${v.cliente||''} · ${DS[new Date(v.citaF+'T12:00').getDay()]} ${fd(v.citaF)} · ${v.operador||'sin operador'} · ${activo(v)?ETN[etapa(v)]:'cerrada'}`).join('\n'));
  $('#corX').onclick=()=>{const R=L.map(v=>({Cita:v.citaF,Hora:v.citaH||'',Caja:v.caja,Cliente:v.cliente||'',Operador:v.operador||'',Tracto:v.unidad||'',Permisionario:v.permisionario||'',Estado:v.estatus==='Cancelada'?'Cancelada':activo(v)?ETN[etapa(v)]:'Cerrada',Factura:v.fact||''}));const wb=XLSX.utils.book_new(),ws=XLSX.utils.json_to_sheet(R.length?R:[{Nota:'Sin cajas'}]);XLSX.utils.book_append_sheet(wb,ws,'Semana');XLSX.writeFile(wb,'Corte_semana_'+S.a+'.xlsx')}}
 let MOVD=null,MOVN=false;
