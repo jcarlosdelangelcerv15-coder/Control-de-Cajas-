@@ -374,7 +374,7 @@ document.addEventListener('click',e=>{if(e.target&&e.target.id==='fbOut'){if(con
  <div id="info"></div>
  <div class="sheet"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
  <div class="pager" id="pager"></div>
- <details class="more" id="more"><summary>Más: placas de tractos, respaldo <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 11-dic 00:15</span></summary><div id="moreB"></div></details>
+ <details class="more" id="more"><summary>Más: placas de tractos, respaldo <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 11-dic 00:30</span></summary><div id="moreB"></div></details>
 </main>
 <div class="toast" id="toast"></div>
 <script id="datos" type="application/json">null</script>
@@ -524,6 +524,7 @@ const COLS=[['caja','Caja','cajaP'],['sent','Etapa','ie'],['cliente','Cliente','
 const etapa=v=>!v.sent?'N':v.sent==='Expo'?'E':enPlanta(v)?'P':transito(v)?'T':'I';
 const ETN={I:'IMPO',T:'TRÁNSITO',P:'EN PLANTA',E:'EXPO',N:'¿?'};
 const GRP={I:'Impos por cruzar',T:'Impos en tránsito a planta',P:'En planta',R:'Expos en camino a Laredo',S:'Expos en Sinter',E:'Expos',N:'Sin definir'};
+function enSin(v){const u=String(v&&v.ubic||'');return /sinter/i.test(u)&&!/camino|rumbo|hacia|llega/i.test(u)}
 const sub=v=>{const e=etapa(v);if(e!=='E')return e;const k=dondeK(v);return k==='Sinter'||k==='Cruzando'?'S':'R'};
 function filas(){
   const q=Q.trim().toLowerCase();let L=DB.viajes;
@@ -538,11 +539,11 @@ function celda(v,[k,,t,w]){
   if(t==='cajaP')return `<td class="c0 cj">${v.caja?`<div class="cjn" style="font-weight:700;font-size:16px;padding:4px 2px">${esc(v.caja)}</div>`:`<input data-f="caja" value="" placeholder="número" style="font-weight:700">`}<div class="pl">${esc(placaDe(v.caja))||'sin placas'}</div></td>`;
   if(t==='est')return celdaEst(v);
   if(t==='ro')return `<td class="t">${esc(placaDe(v.caja))}</td>`;
-  if(t==='ie'){const e=etapa(v);return `<td><button class="ie ${e}" ${['I','E','N'].includes(e)?'data-ie="1" title="Clic para cambiar IMPO/EXPO"':''}>${ETN[e]}</button>${/sinter/i.test(v.ubic||'')&&e!=='P'&&e!=='I'?'<div class="mut" style="font-size:11px;margin-top:3px">📍 Patio Sinter</div>':''}</td>`}
-  if(t==='quien'){let a,b;if(v.sent==='Expo'&&/sinter/i.test(v.ubic||'')&&!(v.d||{}).cruzo){a='<span class="mut">Transfer</span>';b='En Sinter · lo cruza Mario'}else if(v.sent==='Impo'&&!cruzado(v)){if(v.cliente==='JAC'){a=v.opM?esc(v.opM):'<span class="mut">Sin asignar</span>';b='Operador de Mario'}else{a='<span class="mut">Transfer</span>';b='Lo cruza Mario'}}else{const e=etapa(v),op=e==='E'&&v.opExpo?v.opExpo:(e==='T'||e==='P')&&v.opCita&&!/sinter/i.test(v.ubic||'')?v.opCita:v.operador,otro=op!==v.operador&&v.operador;a=`${v.unidad?'<b>'+esc(v.unidad)+'</b> · ':''}${op?esc(op):'<span class="mut">Sin operador</span>'}`;b=esc(v.permisionario||'')+(otro?` · <span class="mut">la bajó ${esc(v.operador)}</span>`:'')}
+  if(t==='ie'){const e=etapa(v);return `<td><button class="ie ${e}" ${['I','E','N'].includes(e)?'data-ie="1" title="Clic para cambiar IMPO/EXPO"':''}>${ETN[e]}</button>${enSin(v)&&e!=='P'&&e!=='I'?'<div class="mut" style="font-size:11px;margin-top:3px">📍 Patio Sinter</div>':''}</td>`}
+  if(t==='quien'){let a,b;if(v.sent==='Expo'&&enSin(v)&&!(v.d||{}).cruzo){const op=v.opExpo||v.operador;a=op?`${v.unidad?'<b>'+esc(v.unidad)+'</b> · ':''}${esc(op)}`:'<span class="mut">Sin operador</span>';b='En Sinter · lo cruza Mario'}else if(v.sent==='Impo'&&!cruzado(v)){if(v.cliente==='JAC'){a=v.opM?esc(v.opM):'<span class="mut">Sin asignar</span>';b='Operador de Mario'}else{a='<span class="mut">Transfer</span>';b='Lo cruza Mario'}}else{const e=etapa(v),op=e==='E'&&v.opExpo?v.opExpo:(e==='T'||e==='P')&&v.opCita&&!enSin(v)?v.opCita:v.operador,otro=op!==v.operador&&v.operador;a=`${v.unidad?'<b>'+esc(v.unidad)+'</b> · ':''}${op?esc(op):'<span class="mut">Sin operador</span>'}`;b=esc(v.permisionario||'')+(otro?` · <span class="mut">la bajó ${esc(v.operador)}</span>`:'')}
     return `<td class="qn${a.includes('>Transfer<')?' trf':''}" data-exp="1" title="Clic para ver y editar detalles"><div>${a}</div><div class="sub">${b}</div></td>`}
   if(t==='fz'){if(!/^\d/.test(v.caja||''))return '<td></td>';const e=fzEst(v.caja);return `<td class="t">${e.f&&e.f.pdf?`<a href="#" data-pdf="${esc(e.f.pdf)}" class="chip ${e.k==='vig'?'ok':e.k==='pronto'?'am':'bad'}" style="text-decoration:none">${esc(e.t)} · PDF</a>`:`<span class="chip ${e.k==='vig'?'ok':e.k==='pronto'?'am':'bad'}">${esc(e.t)}</span>`}</td>`}
-  if(t==='docs'){if(!v.sent)return '<td class="t">Elige IMPO o EXPO</td>';if(transito(v))return `<td class="dc"><div class="docs"><span class="trn">🚚 En tránsito a ${v.cliente==='JAC'?'JAC Querétaro':'Denso Silao'}</span>${/sinter/i.test(v.ubic||'')?'<button class="dk nx" data-sals="1">Salió de Sinter</button>':'<button class="dk nx" data-llp="1">Llegó a planta</button>'+(citaFutura(v)?'':'<button class="dk sal2" data-pl="sal">Ya salió de planta → EXPO</button>')}<button class="mini" data-exp="1" title="Ver papeles">${EXP.has(v.id)?'▴':'▾'}</button></div>${/sinter/i.test(v.ubic||'')&&!v.operador?asignaHTML(v):''}${dxLinea(v)}</td>`;
+  if(t==='docs'){if(!v.sent)return '<td class="t">Elige IMPO o EXPO</td>';if(transito(v))return `<td class="dc"><div class="docs"><span class="trn">🚚 En tránsito a ${v.cliente==='JAC'?'JAC Querétaro':'Denso Silao'}</span>${enSin(v)?'<button class="dk nx" data-sals="1">Salió de Sinter</button>':'<button class="dk nx" data-llp="1">Llegó a planta</button>'+(citaFutura(v)?'':'<button class="dk sal2" data-pl="sal">Ya salió de planta → EXPO</button>')}<button class="mini" data-exp="1" title="Ver papeles">${EXP.has(v.id)?'▴':'▾'}</button></div>${enSin(v)&&!v.operador?asignaHTML(v):''}${dxLinea(v)}</td>`;
   if(enPlanta(v)){const p=v.pl||{};const f=PLS.filter(([k])=>!p[k]);return `<td class="dc"><div class="docs"><span class="trn" style="color:var(--exp)">🏭 En planta</span>${f[0]?`<button class="dk nx" data-pl="${f[0][0]}">${esc(f[0][0]==='carg'&&v.cliente==='JAC'?'Ya descargó':f[0][1])}</button>`:''}${f[0]&&f[0][0]!=='sal'&&!citaFutura(v)?'<button class="dk sal2" data-pl="sal">Ya salió → EXPO</button>':''}<span class="pts">${PLS.map(([k])=>`<i class="${p[k]?'on':''}"></i>`).join('')}</span><button class="mini" data-plb="1" title="Regresar un paso">↩</button></div>${dxLinea(v)}</td>`}const d=v.d||{};const L=docsDe(v);const f=L.filter(([k])=>!d[k]);
     const hechos=L.length-f.length;const pts=`<span class="pts" title="${hechos} de ${L.length} listos">${L.map(([k])=>`<i class="${d[k]?'on':''}"></i>`).join('')}</span>`;
     if(false)return `<td class="dc"><div class="docs wr">${L.map(([k,n])=>`<button class="dk${d[k]?' ok':''}${f[0]&&f[0][0]===k?' nx':''}" data-dk="${k}" title="${d[k]?'Listo: '+esc(d[k])+' (clic para quitar)':'Falta'}">${d[k]?'✓ ':''}${esc(n)}</button>`).join('')}<button class="mini" data-exp="1" title="Cerrar">▴</button></div></td>`;
@@ -585,9 +586,9 @@ function completaPrevios(v){if(!v.sent)return;const L=docsDe(v),d=v.d=v.d||{};
  if(v.sent==='Expo'){L.forEach(([k])=>{if(d[k]===AUTO)delete d[k]});if(d.cruzo){L.forEach(([k])=>{if(!d[k])d[k]=AUTO});return}
   [MOVK,['lay','mario','ccp','gt']].forEach(G0=>{const G=G0.filter(k=>L.some(x=>x[0]===k));let last=-1;G.forEach((k,i)=>{if(d[k])last=i});for(let i=0;i<last;i++)if(!d[G[i]])d[G[i]]=AUTO});return}
  L.forEach(([k])=>{if(d[k]===AUTO||d[k]==='Hecho (paso posterior ya marcado)')delete d[k]});if(d.cruzo)L.forEach(([k])=>{if(!d[k])d[k]=AUTO})}
-function estado(v){completaPrevios(v);const e=etapa(v),d=v.d||{},L=docsDe(v),f=L.filter(([k])=>!d[k]),u=v.ubic&&!(e==='I'&&/sinter/i.test(v.ubic))?' · '+v.ubic:'',n=`(${L.length-f.length}/${L.length})`;
+function estado(v){completaPrevios(v);const e=etapa(v),d=v.d||{},L=docsDe(v),f=L.filter(([k])=>!d[k]),u=v.ubic&&!(e==='I'&&enSin(v))?' · '+v.ubic:'',n=`(${L.length-f.length}/${L.length})`;
  if(e==='N')return['gris','Falta decir si es impo o expo'];
- if(e==='T'&&/sinter/i.test(v.ubic||''))return v.operador?['verde',`En Sinter · lista para bajar con ${v.operador}`]:['rojo','En Sinter · falta asignar chofer'];
+ if(e==='T'&&enSin(v))return v.operador?['verde',`En Sinter · lista para bajar con ${v.operador}`]:['rojo','En Sinter · falta asignar chofer'];
  if(e==='T')return['amb',`En camino a ${v.cliente==='JAC'?'JAC Querétaro':'Denso Silao'}`];
  if(e==='P'){const p=v.pl||{};const l=[...PLS].reverse().find(([k])=>p[k]);return['azul',`En planta ${v.cliente||''}${l?' · '+l[1]:''}`]}
  if(e==='I'){const h=hoyISO(),cf=v.cfF?(v.cfF===h?' · CRUZA HOY':v.cfF>h?' · pospuesta al '+fF(v.cfF):''):'';if(!f.length||f[0][0]==='cruzo')return['verde','Impo lista para cruzar'+cf+u];if(cf)return['azul',`Impo en ${v.cliente==='JAC'?'Buckland':'JAS'}${cf} · papeles ${n}`];return['azul',`Impo en ${v.cliente==='JAC'?'Buckland':'JAS'} · papeles ${n}`]}
@@ -613,7 +614,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-nov],[data
   v.hist=v.hist||[];v.hist.push({t:ahora(),x,nov:NOVT||'Otro',ms:Date.now(),...(INCOP.includes(NOVT)&&v.operador?{op:v.operador}:{})});NOVA=null;NOVX='';guardar();rerow(v);pintaInfo&&pintaInfo();toast(`${v.caja}: novedad guardada`)}});
 
 let DONDE='';const DK=[['JAS','En JAS','impo por cruzar'],['Buckland','En Buckland','impo por cruzar'],['Cruzando','Cruzando','frontera'],['Sinter','Patio Sinter','Nuevo Laredo'],['Carretera','En carretera','hacia/desde planta'],['Planta','En planta','Denso / JAC']];
-function dondeK(v){const e=etapa(v),d=v.d||{};if(e==='N')return '';if((e==='E'&&d.enc&&!d.cruzo)||v.ubic==='Cruzando')return 'Cruzando';if(e==='I')return v.cliente==='JAC'?'Buckland':'JAS';if(/sinter/i.test(v.ubic||''))return 'Sinter';if(e==='P')return 'Planta';return 'Carretera'}
+function dondeK(v){const e=etapa(v),d=v.d||{};if(e==='N')return '';if((e==='E'&&d.enc&&!d.cruzo)||v.ubic==='Cruzando')return 'Cruzando';if(e==='I')return v.cliente==='JAC'?'Buckland':'JAS';if(enSin(v))return 'Sinter';if(e==='P')return 'Planta';return 'Carretera'}
 function pintaDonde(K){const el=$('#donde');if(!el)return;if(K||F==='all'){el.hidden=true;return}el.hidden=false;const A=DB.viajes.filter(activo);
  el.innerHTML=`<div class="dt">¿Dónde está cada caja?${DONDE?' <button class="mini" data-dq="">Ver todas ✕</button>':''}</div><div class="dg">${DK.map(([k,n,sub])=>{const L=A.filter(v=>dondeK(v)===k);return `<button class="dw${DONDE===k?' on':''}${L.length?'':' cero'}" data-dq="${k}"><b>${L.length}</b><span class="dn">${n}</span><span class="dc2">${L.length?L.slice(0,6).map(v=>esc(v.caja)).join(' · ')+(L.length>6?' …':''):sub}</span></button>`}).join('')}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dq]');if(!b)return;const k=b.dataset.dq;DONDE=DONDE===k?'':k;if(DONDE&&!['act','I','E','T','P'].includes(F)){F='act';document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x.dataset.f==='act'))}PG=0;pintar()});
@@ -621,11 +622,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-dq]');if(!
 const fHora=ms=>{if(!ms)return '—';const d=new Date(ms);return ['dom','lun','mar','mié','jue','vie','sáb'][d.getDay()]+' '+d.getDate()+' '+['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][d.getMonth()]+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const opTxt=v=>v.operador?`${v.operador}${v.unidad?' · tracto '+v.unidad:''}`:'Sin operador';
 function resumenSec(){const A=DB.viajes.filter(activo),now=Date.now();const ord=(L,f)=>L.sort((a,b)=>(f(a)||9e15)-(f(b)||9e15));
- const iS=A.filter(v=>etapa(v)==='T'&&/sinter/i.test(v.ubic||''));
- const iC=A.filter(v=>etapa(v)==='T'&&!/sinter/i.test(v.ubic||''));
+ const iS=A.filter(v=>etapa(v)==='T'&&enSin(v));
+ const iC=A.filter(v=>etapa(v)==='T'&&!enSin(v));
  const pl=A.filter(v=>etapa(v)==='P');
- const eR=A.filter(v=>etapa(v)==='E'&&!(v.d||{}).sin&&!(v.d||{}).cruzo&&!/sinter/i.test(v.ubic||''));
- const eS=A.filter(v=>etapa(v)==='E'&&((v.d||{}).sin||/sinter/i.test(v.ubic||''))&&!(v.d||{}).cruzo);
+ const eR=A.filter(v=>etapa(v)==='E'&&!(v.d||{}).sin&&!(v.d||{}).cruzo&&!enSin(v));
+ const eS=A.filter(v=>etapa(v)==='E'&&((v.d||{}).sin||enSin(v))&&!(v.d||{}).cruzo);
  const iJ=A.filter(v=>etapa(v)==='I');
  return [
   ['Impos en Sinter por bajar','',ord(iS,citaMs).map(v=>{const S=v.operador?[]:sugeridos(v);return [v,(v.citaF?`Cita ${citaTxt(v.citaF,v.citaH)}`:'Sin cita'),v.operador?opTxt(v):`Sin chofer${S.length?' · sugerido: '+S[0].op+(S[0].arriba?' (ya está en Sinter)':' (llega '+fHora(S[0].eta)+')'):''}`,!v.operador]})],
@@ -642,7 +643,7 @@ function txtWA(){const A=DB.viajes.filter(activo),now=Date.now(),h=hoyISO();
  const op=v=>v.operador?v.operador+(v.unidad?' ('+v.unidad+')':''):'⚠ SIN CHOFER';
  const ln=(v,...x)=>`• ${v.caja} ${v.cliente||''} · `+x.filter(Boolean).join(' · ');
  const sec=(t,L)=>L.length?`\n*${t} (${L.length})*\n`+L.join('\n'):'';
- const ord=(L,f)=>L.slice().sort((a,b)=>(f(a)||9e15)-(f(b)||9e15));const e=etapa,sin=v=>/sinter/i.test(v.ubic||'');
+ const ord=(L,f)=>L.slice().sort((a,b)=>(f(a)||9e15)-(f(b)||9e15));const e=etapa,sin=v=>enSin(v);
  const iS=A.filter(v=>e(v)==='T'&&sin(v)),iC=A.filter(v=>e(v)==='T'&&!sin(v)),pl=A.filter(v=>e(v)==='P');
  const eR=A.filter(v=>e(v)==='E'&&!(v.d||{}).sin&&!(v.d||{}).cruzo&&!sin(v)),eS=A.filter(v=>e(v)==='E'&&((v.d||{}).sin||sin(v))&&!(v.d||{}).cruzo);
  const iJ=A.filter(v=>e(v)==='I');
@@ -678,10 +679,10 @@ const RELC=()=>(C().rel=C().rel||{});
 const relNum=k=>{const x=RELC()[k];return x===''||x==null||isNaN(+x)?null:+x};
 const viajeH=v=>relNum(v.cliente==='JAC'?'vJAC':'vDenso');
 function relDatos(){const A=DB.viajes.filter(activo),now=Date.now(),des=relNum('desc');
- const imp=A.filter(v=>v.sent==='Impo'&&!v.enPl&&!(cruzado(v)&&(!/sinter/i.test(v.ubic||'')||(v.ts||{})['T:sal']))&&!/^\s*$/.test(v.caja||''));
+ const imp=A.filter(v=>v.sent==='Impo'&&!v.enPl&&!(cruzado(v)&&(!enSin(v)||(v.ts||{})['T:sal']))&&!/^\s*$/.test(v.caja||''));
  const nec=imp.filter(v=>!v.operador),asig=imp.filter(v=>v.operador);
  const D={};const add=(v,free,donde,arriba)=>{const k=v.operador.trim().toLowerCase();const o={op:v.operador,uni:v.unidad||'',perm:v.permisionario||'',free,donde,arriba,caja:v.caja};if(!D[k]||((D[k].free??9e15)<(free??9e15)))D[k]=o};
- A.filter(v=>v.operador&&v.sent==='Expo'&&!(v.d||{}).cruzo).forEach(v=>{const ar=!!((v.d||{}).sin||/sinter/i.test(v.ubic||''));const f=ar?((v.ts||{})['Expo:sin']||now):(citaMs(v)&&v.citaH?llegaNLD(v):null);add(v,f,ar?`Ya dejó la expo ${v.caja} en Sinter`:`Trae la expo ${v.caja} ${v.cliente||''}`,ar)});
+ A.filter(v=>v.operador&&v.sent==='Expo'&&!(v.d||{}).cruzo).forEach(v=>{const ar=!!((v.d||{}).sin||enSin(v));const f=ar?((v.ts||{})['Expo:sin']||now):(citaMs(v)&&v.citaH?llegaNLD(v):null);add(v,f,ar?`Ya dejó la expo ${v.caja} en Sinter`:`Trae la expo ${v.caja} ${v.cliente||''}`,ar)});
  A.filter(v=>v.operador&&v.sent==='Impo'&&cruzado(v)&&((v.ts||{})['T:sal']||v.enPl||/carretera|planta/i.test(v.ubic||''))).forEach(v=>{add(v,citaMs(v)&&v.citaH?llegaNLD(v):null,v.enPl?`En planta con la ${v.caja}`:`Va a ${v.cliente||''} con la ${v.caja}`,false)});
  const CH=RELC().ch||{};
  Object.entries(CH).forEach(([k,c])=>{if(c.m&&!D[k]){const t=(DB.tractos||[]).find(x=>(x.operador||'').trim().toLowerCase()===k);D[k]={op:c.n||k,uni:c.uni||(t?t.num:''),perm:t?t.permisionario||'':'',free:null,donde:'Lo agregaste tú',arriba:false,caja:''}}});
@@ -723,7 +724,7 @@ function pintaRel(){const R=RELC(),{plan,asig,libres,des}=relDatos();
   const ev=d=>{if(L==null||d.libre==null)return '<span class="pct">por confirmar</span>';if(d.libre<=L)return `<span class="okt">✓ a tiempo (sobran ${hDif(L-d.libre)})</span>`;if(des&&d.lib0!=null&&d.lib0<=L)return `<span class="pct">⚠ en rojo: descansaría ${hDif(Math.max(0,L-d.lib0))}</span>`;return `<span class="bad">✗ ${hDif((d.lib0??d.libre)-L)} tarde</span>`};
   if(pan)sug=libres.length?`<div class="sg">${libres.map(d=>`<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:5px"><div><b>${esc(d.op)}</b>${d.uni?' · '+esc(d.uni):''} <span class="mut">libre ${d.libre==null?'por confirmar':fHora(d.libre)}</span><div>${ev(d)}</div></div><span class="rlb" style="margin:0"><button data-rla="${v.id}" data-op="${esc(d.op)}" data-uni="${esc(d.uni)}" data-perm="${esc(d.perm)}" data-cj="${esc(d.caja)}">Asignar</button></span></div>`).join('')}</div>`:'<div class="sg mut">No hay choferes con viaje activo.</div>';
   return `<div class="rlx ${pan?(L==null?'pc':''):est==='ok'?'ok':est==='pc'||est==='rojo'?'pc':'no'}"><div><b>${esc(v.caja)}</b> <span class="rc">${esc(v.cliente||'')}</span> · ${lugar}</div><div class="mut">${c?'Cita planta '+fHora(citaMs(v)):'<span class="pct">Cita / hora por confirmar</span>'}</div>${L!=null?`<div class="dl">Debe salir de Nuevo Laredo a más tardar ${fHora(L)}</div>`:''}${sug}${!pan&&otros.length?`<div class="mut" style="margin-top:4px">Otros: ${otros.map(d=>esc(d.op)+(d.libre?' ('+fHora(d.libre)+')':'')).join(' · ')}</div>`:''}<div class="rlb">${!pan&&s?`<button class="p" data-rla="${v.id}" data-op="${esc(s.op)}" data-uni="${esc(s.uni)}" data-perm="${esc(s.perm)}" data-cj="${esc(s.caja)}">Asignar a ${esc(s.op.split(' ')[0])}</button>`:''}<button data-rq="${esc(v.caja)}">Abrir caja</button></div></div>`};
- const A0=DB.viajes.filter(activo);const enS=A0.filter(v=>etapa(v)==='T'&&/sinter/i.test(v.ubic||'')&&!(v.ts||{})['T:sal']).sort((a,b)=>(citaMs(a)||9e15)-(citaMs(b)||9e15));
+ const A0=DB.viajes.filter(activo);const enS=A0.filter(v=>etapa(v)==='T'&&enSin(v)&&!(v.ts||{})['T:sal']).sort((a,b)=>(citaMs(a)||9e15)-(citaMs(b)||9e15));
  const LB=relDatos().libres;const seen=new Set();const opt=[];const addO=(n,g)=>{const k=(n||'').trim().toLowerCase();if(!k||seen.has(k))return;seen.add(k);opt.push([n.trim(),g])};
  LB.filter(d=>d.arriba).forEach(d=>addO(d.op,'En Sinter ahora'));LB.filter(d=>!d.arriba&&!d.desc&&d.libre).forEach(d=>addO(d.op,'Viene de regreso · '+fHora(d.libre)));LB.filter(d=>d.desc).forEach(d=>addO(d.op,'Descansando'+(d.libre?' · hasta '+fHora(d.libre):'')));LB.filter(d=>!d.arriba&&!d.desc&&!d.libre).forEach(d=>addO(d.op,'Sin hora confirmada'));(DB.operadores||[]).forEach(o=>addO(o.nombre,'Otros operadores'));
  const grp=[...new Set(opt.map(x=>x[1].split(' · ')[0]))];
@@ -762,7 +763,7 @@ function papFila(v){const e=etapa(v);let modo,keys,dd;
  else if(e==='E'&&!(v.d||{}).cruzo){modo='Expo';keys=docsDe(v).map(x=>x[0]);dd=v.d||{}}else return null;
  const map=c=>c==='dat'?(keys.includes('cp')?'cp':keys.includes('lay')?'lay':null):keys.includes(c)?c:null;
  return {v,e,modo,dd,cols:PCOL.map(([c])=>map(c)),dx:e==='T'||e==='P'}}
-function papLugar(r){const v=r.v,e=r.e;if(e==='I')return v.cliente==='JAC'?'Buckland':'JAS';if(e==='T')return /sinter/i.test(v.ubic||'')?'Sinter (impo)':'Va a planta';if(e==='P')return 'En planta';return (v.d||{}).sin||/sinter/i.test(v.ubic||'')?'Sinter':'Regresando'}
+function papLugar(r){const v=r.v,e=r.e;if(e==='I')return v.cliente==='JAC'?'Buckland':'JAS';if(e==='T')return enSin(v)?'Sinter (impo)':'Va a planta';if(e==='P')return 'En planta';return (v.d||{}).sin||enSin(v)?'Sinter':'Regresando'}
 function pintaPap(){const A=DB.viajes.filter(activo).map(papFila).filter(Boolean);const now=Date.now();
  const ordc=r=>citaMs(r.v)||9e15;const grupos=[['Expos',A.filter(r=>r.modo==='Expo').sort((a,b)=>ordc(a)-ordc(b))],['Van a planta · adelanta papeles de su expo',A.filter(r=>r.dx).sort((a,b)=>ordc(a)-ordc(b))],['Impos por cruzar',A.filter(r=>r.modo==='Impo').sort((a,b)=>(a.v.cfF||'9')<(b.v.cfF||'9')?-1:1)]];
  const falta=(r,c)=>{const i=PCOL.findIndex(x=>x[0]===c);const k=r.cols[i];return k&&!r.dd[k]};
@@ -794,7 +795,7 @@ function archHTML(v){const A=v.arch||{};return Object.keys(A).map(s=>{const a=A[
 
 function sugeridos(v){const A=DB.viajes.filter(activo),now=Date.now();
  const ocup=new Set(A.filter(x=>x!==v&&x.sent==='Impo'&&cruzado(x)&&x.operador).map(x=>x.operador.trim().toLowerCase()));
- const M={};A.filter(x=>x.sent==='Expo'&&x.operador&&!(x.d||{}).cruzo).forEach(x=>{const k=x.operador.trim().toLowerCase();if(ocup.has(k))return;const arriba=(x.d||{}).sin||/sinter/i.test(x.ubic||'');const eta=arriba?0:(llegaNLD(x)||9e15);if(!M[k]||eta<M[k].eta)M[k]={op:x.operador,uni:x.unidad||'',perm:x.permisionario||'',eta,arriba,caja:x.caja}});
+ const M={};A.filter(x=>x.sent==='Expo'&&x.operador&&!(x.d||{}).cruzo).forEach(x=>{const k=x.operador.trim().toLowerCase();if(ocup.has(k))return;const arriba=(x.d||{}).sin||enSin(x);const eta=arriba?0:(llegaNLD(x)||9e15);if(!M[k]||eta<M[k].eta)M[k]={op:x.operador,uni:x.unidad||'',perm:x.permisionario||'',eta,arriba,caja:x.caja}});
  return Object.values(M).sort((a,b)=>a.eta-b.eta).slice(0,4)}
 function asignaHTML(v){const S=sugeridos(v);return `<div class="asg"><div class="asgt">⚠ Asigna chofer para bajarla${S.length?' · sugeridos (el primero llega antes):':''}</div>${S.map(c=>`<button class="asb" data-asg="1" data-op="${esc(c.op)}" data-uni="${esc(c.uni)}" data-perm="${esc(c.perm)}" data-cj="${esc(c.caja)}"><b>${esc(c.op)}</b>${c.uni?' · '+esc(c.uni):''}<span>${c.arriba?'Ya está en Sinter':'Llega aprox. '+fHora(c.eta)} · trae ${esc(c.caja)}</span></button>`).join('')}<button class="mini" data-exp="1">Otro chofer…</button></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-asg]');if(!b)return;const tr=b.closest('tr[data-id]');if(!tr)return;const v=VID(tr.dataset.id);
@@ -822,11 +823,11 @@ const TRASL={Denso:14,JAC:14};const trasl=v=>((C().trasl||{})[v.cliente])||TRASL
 const llegaNLD=v=>{const c=citaMs(v);if(c)return c+trasl(v)*HR;const t=v.ts||{};return t['P:sal']||(v.enganche?new Date(v.enganche+'T12:00').getTime():null)};
 function alertas(){const A=[],now=Date.now();DB.viajes.filter(activo).forEach(v=>{const t=v.ts||{},d=v.d||{},e=etapa(v);
   if(v.sent==='Expo'&&d.enc&&!d.tcr&&!d.cruzo){const h=(now-(t['Expo:enc']||now))/HR;if(h>=3)A.push([2,v,`El transfer avisó que estaba en cruce hace ${hTxt(h)} y no está marcada como cruzada. Confirma con Mario.`])}
-  if(v.sent==='Expo'&&!d.cruzo){const ini=llegaNLD(v);if(ini){const h=(now-ini)/HR;if(h>=24)A.push([h>=48?2:1,v,`Expo lleva ${hTxt(h)} sin cruzar (contando desde la cita + ${trasl(v)} h de traslado).${/sinter/i.test(v.ubic||'')?' Está en Sinter: pregúntale a Mario.':''}`])}}
+  if(v.sent==='Expo'&&!d.cruzo){const ini=llegaNLD(v);if(ini){const h=(now-ini)/HR;if(h>=24)A.push([h>=48?2:1,v,`Expo lleva ${hTxt(h)} sin cruzar (contando desde la cita + ${trasl(v)} h de traslado).${enSin(v)?' Está en Sinter: pregúntale a Mario.':''}`])}}
   if(v.sent==='Expo'&&d.tcr&&!d.cruzo&&t['Expo:tcr']){const h=(now-t['Expo:tcr'])/HR;if(h>=2)A.push([1,v,`El transfer avisó que cruzó hace ${hTxt(h)} y no han llegado las fotos de Pan American. Pídelas.`])}
   if(v.sent==='Expo'&&d.prog&&!d.enc&&!d.cruzo&&cruceMs(v)){const h=(now-cruceMs(v))/HR;if(h>=1)A.push([2,v,`Mario se comprometió a cruzarla ${fF(v.cruceF)} ${v.cruceH||''} y no se ha enganchado. Pregúntale.`])}
   if(v.sent==='Expo'&&d.gt&&!d.doda&&t['Expo:gt']){const h=(now-t['Expo:gt'])/HR;if(h>=6)A.push([1,v,`CCP enviada a GT hace ${hTxt(h)} y aún no llega el DODA.`])}
-  if(e==='T'&&/sinter/i.test(v.ubic||'')&&!v.operador)A.push([2,v,`Ya cruzó y está en Sinter sin chofer. Asígnale uno.`]);
+  if(e==='T'&&enSin(v)&&!v.operador)A.push([2,v,`Ya cruzó y está en Sinter sin chofer. Asígnale uno.`]);
   if(e==='T'&&t['Impo:cruzo']){const h=(now-t['Impo:cruzo'])/HR;if(h>=30)A.push([1,v,`Lleva ${hTxt(h)} en tránsito y no ha llegado a planta.`])}
   if(e==='P'&&t['P:lleg']){const h=(now-t['P:lleg'])/HR;if(h>=24)A.push([1,v,`Lleva ${hTxt(h)} en planta sin salir.`])}
   if((e==='I'||e==='T')&&citaMs(v)&&citaMs(v)<now)A.push([2,v,`La cita era ${fF(v.citaF)}${v.citaH?' '+v.citaH:''} y la caja no ha llegado a planta.`]);
@@ -972,7 +973,7 @@ function msgsGT(v){const c=v.caja,Cl=v.cliente==='JAC'?'JAC':'Denso',cl=v.client
  const add=(q,t)=>L.push([q,t]);
  if(e==='I'){add('Mario ya la recogió (va cruzando)',`${c} crossing`);add('Ya cruzó',`${c} crossed`);add('Mando la CCP',ccp);add('Pido la CCP',`please send CCP for ${c}`);
   add('Le tocó rojo',`Impo ${c} got red light at mexican customs, please report to the customer\nAnden __`);add('Salió del rojo',`${c} released from red light, moving forward`);add('Se pasa a mañana',`${c} delayed: __. New crossing time tomorrow __`)}
- else if(e==='T'){if(/sinter/i.test(v.ubic||''))add('Ya cruzó, está en Nuevo Laredo',`${c} ${Cl} in transit Nuevo Laredo`);add('Va en camino a la cita',cita);
+ else if(e==='T'){if(enSin(v))add('Ya cruzó, está en Nuevo Laredo',`${c} ${Cl} in transit Nuevo Laredo`);add('Va en camino a la cita',cita);
   add('Retraso en carretera',`Slow traffic ${c} ${v.cliente==='JAC'?'Querétaro':'Silao'} - ${Cl}\nNew ETA __`);add('Llegando a la cita',`${c} Arriving at ${cl} appointment ${hh} hrs`)}
  else if(e==='P'){add('Llegando a la cita',`${c} Arriving at ${cl} appointment ${hh} hrs`);
   if(v.cliente==='JAC'){add('Descargó y cargó (+ foto)',`Downloaded / loaded , Expo JAC ${c}`);add('Descargó y quedó vacía',`Unloaded - empty JAC ${c}`);add('Ya viene a Nuevo Laredo',`${c} Jac in tránsit Nuevo Laredo`);add('Ya viene, con ETA (si la piden)',`${c} Jac in tránsit Nuevo Laredo, eta ${h12(llegaNLD(v))}`)}
@@ -987,9 +988,9 @@ function hojaGT(v){cerrarMenu();document.querySelector('.hgt')?.remove();const L
  document.body.appendChild(el);el.onclick=e=>{if(e.target===el||e.target.closest('[data-hx]')){el.remove();return}const b=e.target.closest('[data-hi]');if(b){copiar(L[+b.dataset.hi][1]);el.remove()}}}
 function statusEn(v){const e=etapa(v),d=v.d||{},Cl=v.cliente==='JAC'?'JAC':'Denso',cl=v.cliente==='JAC'?'JAC':'denso',ap=v.citaF?` appt ${diaEn(v.citaF)} ${v.citaH||''}`.trimEnd():'';
  if(e==='I')return `${Cl} impo, ${v.cfF===hoyISO()?'crossing today':v.cliente==='JAC'?'at Buckland':'ready at JAS'}${ap?','+ap:''}`;
- if(e==='T')return /sinter/i.test(v.ubic||'')?`${Cl} in transit Nuevo Laredo`:`advancing to ${cl} appointment ${v.citaH||''} hrs ${diaEn(v.citaF)}`.replace(/\s+/g,' ').trim();
+ if(e==='T')return enSin(v)?`${Cl} in transit Nuevo Laredo`:`advancing to ${cl} appointment ${v.citaH||''} hrs ${diaEn(v.citaF)}`.replace(/\s+/g,' ').trim();
  if(e==='P')return `at ${Cl} plant${ap?','+ap:''}`;
- if(e==='E'){if(d.cruzo)return `Expo ${Cl} in the Pan american yard`;if(d.tcr||d.enc)return `Expo ${Cl} crossing`;if(d.sin||/sinter/i.test(v.ubic||''))return `Expo ${Cl} in Nuevo Laredo, ready to cross`;return `Expo ${Cl} in transit Nuevo Laredo, ETA ${h12(llegaNLD(v))}`}return ''}
+ if(e==='E'){if(d.cruzo)return `Expo ${Cl} in the Pan american yard`;if(d.tcr||d.enc)return `Expo ${Cl} crossing`;if(d.sin||enSin(v))return `Expo ${Cl} in Nuevo Laredo, ready to cross`;return `Expo ${Cl} in transit Nuevo Laredo, ETA ${h12(llegaNLD(v))}`}return ''}
 function statusGT(){const A=DB.viajes.filter(activo).filter(v=>etapa(v)!=='N');const o={I:0,T:1,P:2,E:3};A.sort((a,b)=>o[etapa(a)]-o[etapa(b)]);return 'Status update:\n'+A.map(v=>`${v.caja} – ${statusEn(v)}`).join('\n')}
 function cierreGT(){const m=isoMas(1),A=DB.viajes.filter(activo);const L=A.filter(v=>v.citaF===m||v.cfF===m).map(v=>v.cfF===m&&etapa(v)==='I'?`${v.caja} – ${v.cliente==='JAC'?'JAC':'Denso'} impo crossing tomorrow`:`${v.caja} – ${v.cliente==='JAC'?'JAC':'Denso'} appointment ${v.citaH||''} hrs`);
  return 'Good night\n'+(L.length?'Pending for tomorrow:\n'+L.join('\n'):'Nothing pending for tomorrow')}
