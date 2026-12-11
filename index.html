@@ -309,7 +309,7 @@ window.FBDB=function(){
   const fs=firebase.firestore();
   try{fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
   const api={
-    collection:(n)=>({onSnapshot:(cb,er)=>fs.collection(n).onSnapshot({includeMetadataChanges:false},cb,er)}),
+    collection:(n)=>({onSnapshot:(cb,er)=>fs.collection(n).onSnapshot({includeMetadataChanges:true},cb,er)}),
     doc:(p)=>({set:(o)=>fs.doc(p).set(o),onSnapshot:(cb,er)=>fs.doc(p).onSnapshot(cb,er||(()=>{}))}),
     fs
   };
@@ -374,7 +374,7 @@ document.addEventListener('click',e=>{if(e.target&&e.target.id==='fbOut'){if(con
  <div id="info"></div>
  <div class="sheet"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
  <div class="pager" id="pager"></div>
- <details class="more" id="more"><summary>Más: placas de tractos, respaldo <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 11-dic 00:35</span></summary><div id="moreB"></div></details>
+ <details class="more" id="more"><summary>Más: placas de tractos, respaldo <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 11-dic 00:40</span></summary><div id="moreB"></div></details>
 </main>
 <div class="toast" id="toast"></div>
 <script id="datos" type="application/json">null</script>
