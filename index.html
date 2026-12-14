@@ -360,7 +360,7 @@ body.nv-on{overflow:hidden}
 </style>
 <script>
 /* Firebase: misma interfaz que usa la app (collection/onSnapshot, doc/set) */
-window.APPV='1797227148';
+window.APPV='1797227436';
 (function(){function chk(){if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(!t||t===window.APPV)return;const k='appv_'+t;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+t)}).catch(()=>{})}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(chk,5*60*1000)})();
 window.FBDB=function(){
@@ -444,7 +444,7 @@ document.addEventListener('click',e=>{if(e.target&&e.target.id==='fbOut'){if(con
  <div id="info"></div>
  <div class="sheet"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
  <div class="pager" id="pager"></div>
- <details class="more" id="more"><summary>Más: respaldo, Drive y listas <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 13-dic 23:55</span></summary><div id="moreB"></div></details>
+ <details class="more" id="more"><summary>Más: respaldo, Drive y listas <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 13-dic 23:59</span></summary><div id="moreB"></div></details>
 </main>
 <div class="toast" id="toast"></div>
 <script id="datos" type="application/json">null</script>
@@ -1133,7 +1133,7 @@ function dineroHTML(S){TARC=null;const V=S.V.filter(v=>v.estatus!=='Cancelada');
  <table class="ctab"><thead><tr><th>Cliente · tipo</th><th>Viajes</th><th>Total</th></tr></thead><tbody>${Object.entries(G).sort().map(([k,g])=>`<tr><td>${esc(k)}</td><td>${g.n}</td><td>${usd(g.s)}${g.pc?` <span class="pct">+${g.pc} sin precio</span>`:''}</td></tr>`).join('')}</tbody></table>
  <p class="note" style="margin:8px 0 0">Usa el precio de cada viaje; si no lo tiene, la última tarifa cobrada para ese cliente y tipo (Denso redondo $2,800 · JAC redondo $2,400 · JAC solo cruce $1,400). Sin tipo de viaje queda «por confirmar».</p></div>`}
 function permHTML(S,fd,DS){const V=S.V.filter(v=>v.estatus!=='Cancelada');const P={};
- V.forEach(v=>{const pm=v.permisionario||'Sin permisionario',op=v.operador||'Sin operador';(P[pm]=P[pm]||{});(P[pm][op]=P[pm][op]||[]).push(v)});
+ V.forEach(v=>{const pm=v.permisionario||'Sin permisionario',op=v.opCita||v.operador||'Sin operador';(P[pm]=P[pm]||{});(P[pm][op]=P[pm][op]||[]).push(v)});
  const ks=Object.keys(P).sort((a,b)=>Object.values(P[b]).flat().length-Object.values(P[a]).flat().length);PTXT={};
  if(!ks.length)return '';
  return `<div class="cwt" style="margin-top:14px">Viajes por permisionario y chofer</div><div class="pgr">${ks.map((pm,i)=>{const ops=P[pm],tot=Object.values(ops).flat().length;
@@ -1156,7 +1156,7 @@ function pintaCor(){if(!CORD)CORD=hoyISO();const lun=lunesDe(CORD),S=semanaDe(lu
  <p class="note" style="margin:0 0 10px">Semana del lunes ${fd(S.a)} al domingo ${fd(S.b)} · cuenta las cajas por su fecha de cita.</p>
  <div class="cgr">${tile(S.V.length-S.can.length,'Viajes de la semana')}${tile(S.De,'Denso','#2456c8')}${tile(S.Ja,'JAC','#d9730d')}${tile(S.cer.length,'Cerrados','#17855a')}${tile(S.act.length,'Siguen activos','#0e8a9a')}${tile(S.can.length,'Cancelados','#9aa3b2')}${tile(S.nov.length,'Novedades','#c0392b')}</div>
  <div class="cwk"><div class="cwt">Últimas 8 semanas <span style="font-weight:500;color:var(--soft);font-size:12px">· <i style="display:inline-block;width:8px;height:8px;background:#2456c8;border-radius:2px"></i> Denso <i style="display:inline-block;width:8px;height:8px;background:#d9730d;border-radius:2px"></i> JAC · toca una semana para verla</span></div>${W.map(([l,x])=>{const n=x.V.length-x.can.length,dn=x.De,ja=x.Ja;return `<button class="cwb${isoD(l)===S.a?' on':''}" data-cl="${isoD(l)}" title="${n} viajes"><span class="cwv">${n}</span><span class="cwbar" style="height:${Math.round(70*n/mx)+2}px"><i style="flex:${dn}"></i><i class="j" style="flex:${ja}"></i></span><span class="cwl">${fd(isoD(l))}</span></button>`}).join('')}</div>
- <div class="ctw"><table class="ctab"><thead><tr><th>Cita</th><th>Caja</th><th>Cliente</th><th>Operador</th><th>Tracto</th><th>Estado</th></tr></thead><tbody>${L.length?L.map(v=>`<tr><td>${DS[new Date(v.citaF+'T12:00').getDay()]} ${fd(v.citaF)}${v.citaH?' · '+esc(v.citaH):''}</td><td><button class="movc" data-mq="${esc(v.caja)}">${esc(v.caja||'—')}</button></td><td>${esc(v.cliente||'')}</td><td>${esc(v.operador||'')}</td><td>${esc(v.unidad||'')}</td><td>${est(v)}</td></tr>`).join(''):'<tr><td colspan="6" class="note" style="padding:14px">Sin cajas con cita esta semana.</td></tr>'}</tbody></table></div>
+ <div class="ctw"><table class="ctab"><thead><tr><th>Cita</th><th>Caja</th><th>Cliente</th><th>La lleva</th><th>Tracto</th><th>Estado</th></tr></thead><tbody>${L.length?L.map(v=>`<tr><td>${DS[new Date(v.citaF+'T12:00').getDay()]} ${fd(v.citaF)}${v.citaH?' · '+esc(v.citaH):''}</td><td><button class="movc" data-mq="${esc(v.caja)}">${esc(v.caja||'—')}</button></td><td>${esc(v.cliente||'')}</td><td>${esc(v.opCita||v.operador||'')}</td><td>${esc(v.unidad||'')}</td><td>${est(v)}</td></tr>`).join(''):'<tr><td colspan="6" class="note" style="padding:14px">Sin cajas con cita esta semana.</td></tr>'}</tbody></table></div>
  ${dineroHTML(S)}
  ${permHTML(S,fd,DS)}
  ${S.nov.length?`<div class="cwt" style="margin-top:14px">Novedades de la semana</div><div class="movl">${S.nov.sort((x,y)=>x[0]-y[0]).map(([ms,v,h])=>`<div class="movi n"><time>${DS[new Date(ms).getDay()]} ${new Date(ms).getDate()}</time><button class="movc" data-mq="${esc(v.caja)}">${esc(v.caja)}</button><div class="movt"><b>${esc(h.nov)}:</b> ${esc(h.x)}</div></div>`).join('')}</div>`:''}</div>`;
