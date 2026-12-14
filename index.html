@@ -323,7 +323,7 @@ body.nv-on{overflow:hidden}
 .rcard{display:flex;flex-direction:column;gap:2px;text-align:left;border:1px solid #e6e9ef;border-left:4px solid var(--c);background:#fafbfd;border-radius:9px;padding:7px 9px;cursor:pointer;font:inherit;color:var(--ink)}.rcard:hover{background:#f1f4f9}
 .rc1{display:flex;justify-content:space-between;align-items:baseline}.rc1 b{font-size:16px}.rcl{font-size:11px;color:var(--soft)}.rc2{font-size:12.5px;color:#3b4556}.rc3{font-size:12px;font-weight:600;color:#17855a}.rc3.urg{color:#c62828}.rvac{color:#c2c8d2;text-align:center;font-size:13px}
 @media(max-width:700px){.rta{grid-template-columns:1fr;overflow:visible}.rcol{flex-direction:row;flex-wrap:wrap;min-height:0;align-items:stretch}.rhd{width:100%}.rcol .rcard{flex:1 1 140px}.rcol.cero{display:none}.rvac{display:none}}
-.rg7{grid-template-columns:repeat(7,minmax(0,1fr))!important}.rw{border-top:4px solid var(--c)!important}.rw b{color:var(--c)!important}.rw .dn{color:var(--c)!important}.rw .ds{font-size:10.5px;color:var(--soft);line-height:1.2}.rw .dc2{color:#3b4556!important;margin-top:2px}.rw .dfa{font-size:10.5px;color:#c62828;font-weight:700}.rw.cero{opacity:1!important;background:#fbfcfd}.rw.on{box-shadow:0 0 0 2px var(--c)}
+.rg7{grid-template-columns:repeat(7,minmax(0,1fr))!important}.rw{border-top:4px solid var(--c)!important}.rw b{color:var(--c)!important}.rw .dn{color:var(--c)!important}.rw .ds{font-size:10.5px;color:var(--soft);line-height:1.2}.rw .dc2{color:#3b4556!important;margin-top:2px}.rw .dfa{font-size:10.5px;color:#c62828;font-weight:700}.rw.cero{opacity:1!important;background:#fbfcfd}.rw{padding:7px 10px!important}.rw b{font-size:20px!important}.rw.on{box-shadow:0 0 0 2px var(--c)}
 @media(max-width:700px){.rg7{grid-template-columns:repeat(3,minmax(0,1fr))!important}.rw.cero{display:none}.rw .ds{display:none}}
 </style><link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -348,7 +348,7 @@ body.nv-on{overflow:hidden}
 </style>
 <script>
 /* Firebase: misma interfaz que usa la app (collection/onSnapshot, doc/set) */
-window.APPV='1797214457';
+window.APPV='1797214578';
 (function(){function chk(){if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(!t||t===window.APPV)return;const k='appv_'+t;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+t)}).catch(()=>{})}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(chk,5*60*1000)})();
 window.FBDB=function(){
@@ -688,7 +688,7 @@ function pasoCorto(v){const e=etapa(v),d=v.d||{},L=docsDe(v),falt=L.filter(([k])
 const RCOL={I:'--cI',T:'--cT',P:'--cP',R:'--cR',S:'--cS'};
 function pintaDonde(K){const el=$('#donde');if(!el)return;if(K||F==='all'){el.hidden=true;return}el.hidden=false;const A=DB.viajes.filter(activo);
  el.innerHTML=`<div class="dt">¿Dónde está cada caja?${DONDE?' <button class="mini" data-dq="">Ver todas ✕</button>':''}</div><div class="dg rg7">${RUTA.map(([k,n,sub,g])=>{const L=A.filter(v=>rutaK(v)===k).sort((a,b)=>(citaMs(a)||9e15)-(citaMs(b)||9e15));const fal=L.filter(v=>/^Falta/.test(pasoCorto(v))).length;
-  return `<button class="dw rw${DONDE===k?' on':''}${L.length?'':' cero'}" style="--c:${g}" data-dq="${k}"><b>${L.length}</b><span class="dn">${n}</span><span class="ds">${sub}</span><span class="dc2">${L.length?L.slice(0,4).map(v=>esc(v.caja)).join(' · ')+(L.length>4?' …':''):'—'}</span>${fal?`<span class="dfa">${fal} con algo pendiente</span>`:''}</button>`}).join('')}</div>`}
+  return `<button class="dw rw${DONDE===k?' on':''}${L.length?'':' cero'}" style="--c:${g}" data-dq="${k}"><b>${L.length}</b><span class="dn">${n}</span></button>`}).join('')}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dq]');if(!b)return;const k=b.dataset.dq;DONDE=DONDE===k?'':k;if(DONDE&&!['act','I','E','T','P'].includes(F)){F='act';document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x.dataset.f==='act'))}PG=0;pintar()});
 
 const fHora=ms=>{if(!ms)return '—';const d=new Date(ms);return ['dom','lun','mar','mié','jue','vie','sáb'][d.getDay()]+' '+d.getDate()+' '+['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][d.getMonth()]+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
