@@ -323,6 +323,8 @@ body.nv-on{overflow:hidden}
 .rcard{display:flex;flex-direction:column;gap:2px;text-align:left;border:1px solid #e6e9ef;border-left:4px solid var(--c);background:#fafbfd;border-radius:9px;padding:7px 9px;cursor:pointer;font:inherit;color:var(--ink)}.rcard:hover{background:#f1f4f9}
 .rc1{display:flex;justify-content:space-between;align-items:baseline}.rc1 b{font-size:16px}.rcl{font-size:11px;color:var(--soft)}.rc2{font-size:12.5px;color:#3b4556}.rc3{font-size:12px;font-weight:600;color:#17855a}.rc3.urg{color:#c62828}.rvac{color:#c2c8d2;text-align:center;font-size:13px}
 @media(max-width:700px){.rta{grid-template-columns:1fr;overflow:visible}.rcol{flex-direction:row;flex-wrap:wrap;min-height:0;align-items:stretch}.rhd{width:100%}.rcol .rcard{flex:1 1 140px}.rcol.cero{display:none}.rvac{display:none}}
+.rg7{grid-template-columns:repeat(7,minmax(0,1fr))!important}.rw{border-top:4px solid var(--c)!important}.rw b{color:var(--c)!important}.rw .dn{color:var(--c)!important}.rw .ds{font-size:10.5px;color:var(--soft);line-height:1.2}.rw .dc2{color:#3b4556!important;margin-top:2px}.rw .dfa{font-size:10.5px;color:#c62828;font-weight:700}.rw.cero{opacity:1!important;background:#fbfcfd}.rw.on{box-shadow:0 0 0 2px var(--c)}
+@media(max-width:700px){.rg7{grid-template-columns:repeat(3,minmax(0,1fr))!important}.rw.cero{display:none}.rw .ds{display:none}}
 </style><link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png">
@@ -346,7 +348,7 @@ body.nv-on{overflow:hidden}
 </style>
 <script>
 /* Firebase: misma interfaz que usa la app (collection/onSnapshot, doc/set) */
-window.APPV='1797214203';
+window.APPV='1797214457';
 (function(){function chk(){if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(!t||t===window.APPV)return;const k='appv_'+t;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+t)}).catch(()=>{})}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(chk,5*60*1000)})();
 window.FBDB=function(){
@@ -675,7 +677,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-nov],[data
 
 let DONDE='';const DK=[['JAS','En JAS','impo por cruzar'],['Buckland','En Buckland','impo por cruzar'],['Cruzando','Cruzando','frontera'],['Sinter','Patio Sinter','Nuevo Laredo'],['Carretera','En carretera','hacia/desde planta'],['Planta','En planta','Denso / JAC']];
 function dondeK(v){const e=etapa(v),d=v.d||{};if(e==='N')return '';if((e==='E'&&d.enc&&!d.cruzo)||v.ubic==='Cruzando')return 'Cruzando';if(e==='I')return v.cliente==='JAC'?'Buckland':'JAS';if(enSin(v))return 'Sinter';if(e==='P')return 'Planta';return 'Carretera'}
-const RUTA=[['1','Esperando cruzar','impo en JAS / Buckland','#1f5fd1'],['2','En Sinter','impo cruzada, falta bajarla','#e8590c'],['3','Rumbo a la cita','carretera a planta','#37414f'],['4','En planta','Denso / JAC','#7b3fe4'],['5','Regresando','expo rumbo a Laredo','#d6338a'],['6','En Sinter','expo, papeles y aviso a Mario','#148a4b'],['7','Cruzando a EU','con Mario','#8a5a2b']];
+const RUTA=[['1','Esperando cruzar','impo en JAS / Buckland','#1f5fd1'],['2','Impo en Sinter','cruzada, falta bajarla','#e8590c'],['3','Rumbo a la cita','carretera a planta','#37414f'],['4','En planta','Denso / JAC','#7b3fe4'],['5','Regresando','expo rumbo a Laredo','#d6338a'],['6','Expo en Sinter','papeles y aviso a Mario','#148a4b'],['7','Cruzando a EU','con Mario','#8a5a2b']];
 function rutaK(v){const e=etapa(v),d=v.d||{};if(e==='N')return '';if(e==='I')return '1';if(e==='T')return enSin(v)?'2':'3';if(e==='P')return '4';if(d.prog||d.enc||d.tcr||v.ubic==='Cruzando')return '7';return d.sin||enSin(v)?'6':'5'}
 function pasoCorto(v){const e=etapa(v),d=v.d||{},L=docsDe(v),falt=L.filter(([k])=>PAPK.has(k)&&!d[k]).map(([k])=>sh(v,k));
  if(e==='I')return falt.length?'Falta: '+falt.join(', '):(L.find(([k])=>!d[k])||[])[1]||'Lista para cruzar';
@@ -685,10 +687,8 @@ function pasoCorto(v){const e=etapa(v),d=v.d||{},L=docsDe(v),falt=L.filter(([k])
  return d.sin?'Avisar a Mario':'Papeles listos'}
 const RCOL={I:'--cI',T:'--cT',P:'--cP',R:'--cR',S:'--cS'};
 function pintaDonde(K){const el=$('#donde');if(!el)return;if(K||F==='all'){el.hidden=true;return}el.hidden=false;const A=DB.viajes.filter(activo);
- el.innerHTML=`<div class="dt">Ruta de las cajas <span class="mut" style="font-weight:500;font-size:12.5px"><span class="rpc">de izquierda a derecha</span><span class="rph">de arriba a abajo</span>, como viaja la caja · toca una para actualizarla</span>${DONDE?' <button class="mini" data-dq="">Ver todas ✕</button>':''}</div><div class="rta">${RUTA.map(([k,n,sub,g])=>{const L=A.filter(v=>rutaK(v)===k).sort((a,b)=>(citaMs(a)||9e15)-(citaMs(b)||9e15));
-  return `<div class="rcol${DONDE===k?' on':''}${L.length?'':' cero'}" style="--c:${g}"><button class="rhd" data-dq="${k}"><span class="rn">${k}</span><span class="rtt"><b>${n}</b><small>${sub}</small></span><span class="rct">${L.length}</span></button>
-  ${L.map(v=>{const p=pasoCorto(v),urg=/^Falta/.test(p);return `<button class="rcard" data-qab="${v.id}"><span class="rc1"><b>${esc(v.caja)}</b><span class="rcl">${esc(v.cliente||'')}</span></span><span class="rc2">${esc(etapa(v)==='I'?(v.opM||'Transfer'):v.opExpo&&etapa(v)==='E'?v.opExpo:v.opCita&&['T','P'].includes(etapa(v))?v.opCita:v.operador||'Sin chofer')}</span><span class="rc3${urg?' urg':''}">${esc(p)}</span></button>`}).join('')||'<div class="rvac">—</div>'}</div>`}).join('')}</div>`;
- el.querySelectorAll('.rcard[data-qab]').forEach(b=>b.onclick=()=>abrirCaja(b.dataset.qab))}
+ el.innerHTML=`<div class="dt">¿Dónde está cada caja?${DONDE?' <button class="mini" data-dq="">Ver todas ✕</button>':''}</div><div class="dg rg7">${RUTA.map(([k,n,sub,g])=>{const L=A.filter(v=>rutaK(v)===k).sort((a,b)=>(citaMs(a)||9e15)-(citaMs(b)||9e15));const fal=L.filter(v=>/^Falta/.test(pasoCorto(v))).length;
+  return `<button class="dw rw${DONDE===k?' on':''}${L.length?'':' cero'}" style="--c:${g}" data-dq="${k}"><b>${L.length}</b><span class="dn">${n}</span><span class="ds">${sub}</span><span class="dc2">${L.length?L.slice(0,4).map(v=>esc(v.caja)).join(' · ')+(L.length>4?' …':''):'—'}</span>${fal?`<span class="dfa">${fal} con algo pendiente</span>`:''}</button>`}).join('')}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dq]');if(!b)return;const k=b.dataset.dq;DONDE=DONDE===k?'':k;if(DONDE&&!['act','I','E','T','P'].includes(F)){F='act';document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x.dataset.f==='act'))}PG=0;pintar()});
 
 const fHora=ms=>{if(!ms)return '—';const d=new Date(ms);return ['dom','lun','mar','mié','jue','vie','sáb'][d.getDay()]+' '+d.getDate()+' '+['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][d.getMonth()]+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
