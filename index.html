@@ -339,7 +339,7 @@ body.nv-on{overflow:hidden}
 </style>
 <script>
 /* Firebase: misma interfaz que usa la app (collection/onSnapshot, doc/set) */
-window.APPV='1797213678';
+window.APPV='1797213762';
 (function(){function chk(){if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(!t||t===window.APPV)return;const k='appv_'+t;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+t)}).catch(()=>{})}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(chk,5*60*1000)})();
 window.FBDB=function(){
@@ -390,10 +390,10 @@ document.addEventListener('click',e=>{if(e.target&&e.target.id==='fbOut'){if(con
 <button class="hb" id="bGT">Pegar lista de GT</button><button class="hb p" id="bNew">+ Caja</button></header>
 <div id="nvd" hidden><div class="nvp"><div class="nvh"><b>Secciones</b><button class="hb sm" id="nvx">Cerrar</button></div>
 <div class="nvg">Operación del día</div><button data-g="act">Hoy</button><button data-g="I">Impos</button><button data-g="T">En tránsito</button><button data-g="P">En planta</button><button data-g="E">Expos</button>
-<div class="nvg">Gestión</div><button data-g="qns">¿Qué no sé?</button><button data-g="res">Resumen</button><button data-g="rel">Relevos</button><button data-g="pap">Papeles</button><button data-g="mov">Movimientos</button>
+<div class="nvg">Gestión</div><button data-g="qns">Por confirmar</button><button data-g="res">Resumen</button><button data-g="rel">Relevos</button><button data-g="pap">Papeles</button><button data-g="mov">Movimientos</button>
 <div class="nvg">Control</div><button data-g="cor">Corte semanal</button><button data-g="kpi">Indicadores</button><button data-g="all">Histórico</button></div></div>
 <main>
- <div class="bar"><button class="nvb" id="nvb">☰ <span id="nvl">Hoy</span></button><div class="seg" id="seg"><button data-f="act" class="on">Hoy</button><button data-f="I">Impos</button><button data-f="T">En tránsito</button><button data-f="P">En planta</button><button data-f="E">Expos</button><button data-f="all">Histórico</button><button data-f="mov">Movimientos</button><button data-f="pap">Papeles</button><button data-f="qns">¿Qué no sé?</button><button data-f="res">Resumen</button><button data-f="cor">Corte semanal</button><button data-f="rel">Relevos</button><button data-f="kpi">Indicadores</button></div>
+ <div class="bar"><button class="nvb" id="nvb">☰ <span id="nvl">Hoy</span></button><div class="seg" id="seg"><button data-f="act" class="on">Hoy</button><button data-f="I">Impos</button><button data-f="T">En tránsito</button><button data-f="P">En planta</button><button data-f="E">Expos</button><button data-f="all">Histórico</button><button data-f="mov">Movimientos</button><button data-f="pap">Papeles</button><button data-f="qns">Por confirmar</button><button data-f="res">Resumen</button><button data-f="cor">Corte semanal</button><button data-f="rel">Relevos</button><button data-f="kpi">Indicadores</button></div>
  <span class="cnt" id="cnt"></span></div>
  <div id="nc" class="panel" hidden><b>Agregar caja nueva</b> <span class="note">Llena todo. No se guarda nada hasta que le des «Agregar».</span>
   <div class="ncg"><label>Número de caja<input id="ncC" inputmode="numeric" placeholder="ej. 536109"></label>
@@ -1324,7 +1324,7 @@ document.addEventListener('click',e=>{const t=e.target;
   if(!confirmar('gsap',`¿Aplicar ${sel.length} cambio${sel.length>1?'s':''} del seguimiento de Gabriel?`))return;
   sel.forEach(p=>{try{p.ap()}catch(x){console.error(x)}});guardar();pintar();gsPintaDia();toast(`Listo: ${sel.length} cambio${sel.length>1?'s':''} aplicado${sel.length>1?'s':''}`)}});
 
-// ===== ¿Qué no sé? : huecos de información por caja =====
+// ===== Por confirmar : huecos de información por caja =====
 function ultNoticia(v){let m=0;(v.hist||[]).forEach(h=>{if(h.ms>m)m=h.ms});Object.values(v.ts||{}).forEach(t=>{if(typeof t==='number'&&t>m)m=t});return m}
 const hHace=ms=>{const h=(Date.now()-ms)/HR;return h<1?`${Math.max(1,Math.round(h*60))} min`:h<48?`${Math.round(h)} h`:`${Math.round(h/24)} días`};
 function huecos(v){const Q=[],e=etapa(v),d=v.d||{},now=Date.now(),cm=citaMs(v),cl=v.cliente==='JAC'?'JAC':'Denso',pl=v.cliente==='JAC'?'JAC Querétaro':'Denso Silao';
@@ -1349,7 +1349,7 @@ function huecos(v){const Q=[],e=etapa(v),d=v.d||{},now=Date.now(),cm=citaMs(v),c
  return Q}
 function pintaQns(){const L=DB.viajes.filter(v=>activo(v)&&v.caja).map(v=>{const Q=huecos(v),m=ultNoticia(v),h=m?(Date.now()-m)/HR:999;const u=Math.max(0,...Q.map(x=>x.u))+(h>12?1:0);return {v,Q,m,h,u}}).filter(x=>x.Q.length||x.h>12).sort((a,b)=>b.u-a.u||b.h-a.h);
  const c=x=>x.u>=2?'qr':x.h>6?'qa':'qv';
- $('#kpi').innerHTML=`<div class="qns"><div class="rh"><h2>¿Qué no sé?</h2><span class="note">${L.length?`${L.length} caja${L.length>1?'s':''} con algo pendiente de saber`:'Sabes todo de todas las cajas activas ✓'}</span></div>
+ $('#kpi').innerHTML=`<div class="qns"><div class="rh"><h2>Por confirmar</h2><span class="note">${L.length?`${L.length} caja${L.length>1?'s':''} con algo por confirmar`:'Todo confirmado en las cajas activas ✓'}</span></div>
  ${L.map(x=>{const [cc,tx]=estado(x.v);return `<div class="qc ${c(x)}"><div class="qh"><b>${esc(x.v.caja)}</b> <span class="mut">${esc(x.v.cliente||'')} · ${esc(tx)}</span><span class="qt">${x.m?'última noticia hace '+hHace(x.m):'sin registros'}</span></div>
   ${x.Q.map(q=>`<div class="qq${q.u>=2?' urg':''}"><span>${esc(q.t)}</span><i>${esc(q.a)}</i></div>`).join('')}${!x.Q.length?`<div class="qq"><span>Sin noticias hace ${hHace(x.m)}: ¿cómo va?</span><i>${esc(x.v.opCita||x.v.operador||'Chofer')}</i></div>`:''}
   <div class="bar" style="margin-top:6px"><button class="hb sm p" data-qab="${x.v.id}">Actualizar esta caja</button></div></div>`}).join('')}</div>`;
