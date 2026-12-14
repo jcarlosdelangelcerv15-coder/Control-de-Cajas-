@@ -334,7 +334,7 @@ body.nv-on{overflow:hidden}
 </style>
 <script>
 /* Firebase: misma interfaz que usa la app (collection/onSnapshot, doc/set) */
-window.APPV='1797211168';
+window.APPV='1797211404';
 (function(){function chk(){if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(!t||t===window.APPV)return;const k='appv_'+t;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+t)}).catch(()=>{})}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(chk,5*60*1000)})();
 window.FBDB=function(){
@@ -1272,11 +1272,11 @@ async function gsLeer(av){if(!DB)return;const d=DRV();if(!d.url||!d.k)return;try
 function gsFila(v){if(!GS||!v.caja)return null;const L=(v.cliente==='JAC'?GS.jac:GS.denso)||[];const c=L.filter(r=>gcol(r,/caja/i)===String(v.caja));if(!c.length)return null;if(v.fact){const f=c.find(r=>gcol(r,/^fact/i)===String(v.fact));if(f)return f}return c[c.length-1]}
 const gsOp=v=>{const o=(v.opCita||v.operador||'').trim();return o?o+(v.permisionario?' * '+v.permisionario:''):''};
 const gsN=x=>String(x||'').toLowerCase().replace(/\s*\*\s*/g,'*').replace(/\s+/g,' ').trim();
-const gsSig=v=>[v.fact||'',v.unidad||'',gsOp(v),v.caja||'',v.citaF||''].join('|');
+const gsSig=v=>[v.fact||'',v.unidad||'',gsOp(v),v.caja||'',v.citaF||'',v.citaH||''].join('|');
 let GSENV=false;
 async function gsEnviar(todas){const d=DRV();if(!d.url||!d.k||!DB||GSENV)return;let M={};try{M=JSON.parse(localStorage.getItem('gs_sent')||'{}')}catch(x){}
  const L=DB.viajes.filter(v=>activo(v)&&v.caja&&(todas||M[v.id]!==gsSig(v)));if(!L.length){if(todas)toast('No hay cajas activas que enviar');return}
- GSENV=true;try{const r=await fetch(d.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({k:d.k,filas:L.map(v=>({id:v.id,cliente:v.cliente||'',fact:String(v.fact||''),unidad:String(v.unidad||''),operador:gsOp(v),caja:String(v.caja),cita:v.citaF?fF(v.citaF):'',citaISO:v.citaF||''}))})});const j=await r.json();
+ GSENV=true;try{const r=await fetch(d.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({k:d.k,filas:L.map(v=>({id:v.id,cliente:v.cliente||'',fact:String(v.fact||''),unidad:String(v.unidad||''),operador:gsOp(v),caja:String(v.caja),cita:v.citaF?fF(v.citaF):'',citaISO:v.citaF||'',citaH:v.citaH||''}))})});const j=await r.json();
   if(j.ok){L.forEach(v=>M[v.id]=gsSig(v));localStorage.setItem('gs_sent',JSON.stringify(M));if(todas)toast(`Envié ${L.length} cajas a tu pestaña «Piloto»`)}else if(todas)toast('Drive: la clave no coincide')}catch(x){if(todas)toast('No pude escribir en el Drive')}finally{GSENV=false}}
 function gsHTML(v){const d=DRV();if(!d.url)return '';const g=gsFila(v);if(!GS)return `<div class="shs"><div class="sht">Seguimiento de Gabriel</div><div class="mut">Leyendo el Drive…</div></div>`;
  if(!g)return `<div class="shs"><div class="sht">Seguimiento de Gabriel</div><div class="mut">Esta caja todavía no aparece en su seguimiento.</div></div>`;
