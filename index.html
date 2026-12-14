@@ -185,7 +185,7 @@ main{padding:10px 10px 80px}
 }
 
 .stx{font-weight:600;font-size:13px;padding:2px 0;line-height:1.3}.stx:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:6px;vertical-align:1px}
-.s-verde{color:var(--ok)}.s-amb{color:var(--amber)}.s-teal{color:#5f7c14}.dk.mor2{background:#fff;border:1.5px solid #5f7c14;color:#5f7c14;font-weight:700}.s-azul{color:var(--ink)}.s-gris{color:var(--soft)}
+.s-verde{color:var(--ok)}.s-amb{color:var(--amber)}.s-teal{color:#5f7c14}.s-petr{color:#0b7285}.dk.mor2{background:#fff;border:1.5px solid #5f7c14;color:#5f7c14;font-weight:700}.s-azul{color:var(--ink)}.s-gris{color:var(--soft)}
 .nov{font-size:12px;color:#8a5200;background:#fff6e6;border-radius:6px;padding:3px 7px;margin:3px 0;line-height:1.35}.nov span{color:#b08a4a}
 .addn{border:0;background:none;color:var(--acc);font-size:12px;font-weight:600;padding:2px 0;cursor:pointer}
 td.st{min-width:210px;max-width:280px;padding:6px 8px!important}
@@ -331,6 +331,9 @@ body.nv-on{overflow:hidden}
 .flo .fadd{display:grid;grid-template-columns:1fr auto;gap:6px;margin-top:8px}.flo .fadd .in,.flo .fadd select,.flo .fadd3 .in,.flo .fadd3 select{border:1px solid var(--line);border-radius:8px;background:#fff;width:100%;max-width:none!important;font-size:15px;padding:8px}.flo .fadd3{display:grid;grid-template-columns:90px 1fr 1fr auto;gap:6px;margin-top:8px}
 .flo .fh{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}.flo .fh .sp{flex:1}.flo table select{width:100%;min-width:0;font-size:14px;border:1px solid var(--line);border-radius:7px;padding:4px;background:#fff}.flo table td{padding:4px}.flo .xq{border:0;background:transparent;color:#b42318;font-size:18px;cursor:pointer;padding:2px 6px}
 @media(max-width:600px){.flo .fadd3{grid-template-columns:1fr 1fr}.flo .fadd3 button{grid-column:1/-1}}
+.rw.on{background:var(--c)!important;border-color:var(--c)!important}.rw.on b,.rw.on .dn{color:#fff!important}
+#tb tr.sM td{background:#f5f8ec!important}#tb tr.sM td.c0{box-shadow:inset 5px 0 #6f8f1d!important}#tb tr.sM[data-id]:not(.det)::before{background:#6f8f1d!important}#tb tr.sM .ie{background:#6f8f1d!important;color:#fff!important}.gd.M{background:#6f8f1d}#tb tr.gM td{background:#6f8f1d!important}
+#tb tr.sC td{background:#ebf5f7!important}#tb tr.sC td.c0{box-shadow:inset 5px 0 #0b7285!important}#tb tr.sC[data-id]:not(.det)::before{background:#0b7285!important}#tb tr.sC .ie{background:#0b7285!important;color:#fff!important}.gd.C{background:#0b7285}#tb tr.gC td{background:#0b7285!important}
 </style><link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png">
@@ -354,7 +357,7 @@ body.nv-on{overflow:hidden}
 </style>
 <script>
 /* Firebase: misma interfaz que usa la app (collection/onSnapshot, doc/set) */
-window.APPV='1797225717';
+window.APPV='1797226064';
 (function(){function chk(){if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(!t||t===window.APPV)return;const k='appv_'+t;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+t)}).catch(()=>{})}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(chk,5*60*1000)})();
 window.FBDB=function(){
@@ -438,7 +441,7 @@ document.addEventListener('click',e=>{if(e.target&&e.target.id==='fbOut'){if(con
  <div id="info"></div>
  <div class="sheet"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
  <div class="pager" id="pager"></div>
- <details class="more" id="more"><summary>Más: respaldo, Drive y listas <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 13-dic 23:25</span></summary><div id="moreB"></div></details>
+ <details class="more" id="more"><summary>Más: respaldo, Drive y listas <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 13-dic 23:35</span></summary><div id="moreB"></div></details>
 </main>
 <div class="toast" id="toast"></div>
 <script id="datos" type="application/json">null</script>
@@ -592,17 +595,17 @@ let F='act',Q='',PG=0,ORD={k:'',d:1};
 const COLS=[['caja','Caja','cajaP'],['sent','Etapa','ie'],['cliente','Cliente','sel:Denso,JAC','w70'],['est','Estatus y novedades','est'],['quien','Tracto · Operador','quien'],['docs','Siguiente paso','docs'],['citaF','Cita','cita'],['notas','Notas','txt'],['_','','menu']];
 const etapa=v=>!v.sent?'N':v.sent==='Expo'?'E':enPlanta(v)?'P':transito(v)?'T':'I';
 const ETN={I:'IMPO',T:'TRÁNSITO',P:'EN PLANTA',E:'EXPO',N:'¿?'};
-const GRP={I:'Impos por cruzar',T:'Impos en tránsito a planta',P:'En planta',R:'Expos en camino a Laredo',S:'Expos en Sinter',E:'Expos',N:'Sin definir'};
+const GRP={I:'Impos por cruzar',T:'Impos en Sinter',M:'En Patio Morelos',C:'Rumbo a la cita',P:'En planta',R:'Expos en camino a Laredo',S:'Expos en Sinter',E:'Expos',N:'Sin definir'};
 function enMor(v){const u=String(v&&v.ubic||'');return /morelos/i.test(u)&&!/camino|rumbo|hacia|sali|carretera/i.test(u)}
 function enSin(v){const u=String(v&&v.ubic||'');return /sinter/i.test(u)&&!/camino|rumbo|hacia|llega/i.test(u)}
-const sub=v=>{const e=etapa(v);if(e!=='E')return e;const k=dondeK(v);return k==='Sinter'||k==='Cruzando'?'S':'R'};
+const sub=v=>{const e=etapa(v);if(e==='T')return enSin(v)?'T':enMor(v)?'M':'C';if(e!=='E')return e;const k=dondeK(v);return k==='Sinter'||k==='Cruzando'?'S':'R'};
 function filas(){
   const q=Q.trim().toLowerCase();let L=DB.viajes;
   if(['act','I','E','T','P'].includes(F))L=L.filter(activo);if(F==='I')L=L.filter(v=>v.sent==='Impo'&&!cruzado(v));if(F==='T')L=L.filter(transito);if(F==='P')L=L.filter(enPlanta);if(F==='E')L=L.filter(v=>v.sent==='Expo');if(F==='cob')L=L.filter(v=>v.estatus==='Facturada');
   if(DONDE)L=L.filter(v=>activo(v)&&rutaK(v)===DONDE);if(q)L=L.filter(v=>q.split(/\s+/).every(w=>[v.caja,placaDe(v.caja),v.unidad,v.operador,v.permisionario,v.fact,v.gt,v.ccp,v.notas,v.ubic,v.estatus,v.cliente].join(' ').toLowerCase().includes(w)));
   if(ORD.k)L=[...L].sort((a,b)=>String(a[ORD.k]??'').localeCompare(String(b[ORD.k]??''),'es',{numeric:true})*ORD.d);
   else if(F==='all'||F==='cob')L=[...L].sort((a,b)=>fOrd(b).localeCompare(fOrd(a)));
-  else L=[...L].sort((a,b)=>('ITPRSN'.indexOf(sub(a))-'ITPRSN'.indexOf(sub(b)))||((b.prio?1:0)-(a.prio?1:0))||(a.sent===b.sent?0:a.sent==='Impo'?-1:1)||(a.citaF||'9').localeCompare(b.citaF||'9')||String(a.caja).localeCompare(String(b.caja)));
+  else L=[...L].sort((a,b)=>('ITMCPRSN'.indexOf(sub(a))-'ITMCPRSN'.indexOf(sub(b)))||((b.prio?1:0)-(a.prio?1:0))||(a.sent===b.sent?0:a.sent==='Impo'?-1:1)||(a.citaF||'9').localeCompare(b.citaF||'9')||String(a.caja).localeCompare(String(b.caja)));
   return L;
 }
 function celda(v,[k,,t,w]){
@@ -666,7 +669,7 @@ function estado(v){completaPrevios(v);const e=etapa(v),d=v.d||{},L=docsDe(v),f=L
  if(e==='N')return['gris','Falta decir si es impo o expo'];
  if(e==='T'&&enSin(v))return v.operador?['verde',`En Sinter · lista para bajar con ${v.operador}`]:['rojo','En Sinter · falta asignar chofer'];
  if(e==='T'&&enMor(v))return['teal',`En Patio Morelos (Zacatecas)${v.opCita&&v.opCita!==v.operador?' · la lleva '+v.opCita:''}`];
- if(e==='T')return['amb',`En camino a ${v.cliente==='JAC'?'JAC Querétaro':'Denso Silao'}`];
+ if(e==='T')return['petr',`En camino a ${v.cliente==='JAC'?'JAC Querétaro':'Denso Silao'}`];
  if(e==='P'){const p=v.pl||{};const l=[...PLS].reverse().find(([k])=>p[k]);return['azul',`En planta ${v.cliente||''}${l?' · '+l[1]:''}`]}
  if(e==='I'){const h=hoyISO(),cf=v.cfF?(v.cfF===h?' · CRUZA HOY':v.cfF>h?' · pospuesta al '+fF(v.cfF):''):'';if(!f.length||f[0][0]==='cruzo')return['verde','Impo lista para cruzar'+cf+u];if(cf)return['azul',`Impo en ${v.cliente==='JAC'?'Buckland':'JAS'}${cf} · papeles ${n}`];return['azul',`Impo en ${v.cliente==='JAC'?'Buckland':'JAS'} · papeles ${n}`]}
  if(d.tcr&&!d.cruzo)return['amb','El transfer dice que cruzó · esperando fotos de Pan American'];if(d.enc&&!d.cruzo)return['amb','Cruzando (Mario la enganchó)'];
