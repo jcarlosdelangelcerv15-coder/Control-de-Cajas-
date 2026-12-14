@@ -357,7 +357,7 @@ body.nv-on{overflow:hidden}
 </style>
 <script>
 /* Firebase: misma interfaz que usa la app (collection/onSnapshot, doc/set) */
-window.APPV='1797226434';
+window.APPV='1797226532';
 (function(){function chk(){if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(!t||t===window.APPV)return;const k='appv_'+t;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+t)}).catch(()=>{})}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(chk,5*60*1000)})();
 window.FBDB=function(){
@@ -441,7 +441,7 @@ document.addEventListener('click',e=>{if(e.target&&e.target.id==='fbOut'){if(con
  <div id="info"></div>
  <div class="sheet"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
  <div class="pager" id="pager"></div>
- <details class="more" id="more"><summary>Más: respaldo, Drive y listas <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 13-dic 23:40</span></summary><div id="moreB"></div></details>
+ <details class="more" id="more"><summary>Más: respaldo, Drive y listas <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 13-dic 23:45</span></summary><div id="moreB"></div></details>
 </main>
 <div class="toast" id="toast"></div>
 <script id="datos" type="application/json">null</script>
@@ -710,17 +710,20 @@ function pintaDonde(K){const el=$('#donde');if(!el)return;if(K||F==='all'){el.hi
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dq]');if(!b)return;const k=b.dataset.dq;DONDE=DONDE===k?'':k;if(DONDE&&!['act','I','E','T','P'].includes(F)){F='act';document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x.dataset.f==='act'))}PG=0;pintar()});
 
 const fHora=ms=>{if(!ms)return '—';const d=new Date(ms);return ['dom','lun','mar','mié','jue','vie','sáb'][d.getDay()]+' '+d.getDate()+' '+['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][d.getMonth()]+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const opLl=v=>v.opCita&&v.opCita!==v.operador?`La lleva ${v.opCita} · la bajó ${v.operador||'?'}`:opTxt(v);
 const opTxt=v=>v.operador?`${v.operador}${v.unidad?' · tracto '+v.unidad:''}`:'Sin operador';
 function resumenSec(){const A=DB.viajes.filter(activo),now=Date.now();const ord=(L,f)=>L.sort((a,b)=>(f(a)||9e15)-(f(b)||9e15));
  const iS=A.filter(v=>etapa(v)==='T'&&enSin(v));
- const iC=A.filter(v=>etapa(v)==='T'&&!enSin(v));
+ const iM=A.filter(v=>etapa(v)==='T'&&enMor(v));
+ const iC=A.filter(v=>etapa(v)==='T'&&!enSin(v)&&!enMor(v));
  const pl=A.filter(v=>etapa(v)==='P');
  const eR=A.filter(v=>etapa(v)==='E'&&!(v.d||{}).sin&&!(v.d||{}).cruzo&&!enSin(v));
  const eS=A.filter(v=>etapa(v)==='E'&&((v.d||{}).sin||enSin(v))&&!(v.d||{}).cruzo);
  const iJ=A.filter(v=>etapa(v)==='I');
  return [
   ['Impos en Sinter por bajar','',ord(iS,citaMs).map(v=>{const S=v.operador?[]:sugeridos(v);return [v,(v.citaF?`Cita ${citaTxt(v.citaF,v.citaH)}`:'Sin cita'),v.operador?opTxt(v):`Sin chofer${S.length?' · sugerido: '+S[0].op+(S[0].arriba?' (ya está en Sinter)':' (llega '+fHora(S[0].eta)+')'):''}`,!v.operador]})],
-  ['Impos en camino a planta','',ord(iC,citaMs).map(v=>[v,(v.citaF?`Cita ${citaTxt(v.citaF,v.citaH)}`:'Sin cita'),opTxt(v)])],
+  ['En Patio Morelos (Zacatecas)','',ord(iM,citaMs).map(v=>[v,(v.citaF?`Cita ${citaTxt(v.citaF,v.citaH)}`:'Sin cita'),opLl(v)+((v.ts||{})['T:mor']?' · llegó '+fHora(v.ts['T:mor']):'')])],
+  ['Rumbo a la cita','',ord(iC,citaMs).map(v=>[v,(v.citaF?`Cita ${citaTxt(v.citaF,v.citaH)}`:'Sin cita'),opLl(v)])],
   ['En planta','',pl.map(v=>[v,`Llegó ${fHora((v.ts||{})['P:lleg'])}`,opTxt(v)])],
   ['Expos de regreso a Sinter',`Llegada aprox.: cita + ${trasl({cliente:'Denso'})} h`,ord(eR,llegaNLD).map(v=>{const m=llegaNLD(v);return [v,`Llega aprox. ${fHora(m)}${m&&m<now?' (ya debió llegar)':''}`,opTxt(v),m&&m<now]})],
   ['Expos en Sinter por cruzar','',ord(eS,v=>cruceMs(v)||llegaNLD(v)).map(v=>{const d=v.d||{},f=docsDe(v).slice(0,docsDe(v).findIndex(([k])=>k==='sin')).filter(([k])=>!d[k]);return [v,d.enc?'Mario ya la enganchó':cruceMs(v)?`Mario la cruza ${fHora(cruceMs(v))}`:'Falta programar cruce con Mario',f.length?`Faltan papeles: ${f.map(x=>x[1]).join(', ')}`:'Papeles completos',!!f.length||(!d.prog&&!d.enc)]})],
@@ -734,14 +737,15 @@ function txtWA(){const A=DB.viajes.filter(activo),now=Date.now(),h=hoyISO();
  const ln=(v,...x)=>`• ${v.caja} ${v.cliente||''} · `+x.filter(Boolean).join(' · ');
  const sec=(t,L)=>L.length?`\n*${t} (${L.length})*\n`+L.join('\n'):'';
  const ord=(L,f)=>L.slice().sort((a,b)=>(f(a)||9e15)-(f(b)||9e15));const e=etapa,sin=v=>enSin(v);
- const iS=A.filter(v=>e(v)==='T'&&sin(v)),iC=A.filter(v=>e(v)==='T'&&!sin(v)),pl=A.filter(v=>e(v)==='P');
+ const iS=A.filter(v=>e(v)==='T'&&sin(v)),iM=A.filter(v=>e(v)==='T'&&enMor(v)),iC=A.filter(v=>e(v)==='T'&&!sin(v)&&!enMor(v)),pl=A.filter(v=>e(v)==='P');
  const eR=A.filter(v=>e(v)==='E'&&!(v.d||{}).sin&&!(v.d||{}).cruzo&&!sin(v)),eS=A.filter(v=>e(v)==='E'&&((v.d||{}).sin||sin(v))&&!(v.d||{}).cruzo);
  const iJ=A.filter(v=>e(v)==='I');
  const exS=v=>{const d=v.d||{},L=docsDe(v),f=L.slice(0,L.findIndex(([k])=>k==='sin')).filter(([k])=>!d[k]);return ln(v,d.enc?'Mario ya la enganchó':cruceMs(v)?'Mario la cruza '+dia(cruceMs(v)):'falta programar cruce',f.length?'faltan: '+f.map(x=>x[1]).join(', '):'papeles ✓')};
  const imL=v=>ln(v,v.cliente==='JAC'?'en Buckland':'en JAS',v.cfF===h?'CRUZA HOY':v.cfF&&v.cfF>h?'pospuesta al '+fF(v.cfF):'cruce por confirmar',cita(v));
  return `*Resumen · ${dia(now)}*\n`+[
   sec('Impos en Sinter por bajar',ord(iS,citaMs).map(v=>ln(v,cita(v),op(v)))),
-  sec('En camino a planta',ord(iC,citaMs).map(v=>ln(v,cita(v),op(v)))),
+  sec('En Patio Morelos',ord(iM,citaMs).map(v=>ln(v,cita(v),v.opCita||op(v)))),
+  sec('Rumbo a la cita',ord(iC,citaMs).map(v=>ln(v,cita(v),v.opCita||op(v)))),
   sec('En planta',pl.map(v=>ln(v,(v.ts||{})['P:lleg']?'llegó '+dia(v.ts['P:lleg']):'',op(v)))),
   sec('Expos de regreso a Sinter',ord(eR,llegaNLD).map(v=>{const m=llegaNLD(v);return ln(v,m?(m<now?'ya debió llegar':'llega aprox. '+dia(m)):'llegada por confirmar',op(v))})),
   sec('Expos en Sinter por cruzar',ord(eS,v=>cruceMs(v)||llegaNLD(v)).map(exS)),
