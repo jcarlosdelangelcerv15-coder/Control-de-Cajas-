@@ -185,7 +185,7 @@ main{padding:10px 10px 80px}
 }
 
 .stx{font-weight:600;font-size:13px;padding:2px 0;line-height:1.3}.stx:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:6px;vertical-align:1px}
-.s-verde{color:var(--ok)}.s-amb{color:var(--amber)}.s-azul{color:var(--ink)}.s-gris{color:var(--soft)}
+.s-verde{color:var(--ok)}.s-amb{color:var(--amber)}.s-teal{color:#0e7c86}.dk.mor2{background:#fff;border:1.5px solid #0e7c86;color:#0e7c86;font-weight:700}.s-azul{color:var(--ink)}.s-gris{color:var(--soft)}
 .nov{font-size:12px;color:#8a5200;background:#fff6e6;border-radius:6px;padding:3px 7px;margin:3px 0;line-height:1.35}.nov span{color:#b08a4a}
 .addn{border:0;background:none;color:var(--acc);font-size:12px;font-weight:600;padding:2px 0;cursor:pointer}
 td.st{min-width:210px;max-width:280px;padding:6px 8px!important}
@@ -323,7 +323,7 @@ body.nv-on{overflow:hidden}
 .rcard{display:flex;flex-direction:column;gap:2px;text-align:left;border:1px solid #e6e9ef;border-left:4px solid var(--c);background:#fafbfd;border-radius:9px;padding:7px 9px;cursor:pointer;font:inherit;color:var(--ink)}.rcard:hover{background:#f1f4f9}
 .rc1{display:flex;justify-content:space-between;align-items:baseline}.rc1 b{font-size:16px}.rcl{font-size:11px;color:var(--soft)}.rc2{font-size:12.5px;color:#3b4556}.rc3{font-size:12px;font-weight:600;color:#17855a}.rc3.urg{color:#c62828}.rvac{color:#c2c8d2;text-align:center;font-size:13px}
 @media(max-width:700px){.rta{grid-template-columns:1fr;overflow:visible}.rcol{flex-direction:row;flex-wrap:wrap;min-height:0;align-items:stretch}.rhd{width:100%}.rcol .rcard{flex:1 1 140px}.rcol.cero{display:none}.rvac{display:none}}
-.rg7{grid-template-columns:repeat(7,minmax(0,1fr))!important}.rw{border-top:4px solid var(--c)!important}.rw b{color:var(--c)!important}.rw .dn{color:var(--c)!important}.rw .ds{font-size:10.5px;color:var(--soft);line-height:1.2}.rw .dc2{color:#3b4556!important;margin-top:2px}.rw .dfa{font-size:10.5px;color:#c62828;font-weight:700}.rw.cero{opacity:1!important;background:#fbfcfd}.rw{padding:7px 10px!important}.rw b{font-size:20px!important}.rw.on{box-shadow:0 0 0 2px var(--c)}
+.rg7{grid-template-columns:repeat(8,minmax(0,1fr))!important}.rw{border-top:4px solid var(--c)!important}.rw b{color:var(--c)!important}.rw .dn{color:var(--c)!important}.rw .ds{font-size:10.5px;color:var(--soft);line-height:1.2}.rw .dc2{color:#3b4556!important;margin-top:2px}.rw .dfa{font-size:10.5px;color:#c62828;font-weight:700}.rw.cero{opacity:1!important;background:#fbfcfd}.rw{padding:7px 10px!important}.rw b{font-size:20px!important}.rw.on{box-shadow:0 0 0 2px var(--c)}
 @media(max-width:700px){.rg7{grid-template-columns:repeat(3,minmax(0,1fr))!important}.rw.cero{display:none}.rw .ds{display:none}}
 #cfm .cfw{margin:-4px 0 14px}#cfm .cfw>span{display:block;font-size:13px;color:#5b6576;font-weight:600;margin-bottom:6px}#cfm .cfw>div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#cfm label.cwb{flex-direction:row!important;padding:4px 6px 4px 11px}#cfm .cwb{flex:none!important;width:auto!important;white-space:nowrap;line-height:1.2;border:1px solid #d5dbe5;background:#fff;border-radius:999px;padding:7px 11px;font:inherit;font-size:13.5px;color:#1b2433;cursor:pointer;display:inline-flex;align-items:center;gap:6px}#cfm .cwb.on{background:#0f2a4a;color:#fff;border-color:#0f2a4a}#cfm .cwt{border:0!important;background:transparent!important;font:inherit;color:inherit;width:170px;padding:2px!important;margin:0}
 .yh{margin:0;display:flex;align-items:center}.ylogo{height:36px;width:auto;display:block}.yl-b{display:none}@media(max-width:700px){.ylogo{height:38px}.yl-a{display:none}.yl-b{display:block}}
@@ -354,7 +354,7 @@ body.nv-on{overflow:hidden}
 </style>
 <script>
 /* Firebase: misma interfaz que usa la app (collection/onSnapshot, doc/set) */
-window.APPV='1797216638';
+window.APPV='1797216921';
 (function(){function chk(){if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(!t||t===window.APPV)return;const k='appv_'+t;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+t)}).catch(()=>{})}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(chk,5*60*1000)})();
 window.FBDB=function(){
@@ -438,7 +438,7 @@ document.addEventListener('click',e=>{if(e.target&&e.target.id==='fbOut'){if(con
  <div id="info"></div>
  <div class="sheet"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
  <div class="pager" id="pager"></div>
- <details class="more" id="more"><summary>Más: respaldo, Drive y listas <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 13-dic 21:05</span></summary><div id="moreB"></div></details>
+ <details class="more" id="more"><summary>Más: respaldo, Drive y listas <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 13-dic 21:15</span></summary><div id="moreB"></div></details>
 </main>
 <div class="toast" id="toast"></div>
 <script id="datos" type="application/json">null</script>
@@ -593,6 +593,7 @@ const COLS=[['caja','Caja','cajaP'],['sent','Etapa','ie'],['cliente','Cliente','
 const etapa=v=>!v.sent?'N':v.sent==='Expo'?'E':enPlanta(v)?'P':transito(v)?'T':'I';
 const ETN={I:'IMPO',T:'TRÁNSITO',P:'EN PLANTA',E:'EXPO',N:'¿?'};
 const GRP={I:'Impos por cruzar',T:'Impos en tránsito a planta',P:'En planta',R:'Expos en camino a Laredo',S:'Expos en Sinter',E:'Expos',N:'Sin definir'};
+function enMor(v){const u=String(v&&v.ubic||'');return /morelos/i.test(u)&&!/camino|rumbo|hacia|sali|carretera/i.test(u)}
 function enSin(v){const u=String(v&&v.ubic||'');return /sinter/i.test(u)&&!/camino|rumbo|hacia|llega/i.test(u)}
 const sub=v=>{const e=etapa(v);if(e!=='E')return e;const k=dondeK(v);return k==='Sinter'||k==='Cruzando'?'S':'R'};
 function filas(){
@@ -612,7 +613,7 @@ function celda(v,[k,,t,w]){
   if(t==='quien'){let a,b;if(v.sent==='Expo'&&enSin(v)&&!(v.d||{}).cruzo){const op=v.opExpo||v.operador;a=op?`${v.unidad?'<b>'+esc(v.unidad)+'</b> · ':''}${esc(op)}`:'<span class="mut">Sin operador</span>';b='Operador que subió la expo'}else if(v.sent==='Impo'&&!cruzado(v)){if(v.cliente==='JAC'){a=v.opM?esc(v.opM):'<span class="mut">Sin asignar</span>';b='Operador del transfer'}else{a='Transfer';b=''}}else{const e=etapa(v),op=e==='E'&&v.opExpo?v.opExpo:(e==='T'||e==='P')&&v.opCita&&!enSin(v)?v.opCita:v.operador,otro=op!==v.operador&&v.operador;a=`${v.unidad?'<b>'+esc(v.unidad)+'</b> · ':''}${op?esc(op):'<span class="mut">Sin operador</span>'}`;b=(v.permisionario?esc(v.permisionario):op?'<span class="pfx">permisionario por confirmar</span>':'')+(otro?` · <span class="mut">la bajó ${esc(v.operador)}</span>`:'')}
     return `<td class="qn${a==='Transfer'?' trf':''}" data-exp="1" title="Clic para ver y editar detalles"><div>${a}</div><div class="sub">${b}</div></td>`}
   if(t==='fz'){if(!/^\d/.test(v.caja||''))return '<td></td>';const e=fzEst(v.caja);return `<td class="t">${e.f&&e.f.pdf?`<a href="#" data-pdf="${esc(e.f.pdf)}" class="chip ${e.k==='vig'?'ok':e.k==='pronto'?'am':'bad'}" style="text-decoration:none">${esc(e.t)} · PDF</a>`:`<span class="chip ${e.k==='vig'?'ok':e.k==='pronto'?'am':'bad'}">${esc(e.t)}</span>`}</td>`}
-  if(t==='docs'){if(!v.sent)return '<td class="t">Elige IMPO o EXPO</td>';if(transito(v))return `<td class="dc"><div class="docs"><span class="trn">🚚 En tránsito a ${v.cliente==='JAC'?'JAC Querétaro':'Denso Silao'}</span>${enSin(v)?'<button class="dk nx" data-sals="1">Salió de Sinter</button>':'<button class="dk nx" data-llp="1">Llegó a planta</button>'+(citaFutura(v)?'':'<button class="dk sal2" data-pl="sal">Ya salió de planta → EXPO</button>')}<button class="mini" data-exp="1" title="Ver papeles">${EXP.has(v.id)?'▴':'▾'}</button></div>${enSin(v)&&!v.operador?asignaHTML(v):''}${dxLinea(v)}</td>`;
+  if(t==='docs'){if(!v.sent)return '<td class="t">Elige IMPO o EXPO</td>';if(transito(v))return `<td class="dc"><div class="docs"><span class="trn">${enMor(v)?'🅿️ Parada en Patio Morelos · va a ':'🚚 En tránsito a '}${v.cliente==='JAC'?'JAC Querétaro':'Denso Silao'}</span>${enSin(v)?'<button class="dk nx" data-sals="1">Salió de Sinter</button>':enMor(v)?'<button class="dk nx" data-smor="1">Salió de Morelos</button>':'<button class="dk nx" data-llp="1">Llegó a planta</button><button class="dk mor2" data-dmor="1">Se quedó en Morelos</button>'+(citaFutura(v)?'':'<button class="dk sal2" data-pl="sal">Ya salió de planta → EXPO</button>')}<button class="mini" data-exp="1" title="Ver papeles">${EXP.has(v.id)?'▴':'▾'}</button></div>${enSin(v)&&!v.operador?asignaHTML(v):''}${dxLinea(v)}</td>`;
   if(enPlanta(v)){const p=v.pl||{};const f=PLS.filter(([k])=>!p[k]);return `<td class="dc"><div class="docs"><span class="trn" style="color:var(--exp)">🏭 En planta</span>${f[0]?`<button class="dk nx" data-pl="${f[0][0]}">${esc(f[0][0]==='carg'&&v.cliente==='JAC'?'Ya descargó':f[0][1])}</button>`:''}${f[0]&&f[0][0]!=='sal'&&!citaFutura(v)?'<button class="dk sal2" data-pl="sal">Ya salió → EXPO</button>':''}<span class="pts">${PLS.map(([k])=>`<i class="${p[k]?'on':''}"></i>`).join('')}</span><button class="mini" data-plb="1" title="Regresar un paso">↩</button></div>${dxLinea(v)}</td>`}const d=v.d||{};const L=docsDe(v);const f=L.filter(([k])=>!d[k]);
     const hechos=L.length-f.length;const pts=`<span class="pts" title="${hechos} de ${L.length} listos">${L.map(([k])=>`<i class="${d[k]?'on':''}"></i>`).join('')}</span>`;
     if(false)return `<td class="dc"><div class="docs wr">${L.map(([k,n])=>`<button class="dk${d[k]?' ok':''}${f[0]&&f[0][0]===k?' nx':''}" data-dk="${k}" title="${d[k]?'Listo: '+esc(d[k])+' (clic para quitar)':'Falta'}">${d[k]?'✓ ':''}${esc(n)}</button>`).join('')}<button class="mini" data-exp="1" title="Cerrar">▴</button></div></td>`;
@@ -664,6 +665,7 @@ function completaPrevios(v){if(!v.sent)return;const L=docsDe(v),d=v.d=v.d||{};
 function estado(v){completaPrevios(v);const e=etapa(v),d=v.d||{},L=docsDe(v),f=L.filter(([k])=>!d[k]),u=v.ubic&&!(e==='I'&&enSin(v))?' · '+v.ubic:'',n=`(${L.length-f.length}/${L.length})`;
  if(e==='N')return['gris','Falta decir si es impo o expo'];
  if(e==='T'&&enSin(v))return v.operador?['verde',`En Sinter · lista para bajar con ${v.operador}`]:['rojo','En Sinter · falta asignar chofer'];
+ if(e==='T'&&enMor(v))return['teal',`En Patio Morelos (Zacatecas)${v.opCita&&v.opCita!==v.operador?' · la lleva '+v.opCita:''}`];
  if(e==='T')return['amb',`En camino a ${v.cliente==='JAC'?'JAC Querétaro':'Denso Silao'}`];
  if(e==='P'){const p=v.pl||{};const l=[...PLS].reverse().find(([k])=>p[k]);return['azul',`En planta ${v.cliente||''}${l?' · '+l[1]:''}`]}
  if(e==='I'){const h=hoyISO(),cf=v.cfF?(v.cfF===h?' · CRUZA HOY':v.cfF>h?' · pospuesta al '+fF(v.cfF):''):'';if(!f.length||f[0][0]==='cruzo')return['verde','Impo lista para cruzar'+cf+u];if(cf)return['azul',`Impo en ${v.cliente==='JAC'?'Buckland':'JAS'}${cf} · papeles ${n}`];return['azul',`Impo en ${v.cliente==='JAC'?'Buckland':'JAS'} · papeles ${n}`]}
@@ -690,8 +692,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-nov],[data
 
 let DONDE='';const DK=[['JAS','En JAS','impo por cruzar'],['Buckland','En Buckland','impo por cruzar'],['Cruzando','Cruzando','frontera'],['Sinter','Patio Sinter','Nuevo Laredo'],['Carretera','En carretera','hacia/desde planta'],['Planta','En planta','Denso / JAC']];
 function dondeK(v){const e=etapa(v),d=v.d||{};if(e==='N')return '';if((e==='E'&&d.enc&&!d.cruzo)||v.ubic==='Cruzando')return 'Cruzando';if(e==='I')return v.cliente==='JAC'?'Buckland':'JAS';if(enSin(v))return 'Sinter';if(e==='P')return 'Planta';return 'Carretera'}
-const RUTA=[['1','Esperando cruzar','impo en JAS / Buckland','#1f5fd1'],['2','Impo en Sinter','cruzada, falta bajarla','#e8590c'],['3','Rumbo a la cita','carretera a planta','#37414f'],['4','En planta','Denso / JAC','#7b3fe4'],['5','Regresando','expo rumbo a Laredo','#d6338a'],['6','Expo en Sinter','papeles y aviso a Mario','#148a4b'],['7','Cruzando a EU','con Mario','#8a5a2b']];
-function rutaK(v){const e=etapa(v),d=v.d||{};if(e==='N')return '';if(e==='I')return '1';if(e==='T')return enSin(v)?'2':'3';if(e==='P')return '4';if(d.prog||d.enc||d.tcr||v.ubic==='Cruzando')return '7';return d.sin||enSin(v)?'6':'5'}
+const RUTA=[['1','Esperando cruzar','impo en JAS / Buckland','#1f5fd1'],['2','Impo en Sinter','cruzada, falta bajarla','#e8590c'],['m','En Morelos','parada en la base','#0e7c86'],['3','Rumbo a la cita','carretera a planta','#37414f'],['4','En planta','Denso / JAC','#7b3fe4'],['5','Regresando','expo rumbo a Laredo','#d6338a'],['6','Expo en Sinter','papeles y aviso a Mario','#148a4b'],['7','Cruzando a EU','con Mario','#8a5a2b']];
+function rutaK(v){const e=etapa(v),d=v.d||{};if(e==='N')return '';if(e==='I')return '1';if(e==='T')return enSin(v)?'2':enMor(v)?'m':'3';if(e==='P')return '4';if(d.prog||d.enc||d.tcr||v.ubic==='Cruzando')return '7';return d.sin||enSin(v)?'6':'5'}
 function pasoCorto(v){const e=etapa(v),d=v.d||{},L=docsDe(v),falt=L.filter(([k])=>PAPK.has(k)&&!d[k]).map(([k])=>sh(v,k));
  if(e==='I')return falt.length?'Falta: '+falt.join(', '):(L.find(([k])=>!d[k])||[])[1]||'Lista para cruzar';
  if(e==='T')return enSin(v)?(v.operador?'Sale con '+v.operador.split(' ')[0]:'Falta chofer'):'Cita '+(v.citaF?fF(v.citaF)+' '+(v.citaH||''):'por confirmar');
@@ -925,7 +927,7 @@ function pintaAlertas(){const el=$('#alertas');if(!el)return;if(F==='qns'||F==='
 function prom(L){return L.length?L.reduce((a,b)=>a+b,0)/L.length:null}
 
 /* ---- tablero de tiempos y score ---- */
-const SEGS=[['Impo en Sinter esperando nuestro chofer','Impo:cruzo','T:sal','Nosotros'],['Viaje de Nuevo Laredo a planta','T:sal','P:lleg','Nosotros'],
+const SEGS=[['Impo en Sinter esperando nuestro chofer','Impo:cruzo','T:sal','Nosotros'],['Viaje de Nuevo Laredo a planta','T:sal','P:lleg','Nosotros'],['Parada en Patio Morelos','T:mor','T:smor','Nosotros'],
  ['Hasta quedar cargada (llegó → cargada)','P:lleg','P:carg','Planta'],['Total en planta','P:lleg','P:sal','Planta'],
  ['Regreso de planta a Sinter','P:sal','Expo:sin','Nosotros'],['Vuelta completa del tracto (sale de Sinter → regresa a Sinter)','T:sal','Expo:sin','Nosotros']];
 const fmtH=h=>h==null?'—':h<1?Math.round(h*60)+' min':h<48?(Math.round(h*10)/10)+' h':(h/24).toFixed(1)+' días';
@@ -1022,6 +1024,8 @@ $('#tb').addEventListener('click',e=>{const tr=e.target.closest('tr[data-id]');i
     guardar();pintar();return}
   if(e.target.closest('[data-exp]')){if(EXP.has(v.id)){EXP.delete(v.id);rerow(v)}else{const prev=[...EXP];EXP.clear();prev.forEach(id=>{const w=VID(id);if(w)rerow(w)});EXP.add(v.id);rerow(v)}document.body.classList.toggle('sheet-on',EXP.size>0);return}
   if(e.target.closest('[data-sals]')){if(v.operador&&!confirmar('sals'+v.id,`¿La ${v.caja} ya salió de Sinter con ${v.operador}?`,1))return;if(!v.operador){EXP.add(v.id);rerow(v);toast('Primero pon qué operador la lleva');return}stamp(v,'T:sal');v.ubic='En carretera a '+(v.cliente==='JAC'?'JAC Querétaro':'Denso Silao');v.hist=v.hist||[];v.hist.push({t:ahora(),x:`Salió de Sinter con ${v.operador}${v.unidad?' (tracto '+v.unidad+')':''}`});guardar();pintar();toast(`${v.caja}: salió de Sinter`);return}
+  if(e.target.closest('[data-dmor]')){if(!confirmar('dmor'+v.id,`¿La ${v.caja} se quedó en Patio Morelos (Zacatecas)?`,1))return;stamp(v,'T:mor');v.ubic='Patio Morelos (Zacatecas)';v.hist=v.hist||[];v.hist.push({t:ahora(),x:'Se quedó en Patio Morelos (Zacatecas)'});guardar();pintar();toast(`${v.caja}: en Patio Morelos`);return}
+  if(e.target.closest('[data-smor]')){const q=v.opCita||v.operador;if(!confirmar('smor'+v.id,`¿La ${v.caja} ya salió de Morelos${q?' con '+q:''} rumbo a la cita?`,1))return;stamp(v,'T:smor');v.ubic='En carretera a '+(v.cliente==='JAC'?'JAC Querétaro':'Denso Silao');v.hist=v.hist||[];v.hist.push({t:ahora(),x:`Salió de Patio Morelos${q?' con '+q:''}`});guardar();pintar();toast(`${v.caja}: salió de Morelos`);return}
   if(e.target.closest('[data-llp]')){if(!confirmar('llp'+v.id,`¿La ${v.caja} ya llegó a planta?`,1))return;stamp(v,'P:lleg');v.enPl=ahora();v.pl={lleg:ahora()};v.ubic=v.cliente==='JAC'?'Planta JAC':'Planta Denso';v.hist=v.hist||[];v.hist.push({t:ahora(),x:'Llegó a planta'});guardar();pintar();toast(`${v.caja}: llegó a planta`);return}
   if(e.target.closest('[data-plb]')){if(!confirmar('plb'+v.id,`¿Regresar un paso en planta de la ${v.caja}?`))return;const p=v.pl||{};const h=PLS.filter(([k])=>p[k]);if(h.length>1)delete p[h[h.length-1][0]];else{delete v.enPl;v.pl={}}guardar();pintar();return}
   if(e.target.closest('[data-pl]')){const k=e.target.closest('[data-pl]').dataset.pl;if(k==='sal'&&citaFutura(v)){toast(`${v.caja}: su cita es ${fF(v.citaF)}${v.citaH?' a las '+v.citaH:''}; no puede salir de planta antes. Si cambió la cita, corrígela primero.`);return}{const n0=k==='carg'&&v.cliente==='JAC'?'ya descargó':k==='carg'?'ya está cargada':'ya salió de planta (pasa a EXPO)';if(!confirmar('pl'+k+v.id,`¿La ${v.caja} ${n0}?`,1))return}v.pl=v.pl||{};v.pl[k]=ahora();stamp(v,'P:'+k);const n=PLS.find(x=>x[0]===k)[1];v.hist=v.hist||[];v.hist.push({t:ahora(),x:'Planta: '+n});
@@ -1089,7 +1093,7 @@ function fzHist(c){const L=DB.fianzas.filter(x=>x.caja===c&&x.fecha).sort((a,b)=
  return `<details class="fzh"${L.length<=4?' open':''}><summary>Historial de fianzas (${L.length})</summary><table><tr><th>Fecha</th><th>Pedimento</th><th>Vence</th><th></th></tr>${L.map(f=>{const v=new Date(f.fecha+'T12:00');v.setMonth(v.getMonth()+1);const vi=v.getFullYear()+'-'+String(v.getMonth()+1).padStart(2,'0')+'-'+String(v.getDate()).padStart(2,'0');return `<tr><td>${esc(fF(f.fecha))}${f.hora?' <span class="mut">'+esc(f.hora.slice(0,5))+'</span>':''}</td><td>${esc(f.ped||'—')}</td><td class="${vi<hoyISO()?'mut':''}">${esc(fF(vi))}</td><td>${f.pdf?`<button class="btn s" data-pdf2="${esc(f.pdf)}" data-n="${esc(c)}">PDF</button>`:''}</td></tr>`}).join('')}</table></details>`}
 
 /* ---- Historia de la caja (todo en un solo lugar) ---- */
-const HITOS=[['Impo:cruzo','Cruzó a México (Sinter)'],['T:sal','Salió de Sinter'],['P:lleg','Llegó a planta'],['P:carg','Cargada'],['P:sal','Salió de planta'],['Expo:sin','Llegó a Sinter (expo)'],['Expo:enc','Mario la enganchó'],['Expo:tcr','Transfer avisó que cruzó'],['Expo:cruzo','Llegó a Pan American']];
+const HITOS=[['Impo:cruzo','Cruzó a México (Sinter)'],['T:sal','Salió de Sinter'],['T:mor','Se quedó en Morelos'],['T:smor','Salió de Morelos'],['P:lleg','Llegó a planta'],['P:carg','Cargada'],['P:sal','Salió de planta'],['Expo:sin','Llegó a Sinter (expo)'],['Expo:enc','Mario la enganchó'],['Expo:tcr','Transfer avisó que cruzó'],['Expo:cruzo','Llegó a Pan American']];
 function viajeHTML(v){const t=v.ts||{},H=HITOS.filter(([k])=>t[k]).map(([k,n])=>[t[k],n]);const e=etapa(v);
  const est=activo(v)?estado(v)[1]:(v.estatus||'');const papI=v.arch&&v.arch.Impo?Object.values(v.arch.Impo.d||{}).length:0;
  const cab=`<div><b>${esc(v.cliente||'')}</b>${v.citaF?' · cita '+esc(v.citaH?fHora(citaMs(v)):fF(v.citaF)):''}${v.operador?' · '+esc(v.operador)+(v.unidad?' · '+esc(v.unidad):''):''}</div><div class="mut">${activo(v)?'<b style="color:var(--acc)">Activa</b> · ':''}${esc(est)}${v.fact?' · factura '+esc(v.fact):''}${v.pagoGT?' · pagada '+esc(fF(v.pagoGT)):''}</div>`;
