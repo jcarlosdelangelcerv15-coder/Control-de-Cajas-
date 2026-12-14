@@ -185,7 +185,7 @@ main{padding:10px 10px 80px}
 }
 
 .stx{font-weight:600;font-size:13px;padding:2px 0;line-height:1.3}.stx:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:6px;vertical-align:1px}
-.s-verde{color:var(--ok)}.s-amb{color:var(--amber)}.s-teal{color:#0e7c86}.dk.mor2{background:#fff;border:1.5px solid #0e7c86;color:#0e7c86;font-weight:700}.s-azul{color:var(--ink)}.s-gris{color:var(--soft)}
+.s-verde{color:var(--ok)}.s-amb{color:var(--amber)}.s-teal{color:#5f7c14}.dk.mor2{background:#fff;border:1.5px solid #5f7c14;color:#5f7c14;font-weight:700}.s-azul{color:var(--ink)}.s-gris{color:var(--soft)}
 .nov{font-size:12px;color:#8a5200;background:#fff6e6;border-radius:6px;padding:3px 7px;margin:3px 0;line-height:1.35}.nov span{color:#b08a4a}
 .addn{border:0;background:none;color:var(--acc);font-size:12px;font-weight:600;padding:2px 0;cursor:pointer}
 td.st{min-width:210px;max-width:280px;padding:6px 8px!important}
@@ -354,7 +354,7 @@ body.nv-on{overflow:hidden}
 </style>
 <script>
 /* Firebase: misma interfaz que usa la app (collection/onSnapshot, doc/set) */
-window.APPV='1797217244';
+window.APPV='1797225717';
 (function(){function chk(){if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(!t||t===window.APPV)return;const k='appv_'+t;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+t)}).catch(()=>{})}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(chk,5*60*1000)})();
 window.FBDB=function(){
@@ -438,7 +438,7 @@ document.addEventListener('click',e=>{if(e.target&&e.target.id==='fbOut'){if(con
  <div id="info"></div>
  <div class="sheet"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
  <div class="pager" id="pager"></div>
- <details class="more" id="more"><summary>Más: respaldo, Drive y listas <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 13-dic 21:20</span></summary><div id="moreB"></div></details>
+ <details class="more" id="more"><summary>Más: respaldo, Drive y listas <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 13-dic 23:25</span></summary><div id="moreB"></div></details>
 </main>
 <div class="toast" id="toast"></div>
 <script id="datos" type="application/json">null</script>
@@ -692,7 +692,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-nov],[data
 
 let DONDE='';const DK=[['JAS','En JAS','impo por cruzar'],['Buckland','En Buckland','impo por cruzar'],['Cruzando','Cruzando','frontera'],['Sinter','Patio Sinter','Nuevo Laredo'],['Carretera','En carretera','hacia/desde planta'],['Planta','En planta','Denso / JAC']];
 function dondeK(v){const e=etapa(v),d=v.d||{};if(e==='N')return '';if((e==='E'&&d.enc&&!d.cruzo)||v.ubic==='Cruzando')return 'Cruzando';if(e==='I')return v.cliente==='JAC'?'Buckland':'JAS';if(enSin(v))return 'Sinter';if(e==='P')return 'Planta';return 'Carretera'}
-const RUTA=[['1','Esperando cruzar','impo en JAS / Buckland','#1f5fd1'],['2','Impo en Sinter','cruzada, falta bajarla','#e8590c'],['m','En Morelos','parada en la base','#0e7c86'],['3','Rumbo a la cita','carretera a planta','#37414f'],['4','En planta','Denso / JAC','#7b3fe4'],['5','Regresando','expo rumbo a Laredo','#d6338a'],['6','Expo en Sinter','papeles y aviso a Mario','#148a4b'],['7','Cruzando a EU','con Mario','#8a5a2b']];
+const RUTA=[['1','Esperando cruzar','impo en JAS / Buckland','#1f5fd1'],['2','Impo en Sinter','cruzada, falta bajarla','#e8590c'],['m','En Morelos','parada en la base','#6f8f1d'],['3','Rumbo a la cita','carretera a planta','#0b7285'],['4','En planta','Denso / JAC','#7b3fe4'],['5','Regresando','expo rumbo a Laredo','#d6338a'],['6','Expo en Sinter','papeles y aviso a Mario','#148a4b'],['7','Cruzando a EU','con Mario','#8a5a2b']];
 function rutaK(v){const e=etapa(v),d=v.d||{};if(e==='N')return '';if(e==='I')return '1';if(e==='T')return enSin(v)?'2':enMor(v)?'m':'3';if(e==='P')return '4';if(d.prog||d.enc||d.tcr||v.ubic==='Cruzando')return '7';return d.sin||enSin(v)?'6':'5'}
 function pasoCorto(v){const e=etapa(v),d=v.d||{},L=docsDe(v),falt=L.filter(([k])=>PAPK.has(k)&&!d[k]).map(([k])=>sh(v,k));
  if(e==='I')return falt.length?'Falta: '+falt.join(', '):(L.find(([k])=>!d[k])||[])[1]||'Lista para cruzar';
