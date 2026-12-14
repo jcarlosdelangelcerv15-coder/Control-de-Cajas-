@@ -327,6 +327,7 @@ body.nv-on{overflow:hidden}
 @media(max-width:700px){.rg7{grid-template-columns:repeat(3,minmax(0,1fr))!important}.rw.cero{display:none}.rw .ds{display:none}}
 #cfm .cfw{margin:-4px 0 14px}#cfm .cfw>span{display:block;font-size:13px;color:#5b6576;font-weight:600;margin-bottom:6px}#cfm .cfw>div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#cfm label.cwb{flex-direction:row!important;padding:4px 6px 4px 11px}#cfm .cwb{flex:none!important;width:auto!important;white-space:nowrap;line-height:1.2;border:1px solid #d5dbe5;background:#fff;border-radius:999px;padding:7px 11px;font:inherit;font-size:13.5px;color:#1b2433;cursor:pointer;display:inline-flex;align-items:center;gap:6px}#cfm .cwb.on{background:#0f2a4a;color:#fff;border-color:#0f2a4a}#cfm .cwt{border:0!important;background:transparent!important;font:inherit;color:inherit;width:170px;padding:2px!important;margin:0}
 .yh{margin:0;display:flex;align-items:center}.ylogo{height:36px;width:auto;display:block}.yl-b{display:none}@media(max-width:700px){.ylogo{height:38px}.yl-a{display:none}.yl-b{display:block}}
+.kdes{background:#fff;border:1px solid var(--line);border-left:5px solid #2456c8;border-radius:10px;padding:10px 12px;margin-bottom:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}.kdes input{font:inherit;border:1px solid var(--line);border-radius:8px;padding:5px 8px}.kdes span{color:var(--soft);font-size:13px}
 </style><link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png">
@@ -350,7 +351,7 @@ body.nv-on{overflow:hidden}
 </style>
 <script>
 /* Firebase: misma interfaz que usa la app (collection/onSnapshot, doc/set) */
-window.APPV='1797214885';
+window.APPV='1797215160';
 (function(){function chk(){if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(!t||t===window.APPV)return;const k='appv_'+t;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+t)}).catch(()=>{})}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(chk,5*60*1000)})();
 window.FBDB=function(){
@@ -428,7 +429,7 @@ document.addEventListener('click',e=>{if(e.target&&e.target.id==='fbOut'){if(con
  <div id="info"></div>
  <div class="sheet"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
  <div class="pager" id="pager"></div>
- <details class="more" id="more"><summary>Más: placas de tractos, respaldo <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 13-dic 20:40</span></summary><div id="moreB"></div></details>
+ <details class="more" id="more"><summary>Más: placas de tractos, respaldo <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 13-dic 20:50</span></summary><div id="moreB"></div></details>
 </main>
 <div class="toast" id="toast"></div>
 <script id="datos" type="application/json">null</script>
@@ -963,7 +964,7 @@ function excelTiempos(){const R=DB.viajes.filter(v=>v.ts&&Object.keys(v.ts).leng
  o['Llegó vs cita (min, + = antes)']=t['P:lleg']&&citaMs(v)&&v.citaH?Math.round((citaMs(v)-t['P:lleg'])/60e3):'';SEGS.forEach(([n,a,b])=>{o[n+' (h)']=t[a]&&t[b]&&t[b]>=t[a]?Math.round((t[b]-t[a])/HR*100)/100:''});
  o['Cambios de cita']=(v.hist||[]).filter(h=>h.nov==='Cambio de cita').length;return o});
  const wb=XLSX.utils.book_new(),ws=XLSX.utils.json_to_sheet(R);XLSX.utils.book_append_sheet(wb,ws,'Tiempos');XLSX.writeFile(wb,'Tiempos_operacion_'+hoyISO()+'.xlsx')}
-function pintaKPI(){const V=DB.viajes,now=Date.now(),act=V.filter(activo);const dur=(a,b)=>V.map(v=>v.ts&&v.ts[a]&&v.ts[b]?(v.ts[b]-v.ts[a])/HR:null).filter(x=>x!=null&&x>=0);
+function pintaKPI0(){const V=DB.viajes,now=Date.now(),act=V.filter(activo);const dur=(a,b)=>V.map(v=>v.ts&&v.ts[a]&&v.ts[b]?(v.ts[b]-v.ts[a])/HR:null).filter(x=>x!=null&&x>=0);
  const cit=V.filter(v=>v.ts&&v.ts['P:lleg']&&citaMs(v));const ok=cit.filter(v=>v.ts['P:lleg']<=citaMs(v)+30*60e3);
  const pct=cit.length?Math.round(ok.length/cit.length*100):null;
  const tile=(t,val,sub)=>`<div class="kt"><div class="kl">${t}</div><div class="kv">${val==null?'—':val}</div><div class="ks">${sub}</div></div>`;
@@ -1377,5 +1378,12 @@ function pintaQns(){const L=DB.viajes.filter(v=>activo(v)&&v.caja).map(v=>{const
   <div class="bar" style="margin-top:6px"><button class="hb sm p" data-qab="${x.v.id}">Actualizar esta caja</button></div></div>`}).join('')}</div>`;
  $('#kpi').querySelectorAll('[data-qab]').forEach(b=>b.onclick=()=>abrirCaja(b.dataset.qab))}
 function abrirCaja(id){F='act';DONDE='';Q='';$('#q').value='';document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x.dataset.f==='act'));EXP.clear();EXP.add(id);pintar();document.body.classList.add('sheet-on')}
+
+// ===== Indicadores: medir solo desde una fecha (lo anterior se capturó tarde) =====
+function pintaKPI(){const D=C().kpiDesde,orig=DB.viajes;
+ if(D){const t0=new Date(D+'T00:00').getTime();DB.viajes=orig.map(v=>{if(!v.ts)return v;const ts={};for(const k in v.ts)if(typeof v.ts[k]==='number'&&v.ts[k]>=t0)ts[k]=v.ts[k];const h=(v.hist||[]).filter(x=>!x.ms||x.ms>=t0);return {...v,ts,hist:h}})}
+ try{pintaKPI0()}finally{DB.viajes=orig}
+ const bx=document.createElement('div');bx.className='kdes';bx.innerHTML=`<b>Medir desde:</b> <input type="date" id="kdes" value="${esc(D||'')}"> ${D?`<span>Solo cuenta lo que pasó desde el ${fF(D)}. Lo anterior no entra en los indicadores.</span> <button class="hb sm" id="kdx">Quitar</button>`:'<span class="pfx">por confirmar · elige el día desde el que capturas a tiempo, para que lo atrasado no ensucie los números</span>'}`;
+ $('#kpi').prepend(bx);$('#kdes').onchange=e=>{C().kpiDesde=e.target.value||'';guardar();pintaKPI();toast(e.target.value?'Indicadores desde el '+fF(e.target.value):'Indicadores con todo el historial')};if($('#kdx'))$('#kdx').onclick=()=>{C().kpiDesde='';guardar();pintaKPI()}}
 </script>
 </body></html>
