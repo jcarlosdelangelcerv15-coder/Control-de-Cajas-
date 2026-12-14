@@ -337,6 +337,7 @@ body.nv-on{overflow:hidden}
 .flo tr.ffu td{background:#f1f3f5!important;color:#868e96}.flo tr.ffu select{color:#868e96}.flo .ffl{font-size:11px;font-weight:700;color:#868e96}.flo .ffb{display:block;margin-top:3px;border:1px solid var(--line);background:#fff;border-radius:6px;font-size:11px;padding:2px 5px;color:#495057;cursor:pointer;white-space:nowrap}
 .flo .fst{font-weight:700;font-size:14px;margin-top:14px;color:#0f2a4a;border-top:1px solid var(--line);padding-top:10px}
 .flo .fgr{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.flo .fgr label{display:block;font-size:13px;font-weight:600;color:#37414f}.flo .fgr .in{display:block;margin-top:3px;width:100%;font-size:15px;padding:8px;border:1px solid var(--line);border-radius:8px;background:#fff}.flo .fgr label[hidden]{display:none}.flo .fgok{width:100%;margin-top:10px;font-size:16px;padding:10px}@media(max-width:600px){.flo .fgr{grid-template-columns:1fr}}
+.flo tr.fdu td{background:#fff8e6!important}.flo .fdl{font-size:11px;font-weight:700;color:#b86e00}
 </style><link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png">
@@ -360,7 +361,7 @@ body.nv-on{overflow:hidden}
 </style>
 <script>
 /* Firebase: misma interfaz que usa la app (collection/onSnapshot, doc/set) */
-window.APPV='1797227436';
+window.APPV='1797227841';
 (function(){function chk(){if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(!t||t===window.APPV)return;const k='appv_'+t;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+t)}).catch(()=>{})}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(chk,5*60*1000)})();
 window.FBDB=function(){
@@ -444,7 +445,7 @@ document.addEventListener('click',e=>{if(e.target&&e.target.id==='fbOut'){if(con
  <div id="info"></div>
  <div class="sheet"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
  <div class="pager" id="pager"></div>
- <details class="more" id="more"><summary>Más: respaldo, Drive y listas <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 13-dic 23:59</span></summary><div id="moreB"></div></details>
+ <details class="more" id="more"><summary>Más: respaldo, Drive y listas <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 14-dic 00:00</span></summary><div id="moreB"></div></details>
 </main>
 <div class="toast" id="toast"></div>
 <script id="datos" type="application/json">null</script>
@@ -927,7 +928,7 @@ function alertas(){const A=[],now=Date.now();DB.viajes.filter(activo).forEach(v=
   if(v.sent==='Expo'&&d.prog&&!d.enc&&!d.cruzo&&cruceMs(v)){const h=(now-cruceMs(v))/HR;if(h>=1)A.push([2,v,`Mario se comprometió a cruzarla ${fF(v.cruceF)} ${v.cruceH||''} y no se ha enganchado.`])}
   if(v.sent==='Expo'&&d.gt&&!d.doda&&t['Expo:gt']){const h=(now-t['Expo:gt'])/HR;if(h>=6)A.push([1,v,`CCP enviada a GT hace ${hTxt(h)} y aún no llega el DODA.`])}
   if(e==='T'&&enSin(v)&&!v.operador)A.push([2,v,`Ya cruzó y está en Sinter sin chofer.`]);
-  if(e==='T'&&t['Impo:cruzo']){const h=(now-t['Impo:cruzo'])/HR;if(h>=30)A.push([1,v,`Lleva ${hTxt(h)} en tránsito y no ha llegado a planta.`])}
+  if(e==='T'&&t['Impo:cruzo']&&!enMor(v)&&!enSin(v)&&!citaMs(v)){const h=(now-t['Impo:cruzo'])/HR;if(h>=30)A.push([1,v,`Lleva ${hTxt(h)} en tránsito y no ha llegado a planta.`])}
   if(e==='P'&&t['P:lleg']){const h=(now-t['P:lleg'])/HR;if(h>=24)A.push([1,v,`Lleva ${hTxt(h)} en planta sin salir.`])}
   if((e==='I'||e==='T')&&citaMs(v)&&citaMs(v)<now)A.push([2,v,`La cita era ${fF(v.citaF)}${v.citaH?' '+v.citaH:''} y la caja no ha llegado a planta.`]);
  });return A.sort((a,b)=>b[0]-a[0])}
@@ -1264,6 +1265,7 @@ function pintaFlo(){const c=C();DB.tractos=DB.tractos||[];DB.operadores=DB.opera
  const opt=(L,sel,vac)=>`<option value="">${vac}</option>`+L.map(x=>`<option${nk(x)===nk(sel)?' selected':''}>${esc(x)}</option>`).join('')+(sel&&!L.some(x=>nk(x)===nk(sel))?`<option selected>${esc(sel)}</option>`:'');
  const fila=t=>`<tr data-ft="${esc(t.num)}"${t.fuera?' class="ffu"':''}><td class="t"><b>${esc(t.num)}</b>${t.fuera?'<div class="ffl">Fuera de Laredo</div>':''}<button class="ffb" data-fx="tf" data-n="${esc(t.num)}">${t.fuera?'Activar':'Fuera de Laredo'}</button></td><td><select data-fc="operador">${opt(chof.map(o=>o.nombre),t.operador,'— sin chofer —')}</select></td><td><select data-fc="permisionario">${opt(perms,t.permisionario,'— sin permisionario —')}</select></td><td style="width:30px"><button class="xq" data-fx="tq" data-n="${esc(t.num)}" title="Quitar tracto">✕</button></td></tr>`;
  const tabla=L=>L.length?`<table class="ptab"><thead><tr><th style="width:96px">Tracto</th><th>Chofer</th><th>Permisionario</th><th></th></tr></thead><tbody>${L.map(fila).join('')}</tbody></table>`:'<p class="note">Sin tractos todavía.</p>';
+ const pri=n=>(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().split(/\s+/)[0];
  const usaCh=n=>DB.tractos.filter(t=>nk(t.operador)===nk(n)).map(t=>t.num);
  $('#kpi').innerHTML=`<div class="flo"><div class="panel"><b>Flotilla</b> <span class="note">Lo de siempre de cada tracto. Si en un viaje cambia, se corrige en la caja.</span>
   <div class="fst">Agregar a la flotilla</div>
@@ -1277,10 +1279,11 @@ function pintaFlo(){const c=C();DB.tractos=DB.tractos||[];DB.operadores=DB.opera
   <p class="note" style="margin-top:10px">Para cambiar el chofer de un tracto o pasarlo a otro permisionario, escógelo en su renglón aquí abajo.</p></div>
  ${perms.map(p=>{const L=trDe(p);return `<div class="panel"><div class="fh"><b style="font-size:16px">${esc(p)}</b><span class="note">${L.length} ${L.length===1?'tracto':'tractos'}</span><span class="sp"></span>${FLOED===p?`<input id="fpR" class="in" value="${esc(p)}" style="max-width:180px"><button class="btn p sm" data-fx="pr2" data-n="${esc(p)}">Guardar</button><button class="btn sm" data-fx="prx">Cancelar</button>`:`<button class="btn sm" data-fx="pr" data-n="${esc(p)}">Renombrar</button><button class="xq" data-fx="pq" data-n="${esc(p)}" title="Quitar permisionario">✕</button>`}</div><div class="sheet" style="max-height:none;margin-top:6px">${tabla(L)}</div></div>`}).join('')}
  ${sinP.length?`<div class="panel"><b>Tractos sin permisionario</b><div class="sheet" style="max-height:none;margin-top:6px">${tabla(sinP)}</div></div>`:''}
- <div class="panel"><b>Choferes</b> <span class="note">${chof.length} choferes</span><div class="sheet" style="max-height:none;margin-top:6px"><table class="ptab"><thead><tr><th>Chofer</th><th>Tracto</th><th>Teléfono</th><th></th></tr></thead><tbody>
- ${chof.map(o=>{const u=usaCh(o.nombre);return `<tr data-fo="${esc(o.nombre)}"><td class="t"><b>${esc(o.nombre)}</b></td><td class="t">${u.length?esc(u.join(', ')):'<span class="note">sin tracto</span>'}</td><td><input data-fot="tel" value="${esc(o.tel||'')}" placeholder="—"></td><td style="width:30px"><button class="xq" data-fx="cq" data-n="${esc(o.nombre)}" title="Quitar chofer">✕</button></td></tr>`}).join('')}</tbody></table></div></div></div>`;
+ <button id="funB" data-fx="fun" hidden></button><div class="panel"><b>Choferes</b> <span class="note">${chof.length} choferes. Son los nombres que te sugiere la app. Si uno está repetido, en «Es el mismo que…» escoge el bueno y se unen. Con ✕ lo quitas.</span><div class="sheet" style="max-height:none;margin-top:6px"><table class="ptab"><thead><tr><th>Chofer</th><th>Tracto</th><th>Teléfono</th><th>Es el mismo que…</th><th></th></tr></thead><tbody>
+ ${chof.map(o=>{const u=usaCh(o.nombre),dup=chof.some(x=>x!==o&&pri(x.nombre)===pri(o.nombre));return `<tr data-fo="${esc(o.nombre)}"${dup?' class="fdu"':''}><td class="t"><b>${esc(o.nombre)}</b>${dup?'<div class="fdl">¿Repetido?</div>':''}</td><td class="t">${u.length?esc(u.join(', ')):'<span class="note">sin tracto</span>'}</td><td><input data-fot="tel" value="${esc(o.tel||'')}" placeholder="—"></td><td><select data-fun="${esc(o.nombre)}"><option value="">—</option>${chof.filter(x=>x!==o).sort((a,b)=>(pri(b.nombre)===pri(o.nombre))-(pri(a.nombre)===pri(o.nombre))).map(x=>`<option>${esc(x.nombre)}</option>`).join('')}</select></td><td style="width:30px"><button class="xq" data-fx="cq" data-n="${esc(o.nombre)}" title="Quitar chofer">✕</button></td></tr>`}).join('')}</tbody></table></div></div></div>`;
  const K=$('#kpi'),fin=m=>{guardar();listas();pintaFlo();toast(m)};
  K.onchange=e=>{const s=e.target;if(s.id==='fgP'){$('#fgPNw').hidden=s.value!=='__n';return}if(s.id==='fgC'){$('#fgCNw').hidden=$('#fgCTw').hidden=s.value!=='__n';return}if(s.dataset.fc){const t=DB.tractos.find(x=>x.num===s.closest('tr').dataset.ft);if(!t)return;const a=t[s.dataset.fc]||'';t[s.dataset.fc]=s.value;fin(`Tracto ${t.num}: ${s.dataset.fc==='operador'?'chofer':'permisionario'} ${s.value||'quitado'}`);return}
+  if(s.dataset.fun!==undefined){if(!s.value)return;const b=$('#funB');b.dataset.de=s.dataset.fun;b.dataset.a=s.value;s.value='';b.click();return}
   if(s.dataset.fot){const o=DB.operadores.find(x=>x.nombre===s.closest('tr').dataset.fo);if(o){o.tel=s.value.trim();guardar();toast('Teléfono guardado')}}};
  K.onclick=e=>{const b=e.target.closest('[data-fx]');if(!b)return;const x=b.dataset.fx,n=b.dataset.n;
   if(x==='fg'){let p=$('#fgP').value,t=$('#fgT').value.trim(),ch=$('#fgC').value;
@@ -1298,6 +1301,9 @@ function pintaFlo(){const c=C();DB.tractos=DB.tractos||[];DB.operadores=DB.opera
   else if(x==='pr2'){const v=$('#fpR').value.trim();if(!v||v===n){FLOED='';pintaFlo();return}if(perms.some(p=>nk(p)===nk(v))){toast('Ya hay un permisionario con ese nombre');return}c.permis=(c.permis||[]).filter(p=>nk(p)!==nk(n)).concat(v);DB.tractos.forEach(t=>{if(nk(t.permisionario)===nk(n))t.permisionario=v});DB.operadores.forEach(o=>{if(nk(o.permisionario)===nk(n))o.permisionario=v});FLOED='';fin('Nombre cambiado')}
   else if(x==='pq'){if(trDe(n).length){toast(`${n} tiene tractos. Pásalos a otro permisionario o quítalos primero.`);return}if(!confirmar('fpq'+n,`¿Quitar al permisionario ${n}? Los viajes que ya hizo se quedan igual.`))return;c.permis=(c.permis||[]).filter(p=>nk(p)!==nk(n));fin('Permisionario quitado')}
   else if(x==='tf'){const t=DB.tractos.find(y=>y.num===n);if(!t)return;if(!confirmar('ftf'+n,t.fuera?`¿El tracto ${n} regresa a Laredo?`:`¿El tracto ${n} sale a otra operación? Queda guardado, pero no aparece en sugerencias ni relevos.`))return;t.fuera=!t.fuera;if(!t.fuera)delete t.fuera;fin(t.fuera?`Tracto ${n} fuera de Laredo`:`Tracto ${n} activo otra vez`)}
+  else if(x==='fun'){const de=b.dataset.de,a=b.dataset.a;if(!de||!a)return;if(!confirmar('fun'+de+'|'+a,`¿«${de}» es la misma persona que «${a}»? Se queda solo «${a}» y sus tractos y cajas activas pasan a ese nombre. El historial no cambia.`))return;
+   const o=DB.operadores.find(y=>y.nombre===de),t=DB.operadores.find(y=>y.nombre===a);if(o&&t){if(!t.tel&&o.tel)t.tel=o.tel;if(!t.permisionario&&o.permisionario)t.permisionario=o.permisionario}
+   DB.operadores=DB.operadores.filter(y=>y.nombre!==de);DB.tractos.forEach(y=>{if(y.operador===de)y.operador=a});DB.viajes.filter(activo).forEach(v=>['operador','opCita','opExpo'].forEach(k=>{if(v[k]===de)v[k]=a}));fin(`Unido: ahora solo queda ${a}`)}
   else if(x==='tq'){if(!confirmar('ftq'+n,`¿Quitar el tracto ${n} de la flotilla? Los viajes que ya hizo se quedan igual.`))return;DB.tractos=DB.tractos.filter(t=>t.num!==n);fin('Tracto quitado')}
   else if(x==='cq'){if(!confirmar('fcq'+n,`¿Quitar al chofer ${n}? Los viajes que ya hizo se quedan igual.`))return;DB.operadores=DB.operadores.filter(o=>o.nombre!==n);DB.tractos.forEach(t=>{if(nk(t.operador)===nk(n))t.operador=''});fin('Chofer quitado')}};
 }
