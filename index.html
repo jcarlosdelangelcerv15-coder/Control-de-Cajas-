@@ -334,7 +334,7 @@ body.nv-on{overflow:hidden}
 </style>
 <script>
 /* Firebase: misma interfaz que usa la app (collection/onSnapshot, doc/set) */
-window.APPV='1797211404';
+window.APPV='1797212038';
 (function(){function chk(){if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(!t||t===window.APPV)return;const k='appv_'+t;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+t)}).catch(()=>{})}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(chk,5*60*1000)})();
 window.FBDB=function(){
@@ -1231,7 +1231,7 @@ function pintaMas(){
     DB.fianzas.push({id:uid('f'),caja:c,ped:p,fecha:f,hora:'',placas:placaDe(c),serie:'',marca:'',modelo:'',pdf:k,nota:''});guardar();pintar();pintaMas();toast('Fianza guardada')};
   $('#lok').onclick=()=>{const L=id=>$(id).value.split('\n').map(s=>s.trim()).filter(Boolean);const e=L('#lE'),a=L('#lA'),u=L('#lU'),p=L('#lP');if(e.length)c.estV=e;if(a.length)c.actV=a;if(u.length)c.ubic=u;if(p.length)c.permis=p;guardar();pintar();listas();toast('Listas guardadas')};
 }
-function masComun(){const c=C();const tr=[...DB.tractos].sort((a,b)=>a.num.localeCompare(b.num,'es',{numeric:true}));const dv=DRV();return `  <div class="panel"><b>Enlace con el seguimiento en Drive (piloto)</b><p class="note">La app lee el espejo del seguimiento de Gabriel y escribe Factura, Unidad y Operador en tu pestaña «Piloto». Nunca escribe en el archivo de Gabriel.</p>
+function masComun(){const c=C();const tr=[...DB.tractos].sort((a,b)=>a.num.localeCompare(b.num,'es',{numeric:true}));const dv=DRV();return `  <div class="panel"><b>Enlace con el seguimiento en Drive (piloto)</b><p class="note">La app lee el espejo del seguimiento de Gabriel y escribe Factura, Unidad y Operador en tu copia (pestañas «seg log GT-Denso» y «seg log GT-JAC»). Nunca escribe en el archivo de Gabriel.</p>
    <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px;margin-top:6px"><label>Enlace de la aplicación web<input id="gsu" class="in" value="${esc(dv.url||'')}" placeholder="https://script.google.com/macros/s/…/exec"></label><label>Clave<input id="gsk" class="in" value="${esc(dv.k||'')}" placeholder="la que te da el menú Piloto"></label></div>
    <div class="bar" style="margin-top:8px"><button class="btn p" id="gsok">Guardar y probar</button><button class="btn" id="gsall">Enviar las cajas activas</button><span class="note" id="gsw">${GST?'Última lectura: '+new Date(GST).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'})+' · '+GS.denso.length+' Denso, '+GS.jac.length+' JAC':dv.url?'Todavía no leo el Drive':'Sin enlace'}</span></div></div>
   <div class="panel"><b>Tractos</b> <span class="note">Llena placas y TAG una vez; se usan para el AVC.</span>
@@ -1277,7 +1277,7 @@ let GSENV=false;
 async function gsEnviar(todas){const d=DRV();if(!d.url||!d.k||!DB||GSENV)return;let M={};try{M=JSON.parse(localStorage.getItem('gs_sent')||'{}')}catch(x){}
  const L=DB.viajes.filter(v=>activo(v)&&v.caja&&(todas||M[v.id]!==gsSig(v)));if(!L.length){if(todas)toast('No hay cajas activas que enviar');return}
  GSENV=true;try{const r=await fetch(d.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({k:d.k,filas:L.map(v=>({id:v.id,cliente:v.cliente||'',fact:String(v.fact||''),unidad:String(v.unidad||''),operador:gsOp(v),caja:String(v.caja),cita:v.citaF?fF(v.citaF):'',citaISO:v.citaF||'',citaH:v.citaH||''}))})});const j=await r.json();
-  if(j.ok){L.forEach(v=>M[v.id]=gsSig(v));localStorage.setItem('gs_sent',JSON.stringify(M));if(todas)toast(`Envié ${L.length} cajas a tu pestaña «Piloto»`)}else if(todas)toast('Drive: la clave no coincide')}catch(x){if(todas)toast('No pude escribir en el Drive')}finally{GSENV=false}}
+  if(j.ok){L.forEach(v=>M[v.id]=gsSig(v));localStorage.setItem('gs_sent',JSON.stringify(M));if(todas)toast(`Envié ${L.length} cajas a tu hoja piloto`)}else if(todas)toast('Drive: la clave no coincide')}catch(x){if(todas)toast('No pude escribir en el Drive')}finally{GSENV=false}}
 function gsHTML(v){const d=DRV();if(!d.url)return '';const g=gsFila(v);if(!GS)return `<div class="shs"><div class="sht">Seguimiento de Gabriel</div><div class="mut">Leyendo el Drive…</div></div>`;
  if(!g)return `<div class="shs"><div class="sht">Seguimiento de Gabriel</div><div class="mut">Esta caja todavía no aparece en su seguimiento.</div></div>`;
  const gf=gcol(g,/^fact/i),gu=gcol(g,/^u?nidad/i),go=gcol(g,/^operador/i);const dif=(a,b)=>a&&b&&gsN(a)!==gsN(b);
