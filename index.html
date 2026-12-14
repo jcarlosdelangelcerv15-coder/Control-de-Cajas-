@@ -310,6 +310,7 @@ body.sheet-on::after{content:"";position:fixed;inset:0;background:rgba(15,25,45,
 .nvp [data-g]:hover{background:#f1f4f8}.nvp [data-g].on{background:#0f2a4a;color:#fff;font-weight:600}
 @media(max-width:700px){.nvb{display:inline-block}#seg{display:none!important}}
 body.nv-on{overflow:hidden}
+.gsg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.gsi{background:#f5f7fa;border-radius:8px;padding:6px 9px;display:flex;flex-direction:column;font-size:13px}.gsi span{font-size:11px;color:var(--soft)}.gsi i{font-size:11px;color:#c2410c;font-style:normal;font-weight:600}.gsd{background:#fff3e8;border:1px solid #f3c08f}
 </style><link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png">
@@ -333,7 +334,7 @@ body.nv-on{overflow:hidden}
 </style>
 <script>
 /* Firebase: misma interfaz que usa la app (collection/onSnapshot, doc/set) */
-window.APPV='1797209454';
+window.APPV='1797210211';
 (function(){function chk(){if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(!t||t===window.APPV)return;const k='appv_'+t;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+t)}).catch(()=>{})}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(chk,5*60*1000)})();
 window.FBDB=function(){
@@ -411,7 +412,7 @@ document.addEventListener('click',e=>{if(e.target&&e.target.id==='fbOut'){if(con
  <div id="info"></div>
  <div class="sheet"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
  <div class="pager" id="pager"></div>
- <details class="more" id="more"><summary>Más: placas de tractos, respaldo <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 13-dic 19:00</span></summary><div id="moreB"></div></details>
+ <details class="more" id="more"><summary>Más: placas de tractos, respaldo <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 13-dic 19:30</span></summary><div id="moreB"></div></details>
 </main>
 <div class="toast" id="toast"></div>
 <script id="datos" type="application/json">null</script>
@@ -503,7 +504,7 @@ function marcarBase(){LAST={};DB.viajes.forEach(v=>LAST[v.id]=JSON.stringify(v))
 function escribe(path,obj){const ref=ONDB.doc(path);const o=JSON.parse(JSON.stringify(obj));WQ=WQ.then(()=>ref.set(o)).then(()=>{NUBEOK=true;marcaGuardado()}).catch(e=>{toast(e&&e.code==='quota_exceeded'?'Ya no cabe más información en la nube':'No se pudo guardar en la nube: revisa tu internet');$('#saved').textContent='⚠ Sin guardar'})}
 function guardarNube(){const ids=new Set();DB.viajes.forEach(v=>{ids.add(v.id);const j=JSON.stringify(v);if(LAST[v.id]!==j){LAST[v.id]=j;escribe('viajes/'+v.id,v)}});
   Object.keys(LAST).forEach(id=>{if(!ids.has(id)){delete LAST[id];escribe('viajes/'+id,{_del:true})}});
-  const c=JSON.stringify(catObj());if(c!==LASTCAT){LASTCAT=c;escribe('catalogo/general',catObj())}DB.guardado=Date.now();marcaGuardado();programaRespaldo()}
+  const c=JSON.stringify(catObj());if(c!==LASTCAT){LASTCAT=c;escribe('catalogo/general',catObj())}DB.guardado=Date.now();marcaGuardado();programaRespaldo();clearTimeout(window._gsT);window._gsT=setTimeout(()=>{if(typeof gsEnviar==='function')gsEnviar(false)},2500)}
 /* respaldo legible en Google Sheets (pestañas Dashboard, Cajas, Movimientos) */
 const ESGAS=()=>!!(window.google&&google.script&&google.script.run);let RESPT=null,RESPH='';
 function datosRespaldo(){const L=[...DB.viajes].sort((a,b)=>(activo(b)-activo(a))||String(b.citaF||fOrd(b)).localeCompare(String(a.citaF||fOrd(a))));
@@ -610,7 +611,7 @@ function precioDe(v){const p=parseFloat(v.precio);if(!isNaN(p)&&p>0)return p;ret
 function detalle(v){const L=docsDe(v),d=v.d||{};const f=L.filter(([k])=>!d[k]);let q='';
   if(v.sent==='Impo'&&!cruzado(v)){q=v.cliente==='JAC'?campo('Operador que asigna Mario','opM',v,'list="dlM"')+campo('Unidad del transfer','uniM',v):'<div class="fd"><span>Operador</span><div class="mut" style="padding:7px 0">Lo cruza el transfer de Mario</div></div>'}
   else q=campo('Tracto','unidad',v,'list="dlT" placeholder="por confirmar"')+campo('Operador que la baja','operador',v,'list="dlO" placeholder="por confirmar"')+`<div class="fd${v.operador&&!v.permisionario?' pfal':''}" style="text-align:left"><span style="align-self:flex-start;text-align:left">Permisionario de este viaje</span><input data-f="permisionario" value="${esc(v.permisionario||'')}" list="dlP" placeholder="por confirmar">${!v.permisionario&&v.permSug?`<button class="hb sm psg" data-psug="1">¿Sigue con ${esc(v.permSug)}? Sí</button>`:''}</div>`+campo('Operador que la lleva a la cita','opCita',v,'list="dlO" placeholder="si es otro, escríbelo"')+campo('Operador que regresa la expo','opExpo',v,'list="dlO" placeholder="si es otro, escríbelo"');
-  const chH=`<div class="shs"><div class="sht">${v.sent?'3':'1'} · Chofer y permisionario <div class="mut" style="font-weight:500;font-size:12.5px;white-space:normal">El chofer puede cambiar de permisionario: confírmalo en cada viaje.</div></div><div class="detg">${q}</div></div>`;
+  const chH=`<div class="shs"><div class="sht">${v.sent?'3':'1'} · Chofer y permisionario <div class="mut" style="font-weight:500;font-size:12.5px;white-space:normal">El chofer puede cambiar de permisionario: confírmalo en cada viaje.</div></div><div class="detg">${campo('Factura (Fact)','fact',v,'inputmode="numeric" placeholder="por confirmar"')}${q}</div></div>${gsHTML(v)}`;
   const cg=`<label class="fd"><span>¿Cargada?</span><select data-f="carga">${['—','Cargada','Vacía'].map(o=>`<option${o===(v.carga||'—')?' selected':''}>${o}</option>`).join('')}</select></label>`;
   const pap=L.filter(([k])=>PAPK.has(k)),mv=L.filter(([k])=>!PAPK.has(k)),e=etapa(v);
   const fila=([k,n])=>`<button class="shp${d[k]?' ok':''}" data-dk="${k}"><span class="ck2">${d[k]?'✓':''}</span><span class="sn">${esc(n)}</span><span class="st">${d[k]?(d[k]===AUTO?'hecho':esc(String(d[k]).replace(/^\d+ \w+, /,''))):'falta'}</span></button>`;
@@ -1230,7 +1231,10 @@ function pintaMas(){
     DB.fianzas.push({id:uid('f'),caja:c,ped:p,fecha:f,hora:'',placas:placaDe(c),serie:'',marca:'',modelo:'',pdf:k,nota:''});guardar();pintar();pintaMas();toast('Fianza guardada')};
   $('#lok').onclick=()=>{const L=id=>$(id).value.split('\n').map(s=>s.trim()).filter(Boolean);const e=L('#lE'),a=L('#lA'),u=L('#lU'),p=L('#lP');if(e.length)c.estV=e;if(a.length)c.actV=a;if(u.length)c.ubic=u;if(p.length)c.permis=p;guardar();pintar();listas();toast('Listas guardadas')};
 }
-function masComun(){const c=C();const tr=[...DB.tractos].sort((a,b)=>a.num.localeCompare(b.num,'es',{numeric:true}));return `  <div class="panel"><b>Tractos</b> <span class="note">Llena placas y TAG una vez; se usan para el AVC.</span>
+function masComun(){const c=C();const tr=[...DB.tractos].sort((a,b)=>a.num.localeCompare(b.num,'es',{numeric:true}));const dv=DRV();return `  <div class="panel"><b>Enlace con el seguimiento en Drive (piloto)</b><p class="note">La app lee el espejo del seguimiento de Gabriel y escribe Factura, Unidad y Operador en tu pestaña «Piloto». Nunca escribe en el archivo de Gabriel.</p>
+   <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px;margin-top:6px"><label>Enlace de la aplicación web<input id="gsu" class="in" value="${esc(dv.url||'')}" placeholder="https://script.google.com/macros/s/…/exec"></label><label>Clave<input id="gsk" class="in" value="${esc(dv.k||'')}" placeholder="la que te da el menú Piloto"></label></div>
+   <div class="bar" style="margin-top:8px"><button class="btn p" id="gsok">Guardar y probar</button><button class="btn" id="gsall">Enviar las cajas activas</button><span class="note" id="gsw">${GST?'Última lectura: '+new Date(GST).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'})+' · '+GS.denso.length+' Denso, '+GS.jac.length+' JAC':dv.url?'Todavía no leo el Drive':'Sin enlace'}</span></div></div>
+  <div class="panel"><b>Tractos</b> <span class="note">Llena placas y TAG una vez; se usan para el AVC.</span>
    <div class="sheet" style="max-height:none;margin-top:6px"><table class="ptab"><thead><tr><th>Tracto</th><th>Placas</th><th>TAG</th><th>Permisionario</th><th>Operador</th></tr></thead><tbody id="ttb">
    ${tr.map((t,i)=>`<tr data-t="${esc(t.num)}" class="X"><td class="t"><b>${esc(t.num)}</b></td>${['placas','tag','permisionario','operador'].map(k=>`<td><input data-tf="${k}" value="${esc(t[k]||'')}"></td>`).join('')}</tr>`).join('')}
    <tr class="X"><td><input id="tnew" placeholder="+ número"></td><td colspan="4" class="t">Escribe el número de un tracto nuevo y presiona Enter</td></tr></tbody></table></div></div>
@@ -1260,5 +1264,29 @@ $('#more').ontoggle=()=>{if($('#more').open)pintaMas()};
   try{FH=await idbGet('__fh');if(FH&&FH.queryPermission)FHok=(await FH.queryPermission({mode:'readwrite'}))==='granted'}catch(e){FH=null}
   guardar();listas();pintar()})();
 window.addEventListener('beforeunload',()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}});
+
+// ===== Enlace con el seguimiento en Drive (piloto) =====
+let GS=null,GST=0;const DRV=()=>(C().drive=C().drive||{});
+const gcol=(r,re)=>{for(const k in r)if(re.test(k.trim()))return String(r[k]).trim();return ''};
+async function gsLeer(av){if(!DB)return;const d=DRV();if(!d.url||!d.k)return;try{const r=await fetch(d.url+'?k='+encodeURIComponent(d.k)+'&t='+Date.now());const j=await r.json();if(j.error){if(av)toast('Drive: la clave no coincide');return}GS=j;GST=Date.now();if(av)toast(`Drive conectado: ${j.denso.length} viajes Denso y ${j.jac.length} JAC`);if(EXP.size)pintar();if($('#gsw'))$('#gsw').textContent='Última lectura: ahora · '+j.denso.length+' Denso, '+j.jac.length+' JAC';gsEnviar(false)}catch(x){if(av)toast('No pude leer el Drive: revisa el enlace')}}
+function gsFila(v){if(!GS||!v.caja)return null;const L=(v.cliente==='JAC'?GS.jac:GS.denso)||[];const c=L.filter(r=>gcol(r,/caja/i)===String(v.caja));if(!c.length)return null;if(v.fact){const f=c.find(r=>gcol(r,/^fact/i)===String(v.fact));if(f)return f}return c[c.length-1]}
+const gsOp=v=>{const o=(v.opCita||v.operador||'').trim();return o?o+(v.permisionario?' * '+v.permisionario:''):''};
+const gsN=x=>String(x||'').toLowerCase().replace(/\s*\*\s*/g,'*').replace(/\s+/g,' ').trim();
+const gsSig=v=>[v.fact||'',v.unidad||'',gsOp(v),v.caja||'',v.citaF||''].join('|');
+let GSENV=false;
+async function gsEnviar(todas){const d=DRV();if(!d.url||!d.k||!DB||GSENV)return;let M={};try{M=JSON.parse(localStorage.getItem('gs_sent')||'{}')}catch(x){}
+ const L=DB.viajes.filter(v=>activo(v)&&v.caja&&(todas||M[v.id]!==gsSig(v)));if(!L.length){if(todas)toast('No hay cajas activas que enviar');return}
+ GSENV=true;try{const r=await fetch(d.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({k:d.k,filas:L.map(v=>({id:v.id,cliente:v.cliente||'',fact:String(v.fact||''),unidad:String(v.unidad||''),operador:gsOp(v),caja:String(v.caja),cita:v.citaF?fF(v.citaF):''}))})});const j=await r.json();
+  if(j.ok){L.forEach(v=>M[v.id]=gsSig(v));localStorage.setItem('gs_sent',JSON.stringify(M));if(todas)toast(`Envié ${L.length} cajas a tu pestaña «Piloto»`)}else if(todas)toast('Drive: la clave no coincide')}catch(x){if(todas)toast('No pude escribir en el Drive')}finally{GSENV=false}}
+function gsHTML(v){const d=DRV();if(!d.url)return '';const g=gsFila(v);if(!GS)return `<div class="shs"><div class="sht">Seguimiento de Gabriel</div><div class="mut">Leyendo el Drive…</div></div>`;
+ if(!g)return `<div class="shs"><div class="sht">Seguimiento de Gabriel</div><div class="mut">Esta caja todavía no aparece en su seguimiento.</div></div>`;
+ const gf=gcol(g,/^fact/i),gu=gcol(g,/^u?nidad/i),go=gcol(g,/^operador/i);const dif=(a,b)=>a&&b&&gsN(a)!==gsN(b);
+ const it=(l,x,bad)=>x?`<div class="gsi${bad?' gsd':''}"><span>${l}</span><b>${esc(x)}</b>${bad?'<i>distinto en la app</i>':''}</div>`:'';
+ return `<div class="shs"><div class="sht">Seguimiento de Gabriel <span class="mut" style="font-weight:500">solo lectura, del Drive</span></div><div class="gsg">${it('Fact',gf,dif(gf,v.fact))}${it('Load',gcol(g,/^load/i))}${it('Unidad',gu,dif(gu,v.unidad))}${it('Operador (cita)',go,dif(go,gsOp(v)))}${it('Observaciones (la bajó)',gcol(g,/^observ/i))}${it('Cita',(gcol(g,/fecha cita/i)+' '+gcol(g,/^hr cita/i)).trim())}${it('Estatus',gcol(g,/^estatus/i))}${it('Entrega N. Laredo',gcol(g,/ent.*laredo/i))}${it('Precio USD',gcol(g,/^precio/i))}${it('Pago GT',gcol(g,/^pago gt/i))}${it('Pago a permisionario',gcol(g,/permisionar/i))}</div>${!v.fact&&gf?`<button class="hb sm" data-gsf="${esc(gf)}" style="margin-top:6px">Usar su factura ${esc(gf)}</button>`:''}</div>`}
+document.addEventListener('click',e=>{const t=e.target;
+ if(t.id==='gsok'){const d=DRV();d.url=$('#gsu').value.trim();d.k=$('#gsk').value.trim();guardar();gsLeer(true)}
+ if(t.id==='gsall')gsEnviar(true);
+ const f=t.closest&&t.closest('[data-gsf]');if(f){const tr=f.closest('tr[data-id]'),v=tr&&VID(tr.dataset.id);if(!v)return;v.fact=f.dataset.gsf;v.hist=v.hist||[];v.hist.push({t:ahora(),x:`Factura ${v.fact} (tomada del seguimiento de Gabriel)`,ms:Date.now()});guardar();rerow(v);toast(`${v.caja}: factura ${v.fact}`)}});
+setInterval(()=>gsLeer(false),5*60*1000);setTimeout(()=>gsLeer(false),4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-GST>60000)gsLeer(false)});
 </script>
 </body></html>
