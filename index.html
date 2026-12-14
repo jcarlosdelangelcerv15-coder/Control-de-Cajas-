@@ -326,7 +326,7 @@ body.nv-on{overflow:hidden}
 .rg7{grid-template-columns:repeat(7,minmax(0,1fr))!important}.rw{border-top:4px solid var(--c)!important}.rw b{color:var(--c)!important}.rw .dn{color:var(--c)!important}.rw .ds{font-size:10.5px;color:var(--soft);line-height:1.2}.rw .dc2{color:#3b4556!important;margin-top:2px}.rw .dfa{font-size:10.5px;color:#c62828;font-weight:700}.rw.cero{opacity:1!important;background:#fbfcfd}.rw{padding:7px 10px!important}.rw b{font-size:20px!important}.rw.on{box-shadow:0 0 0 2px var(--c)}
 @media(max-width:700px){.rg7{grid-template-columns:repeat(3,minmax(0,1fr))!important}.rw.cero{display:none}.rw .ds{display:none}}
 #cfm .cfw{margin:-4px 0 14px}#cfm .cfw>span{display:block;font-size:13px;color:#5b6576;font-weight:600;margin-bottom:6px}#cfm .cfw>div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#cfm label.cwb{flex-direction:row!important;padding:4px 6px 4px 11px}#cfm .cwb{flex:none!important;width:auto!important;white-space:nowrap;line-height:1.2;border:1px solid #d5dbe5;background:#fff;border-radius:999px;padding:7px 11px;font:inherit;font-size:13.5px;color:#1b2433;cursor:pointer;display:inline-flex;align-items:center;gap:6px}#cfm .cwb.on{background:#0f2a4a;color:#fff;border-color:#0f2a4a}#cfm .cwt{border:0!important;background:transparent!important;font:inherit;color:inherit;width:170px;padding:2px!important;margin:0}
-.yh{margin:0;display:flex;align-items:center}.ylogo{height:40px;width:auto;background:#fff;border-radius:9px;padding:5px 10px;display:block}@media(max-width:700px){.ylogo{height:34px;padding:4px 8px}}
+.yh{margin:0;display:flex;align-items:center}.ylogo{height:36px;width:auto;display:block}.yl-b{display:none}@media(max-width:700px){.ylogo{height:38px}.yl-a{display:none}.yl-b{display:block}}
 </style><link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png">
@@ -350,7 +350,7 @@ body.nv-on{overflow:hidden}
 </style>
 <script>
 /* Firebase: misma interfaz que usa la app (collection/onSnapshot, doc/set) */
-window.APPV='1797214804';
+window.APPV='1797214885';
 (function(){function chk(){if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(!t||t===window.APPV)return;const k='appv_'+t;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+t)}).catch(()=>{})}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(chk,5*60*1000)})();
 window.FBDB=function(){
@@ -397,7 +397,7 @@ document.addEventListener('click',e=>{if(e.target&&e.target.id==='fbOut'){if(con
 </script>
 </head>
 <body>
-<header><h1 class="yh"><img src="icons/yajoh.png" class="ylogo" alt="YAJOH Trucking"></h1><input id="q" placeholder="Buscar caja, tracto u operador…" autocomplete="off"><span class="sp"></span><span id="saved" style="font-size:12px;opacity:.85"></span>
+<header><h1 class="yh"><img src="icons/yajoh_azul.png" class="ylogo yl-a" alt="YAJOH Trucking"><img src="icons/yajoh_blanco.png" class="ylogo yl-b" alt="YAJOH Trucking"></h1><input id="q" placeholder="Buscar caja, tracto u operador…" autocomplete="off"><span class="sp"></span><span id="saved" style="font-size:12px;opacity:.85"></span>
 <button class="hb" id="bGT">Pegar lista de GT</button><button class="hb p" id="bNew">+ Caja</button></header>
 <div id="nvd" hidden><div class="nvp"><div class="nvh"><b>Secciones</b><button class="hb sm" id="nvx">Cerrar</button></div>
 <div class="nvg">Operación del día</div><button data-g="act">Hoy</button><button data-g="I">Impos</button><button data-g="T">En tránsito</button><button data-g="P">En planta</button><button data-g="E">Expos</button>
