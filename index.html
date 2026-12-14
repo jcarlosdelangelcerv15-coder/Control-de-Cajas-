@@ -335,7 +335,7 @@ body.nv-on{overflow:hidden}
 </style>
 <script>
 /* Firebase: misma interfaz que usa la app (collection/onSnapshot, doc/set) */
-window.APPV='1797212214';
+window.APPV='1797212922';
 (function(){function chk(){if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(!t||t===window.APPV)return;const k='appv_'+t;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+t)}).catch(()=>{})}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(chk,5*60*1000)})();
 window.FBDB=function(){
@@ -413,7 +413,7 @@ document.addEventListener('click',e=>{if(e.target&&e.target.id==='fbOut'){if(con
  <div id="info"></div>
  <div class="sheet"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
  <div class="pager" id="pager"></div>
- <details class="more" id="more"><summary>Más: placas de tractos, respaldo <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 13-dic 19:45</span></summary><div id="moreB"></div></details>
+ <details class="more" id="more"><summary>Más: placas de tractos, respaldo <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 13-dic 20:00</span></summary><div id="moreB"></div></details>
 </main>
 <div class="toast" id="toast"></div>
 <script id="datos" type="application/json">null</script>
@@ -1273,11 +1273,12 @@ async function gsLeer(av){if(!DB)return;const d=DRV();if(!d.url||!d.k)return;try
 function gsFila(v){if(!GS||!v.caja)return null;const L=(v.cliente==='JAC'?GS.jac:GS.denso)||[];const c=L.filter(r=>gcol(r,/caja/i)===String(v.caja));if(!c.length)return null;if(v.fact){const f=c.find(r=>gcol(r,/^fact/i)===String(v.fact));if(f)return f}return c[c.length-1]}
 const gsOp=v=>{const o=(v.opCita||v.operador||'').trim();return o?o+(v.permisionario?' * '+v.permisionario:''):''};
 const gsN=x=>String(x||'').toLowerCase().replace(/\s*\*\s*/g,'*').replace(/\s+/g,' ').trim();
-const gsSig=v=>[v.fact||'',v.unidad||'',gsOp(v),v.caja||'',v.citaF||'',v.citaH||''].join('|');
+const gsEstado=v=>{try{const d=v.d||{};if(v.sent==='Expo'&&d.cruzo)return 'EXPO · cruzó, entregada en Pan American';if(!activo(v))return v.estatus||'';let t=estado(v)[1];const fal=docsDe(v).filter(([k])=>PAPK.has(k)&&!d[k]).map(([k])=>sh(v,k));if(fal.length&&!/papeles/.test(t))t+=' · faltan '+fal.join(', ');else if(fal.length)t=t.replace(/papeles \(\d+\/\d+\)/,'faltan '+fal.join(', '));t=t.replace(/^(Impo|Expo) /,'');return (v.sent==='Expo'?'EXPO · ':v.sent==='Impo'?'IMPO · ':'')+t.charAt(0).toLowerCase()+t.slice(1)}catch(x){return ''}};
+const gsSig=v=>[v.fact||'',v.unidad||'',gsOp(v),v.caja||'',v.citaF||'',v.citaH||'',gsEstado(v)].join('|');
 let GSENV=false;
 async function gsEnviar(todas){const d=DRV();if(!d.url||!d.k||!DB||GSENV)return;let M={};try{M=JSON.parse(localStorage.getItem('gs_sent')||'{}')}catch(x){}
- const L=DB.viajes.filter(v=>activo(v)&&v.caja&&(todas||M[v.id]!==gsSig(v)));if(!L.length){if(todas)toast('No hay cajas activas que enviar');return}
- GSENV=true;try{const r=await fetch(d.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({k:d.k,filas:L.map(v=>({id:v.id,cliente:v.cliente||'',fact:String(v.fact||''),unidad:String(v.unidad||''),operador:gsOp(v),caja:String(v.caja),cita:v.citaF?fF(v.citaF):'',citaISO:v.citaF||'',citaH:v.citaH||''}))})});const j=await r.json();
+ const L=DB.viajes.filter(v=>v.caja&&(activo(v)||M[v.id])&&(todas?activo(v):M[v.id]!==gsSig(v)));if(!L.length){if(todas)toast('No hay cajas activas que enviar');return}
+ GSENV=true;try{const r=await fetch(d.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({k:d.k,filas:L.map(v=>({id:v.id,cliente:v.cliente||'',fact:String(v.fact||''),unidad:String(v.unidad||''),operador:gsOp(v),caja:String(v.caja),cita:v.citaF?fF(v.citaF):'',citaISO:v.citaF||'',citaH:v.citaH||'',estado:gsEstado(v)}))})});const j=await r.json();
   if(j.ok){L.forEach(v=>M[v.id]=gsSig(v));localStorage.setItem('gs_sent',JSON.stringify(M));if(todas)toast(`Envié ${L.length} cajas a tu hoja piloto`)}else if(todas)toast('Drive: la clave no coincide')}catch(x){if(todas)toast('No pude escribir en el Drive')}finally{GSENV=false}}
 function gsHTML(v){const d=DRV();if(!d.url)return '';const g=gsFila(v);if(!GS)return `<div class="shs"><div class="sht">Seguimiento de Gabriel</div><div class="mut">Leyendo el Drive…</div></div>`;
  if(!g)return `<div class="shs"><div class="sht">Seguimiento de Gabriel</div><div class="mut">Esta caja todavía no aparece en su seguimiento.</div></div>`;
@@ -1300,7 +1301,8 @@ function gsProponer(){const P=[];if(!GS)return P;const hoy=hoyISO();const lim=(d
  [['Denso',GS.denso],['JAC',GS.jac]].forEach(([cl,L])=>(L||[]).forEach(g=>{const caja=gcol(g,/caja/i);if(!/^\d{5,6}$/.test(caja))return;const cf=gsFecha(gcol(g,/fecha cita/i)||gcol(g,/cita/i));if(!cf||cf<desde||cf>hasta)return;
   const est=gcol(g,/^estatus/i),term=/termin/i.test(est),fact=gcol(g,/^fact/i),uni=gcol(g,/^u?nidad/i),op=gsPar(gcol(g,/^operador/i)),ob=gsPar(gcol(g,/^observ/i)),ch=gsHora(gcol(g,/^hr/i));
   const v=DB.viajes.find(x=>activo(x)&&x.caja===caja&&(x.cliente||cl)===cl)||(fact&&DB.viajes.find(x=>x.cliente===cl&&String(x.fact||'')===fact&&x.caja===caja));
-  if(term){if(v&&activo(v))P.push({id:'c'+caja+fact,cj:caja,txt:`<b>${caja}</b> ${cl}: Gabriel la tiene <b>Terminado</b> → cerrarla en la app`,ap:()=>{v.estatus='Facturada';v.hist.push({t:ahora(),x:'Cerrada: Terminado en el seguimiento de Gabriel',ms:Date.now()})}});return}
+  if(term){const fe=gsFecha(gcol(g,/ent.*laredo/i));if(v&&activo(v)&&!(v.sent==='Expo'&&(v.d||{}).sin))P.push({id:'t'+caja+fact,cj:caja,txt:`<b>${caja}</b> ${cl}: Gabriel la tiene <b>Terminado</b> (su viaje ya regresó${fe?' a N. Laredo el '+fF(fe):''}) → marcarla como <b>EXPO en Sinter</b>, hora por confirmar. Sigue abierta hasta que cruce.`,
+   ap:()=>{if(v.sent!=='Expo'){v.d=v.d||{};if(!v.d.cruzo&&v.sent==='Impo')v.d.cruzo='Hecho (según seguimiento de Gabriel)';archivarDocs(v);v.sent='Expo';v.estatus='Esperando docs';delete v.enPl}v.d=v.d||{};v.d.sin=`Llegó${fe?' '+fF(fe):''} (hora por confirmar, según Gabriel)`;v.ubic='Patio Sinter';if(fe&&!v.entrega)v.entrega=fe;v.hist.push({t:ahora(),x:`Llegó a Sinter${fe?' el '+fF(fe):''}, hora por confirmar (Terminado en el seguimiento de Gabriel)`,ms:Date.now()})}});return}
   const bajo=ob.n||op.n,cita=op.n&&!gsMismo(op.n,bajo)?op.n:'',perm=op.p||ob.p;
   if(!v){P.push({id:'n'+caja+fact,cj:caja,txt:`<b>${caja}</b> ${cl}: <b>agregar</b> · fact ${fact||'—'} · cita ${fF(cf)}${ch?' '+ch:''}${bajo?' · la bajó '+esc(bajo):''}${cita?' · la lleva '+esc(cita):''}${est?' · Gabriel: '+esc(est):''}`,
    ap:()=>{const n=nueva(caja);Object.assign(n,{cliente:cl,fact,unidad:uni,operador:bajo,opCita:cita,permisionario:perm,citaF:cf,citaH:ch,estatus:'En ruta',ubic:/zac/i.test(est)?'Zacatecas':est,origen:'Seguimiento Gabriel'});if(est)n.d={cruzo:'Hecho (según seguimiento de Gabriel)'};n.hist.push({t:ahora(),x:'Agregada desde el seguimiento de Gabriel',ms:Date.now()})}});return}
