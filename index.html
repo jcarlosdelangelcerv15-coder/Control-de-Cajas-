@@ -325,6 +325,7 @@ body.nv-on{overflow:hidden}
 @media(max-width:700px){.rta{grid-template-columns:1fr;overflow:visible}.rcol{flex-direction:row;flex-wrap:wrap;min-height:0;align-items:stretch}.rhd{width:100%}.rcol .rcard{flex:1 1 140px}.rcol.cero{display:none}.rvac{display:none}}
 .rg7{grid-template-columns:repeat(7,minmax(0,1fr))!important}.rw{border-top:4px solid var(--c)!important}.rw b{color:var(--c)!important}.rw .dn{color:var(--c)!important}.rw .ds{font-size:10.5px;color:var(--soft);line-height:1.2}.rw .dc2{color:#3b4556!important;margin-top:2px}.rw .dfa{font-size:10.5px;color:#c62828;font-weight:700}.rw.cero{opacity:1!important;background:#fbfcfd}.rw{padding:7px 10px!important}.rw b{font-size:20px!important}.rw.on{box-shadow:0 0 0 2px var(--c)}
 @media(max-width:700px){.rg7{grid-template-columns:repeat(3,minmax(0,1fr))!important}.rw.cero{display:none}.rw .ds{display:none}}
+#cfm .cfw{margin:-4px 0 14px}#cfm .cfw>span{display:block;font-size:13px;color:#5b6576;font-weight:600;margin-bottom:6px}#cfm .cfw>div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#cfm label.cwb{flex-direction:row!important;padding:4px 6px 4px 11px}#cfm .cwb{flex:none!important;width:auto!important;white-space:nowrap;line-height:1.2;border:1px solid #d5dbe5;background:#fff;border-radius:999px;padding:7px 11px;font:inherit;font-size:13.5px;color:#1b2433;cursor:pointer;display:inline-flex;align-items:center;gap:6px}#cfm .cwb.on{background:#0f2a4a;color:#fff;border-color:#0f2a4a}#cfm .cwt{border:0!important;background:transparent!important;font:inherit;color:inherit;width:92px;padding:2px!important;margin:0}
 </style><link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png">
@@ -348,7 +349,7 @@ body.nv-on{overflow:hidden}
 </style>
 <script>
 /* Firebase: misma interfaz que usa la app (collection/onSnapshot, doc/set) */
-window.APPV='1797214578';
+window.APPV='1797214697';
 (function(){function chk(){if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(!t||t===window.APPV)return;const k='appv_'+t;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+t)}).catch(()=>{})}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(chk,5*60*1000)})();
 window.FBDB=function(){
@@ -426,7 +427,7 @@ document.addEventListener('click',e=>{if(e.target&&e.target.id==='fbOut'){if(con
  <div id="info"></div>
  <div class="sheet"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
  <div class="pager" id="pager"></div>
- <details class="more" id="more"><summary>Más: placas de tractos, respaldo <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 13-dic 20:15b</span></summary><div id="moreB"></div></details>
+ <details class="more" id="more"><summary>Más: placas de tractos, respaldo <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 13-dic 20:25</span></summary><div id="moreB"></div></details>
 </main>
 <div class="toast" id="toast"></div>
 <script id="datos" type="application/json">null</script>
@@ -467,13 +468,14 @@ const dias=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
 const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 const fF=iso=>{if(!iso)return '';const[y,m,d]=iso.split('-');return +d+'-'+MES[+m-1]+'-'+y.slice(2)};
 const usd=n=>n==null||n===''?'':'$'+Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
-const stamp=(v,k)=>{v.ts=v.ts||{};v.ts[k]=Date.now()};
-const ahora=()=>new Date().toLocaleString('es-MX',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+let TWHEN=0;const stamp=(v,k)=>{v.ts=v.ts||{};v.ts[k]=TWHEN||Date.now()};
+const ahora=()=>new Date(TWHEN||Date.now()).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 /* confirmación en pantalla (Carlos 13-dic): un toque abre «¿…? Sí / Cancelar» */
-function confirmar(k,msg){if(confirmar.ok===k){confirmar.ok=null;return true}const ev=window.event;const el=ev&&ev.target&&(ev.target.closest?ev.target.closest('button,[data-dk],[data-pl],[data-rla]')||ev.target:ev.target);if(!el)return true;
- let m=document.getElementById('cfm');if(m)m.remove();m=document.createElement('div');m.id='cfm';m.innerHTML=`<div class="cfb"><p>${esc(msg)}</p><div class="cfa"><button class="cfn">Cancelar</button><button class="cfy">Sí</button></div></div>`;document.body.appendChild(m);
- m.querySelector('.cfn').onclick=()=>m.remove();m.onclick=e=>{if(e.target===m)m.remove()};m.querySelector('.cfy').onclick=()=>{m.remove();confirmar.ok=k;el.click();confirmar.ok=null};return false}
+function confirmar(k,msg,cuando){if(confirmar.ok===k){confirmar.ok=null;return true}const ev=window.event;const el=ev&&ev.target&&(ev.target.closest?ev.target.closest('button,[data-dk],[data-pl],[data-rla]')||ev.target:ev.target);if(!el)return true;
+ let m=document.getElementById('cfm');if(m)m.remove();m=document.createElement('div');m.id='cfm';let W=0;m.innerHTML=`<div class="cfb"><p>${esc(msg)}</p>${cuando?`<div class="cfw"><span>¿Cuándo pasó?</span><div>${[['0','Ahora'],['30','Hace 30 min'],['60','Hace 1 h'],['120','Hace 2 h'],['240','Hace 4 h']].map(([m,t],i)=>`<button class="cwb${i?'':' on'}" data-w="${m}">${t}</button>`).join('')}<label class="cwb cwo">Otra hora <input type="time" class="cwt"></label></div></div>`:''}<div class="cfa"><button class="cfn">Cancelar</button><button class="cfy">Sí</button></div></div>`;document.body.appendChild(m);
+ m.querySelector('.cfn').onclick=()=>m.remove();m.onclick=e=>{if(e.target===m)m.remove()};if(cuando){m.querySelectorAll('[data-w]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();m.querySelectorAll('.cwb').forEach(x=>x.classList.remove('on'));b.classList.add('on');W=+b.dataset.w?Date.now()-b.dataset.w*60000:0});const ti=m.querySelector('.cwt');ti.onclick=ev=>ev.stopPropagation();ti.onchange=()=>{if(!ti.value)return;const [h,mi]=ti.value.split(':').map(Number);const d=new Date();d.setHours(h,mi,0,0);if(d.getTime()>Date.now())d.setDate(d.getDate()-1);W=d.getTime();m.querySelectorAll('.cwb').forEach(x=>x.classList.remove('on'));ti.parentNode.classList.add('on')}}
+ m.querySelector('.cfy').onclick=()=>{m.remove();confirmar.ok=k;TWHEN=W;try{el.click()}finally{TWHEN=0;confirmar.ok=null}};return false}
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2000)}
 async function copiar(t){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}toast('Copiado')}
 /* archivos */
@@ -1003,15 +1005,15 @@ $('#tb').addEventListener('click',e=>{const tr=e.target.closest('tr[data-id]');i
     guardar();pintar();return}
   if(e.target.closest('[data-dk]')){const k=e.target.closest('[data-dk]').dataset.dk;v.d=v.d||{};v.hist=v.hist||[];
     if(!v.d[k]&&(k==='trf'||k==='prog')){const fp=docsDe(v).filter(([kk])=>PAPK.has(kk)&&!v.d[kk]);if(fp.length){toast(`${v.caja}: primero los papeles. Faltan: ${fp.map(([kk])=>sh(v,kk)).join(', ')}. Sin eso el transfer no puede cruzarla.`);return}}
-    {const n0=(docsDe(v).find(x=>x[0]===k)||[])[1];if(v.d[k]){if(((v.sent==='Expo'&&MOVK.includes(k))||k==='cruzo')&&!confirmar('dkq'+k+v.id,`¿Quitar «${n0}» de la ${v.caja}?`))return}else if((v.sent==='Expo'&&MOVK.includes(k))||k==='cruzo'){if(!confirmar('dk'+k+v.id,`¿Marcar «${n0}» en la ${v.caja}?`))return}}
+    {const n0=(docsDe(v).find(x=>x[0]===k)||[])[1];if(v.d[k]){if(((v.sent==='Expo'&&MOVK.includes(k))||k==='cruzo')&&!confirmar('dkq'+k+v.id,`¿Quitar «${n0}» de la ${v.caja}?`))return}else if((v.sent==='Expo'&&MOVK.includes(k))||k==='cruzo'){if(!confirmar('dk'+k+v.id,`¿Marcar «${n0}» en la ${v.caja}?`,1))return}}
     if(v.d[k]){delete v.d[k];if(v.ts)delete v.ts[v.sent+':'+k]}else{v.d[k]=ahora();stamp(v,v.sent+':'+k);if(k==='sin'){v.ubic='Patio Sinter'}if(k==='prog'&&!v.cruceF){EXP.add(v.id);setTimeout(()=>toast('Pon la fecha y hora en que Mario se comprometió a cruzarla'),400)}const n=(docsDe(v).find(x=>x[0]===k)||[])[1];v.hist.push({t:ahora(),x:`${v.sent}: ${n} listo`});{const sig=docsDe(v).find(([kk])=>!v.d[kk]);toast(`${v.caja}: ${n} ✓${sig?' · sigue: '+sig[1]:' · todo listo'}`)}
       if(k==='cruzo'){v.cruzo=hoyISO();if(v.sent==='Expo'){v.estatus='Cruzó expo';v.ubic='Yarda Pan American';toast(`Caja ${v.caja}: cruzó la expo. Sale de Hoy (queda en Histórico)`)}else{v.ubic='Patio Sinter';v.estatus='En ruta';toast(`Caja ${v.caja}: cruzó a México`)}}}
     guardar();pintar();return}
   if(e.target.closest('[data-exp]')){if(EXP.has(v.id)){EXP.delete(v.id);rerow(v)}else{const prev=[...EXP];EXP.clear();prev.forEach(id=>{const w=VID(id);if(w)rerow(w)});EXP.add(v.id);rerow(v)}document.body.classList.toggle('sheet-on',EXP.size>0);return}
-  if(e.target.closest('[data-sals]')){if(v.operador&&!confirmar('sals'+v.id,`¿La ${v.caja} ya salió de Sinter con ${v.operador}?`))return;if(!v.operador){EXP.add(v.id);rerow(v);toast('Primero pon qué operador la lleva');return}stamp(v,'T:sal');v.ubic='En carretera a '+(v.cliente==='JAC'?'JAC Querétaro':'Denso Silao');v.hist=v.hist||[];v.hist.push({t:ahora(),x:`Salió de Sinter con ${v.operador}${v.unidad?' (tracto '+v.unidad+')':''}`});guardar();pintar();toast(`${v.caja}: salió de Sinter`);return}
-  if(e.target.closest('[data-llp]')){if(!confirmar('llp'+v.id,`¿La ${v.caja} ya llegó a planta?`))return;stamp(v,'P:lleg');v.enPl=ahora();v.pl={lleg:ahora()};v.ubic=v.cliente==='JAC'?'Planta JAC':'Planta Denso';v.hist=v.hist||[];v.hist.push({t:ahora(),x:'Llegó a planta'});guardar();pintar();toast(`${v.caja}: llegó a planta`);return}
+  if(e.target.closest('[data-sals]')){if(v.operador&&!confirmar('sals'+v.id,`¿La ${v.caja} ya salió de Sinter con ${v.operador}?`,1))return;if(!v.operador){EXP.add(v.id);rerow(v);toast('Primero pon qué operador la lleva');return}stamp(v,'T:sal');v.ubic='En carretera a '+(v.cliente==='JAC'?'JAC Querétaro':'Denso Silao');v.hist=v.hist||[];v.hist.push({t:ahora(),x:`Salió de Sinter con ${v.operador}${v.unidad?' (tracto '+v.unidad+')':''}`});guardar();pintar();toast(`${v.caja}: salió de Sinter`);return}
+  if(e.target.closest('[data-llp]')){if(!confirmar('llp'+v.id,`¿La ${v.caja} ya llegó a planta?`,1))return;stamp(v,'P:lleg');v.enPl=ahora();v.pl={lleg:ahora()};v.ubic=v.cliente==='JAC'?'Planta JAC':'Planta Denso';v.hist=v.hist||[];v.hist.push({t:ahora(),x:'Llegó a planta'});guardar();pintar();toast(`${v.caja}: llegó a planta`);return}
   if(e.target.closest('[data-plb]')){if(!confirmar('plb'+v.id,`¿Regresar un paso en planta de la ${v.caja}?`))return;const p=v.pl||{};const h=PLS.filter(([k])=>p[k]);if(h.length>1)delete p[h[h.length-1][0]];else{delete v.enPl;v.pl={}}guardar();pintar();return}
-  if(e.target.closest('[data-pl]')){const k=e.target.closest('[data-pl]').dataset.pl;if(k==='sal'&&citaFutura(v)){toast(`${v.caja}: su cita es ${fF(v.citaF)}${v.citaH?' a las '+v.citaH:''}; no puede salir de planta antes. Si cambió la cita, corrígela primero.`);return}{const n0=k==='carg'&&v.cliente==='JAC'?'ya descargó':k==='carg'?'ya está cargada':'ya salió de planta (pasa a EXPO)';if(!confirmar('pl'+k+v.id,`¿La ${v.caja} ${n0}?`))return}v.pl=v.pl||{};v.pl[k]=ahora();stamp(v,'P:'+k);const n=PLS.find(x=>x[0]===k)[1];v.hist=v.hist||[];v.hist.push({t:ahora(),x:'Planta: '+n});
+  if(e.target.closest('[data-pl]')){const k=e.target.closest('[data-pl]').dataset.pl;if(k==='sal'&&citaFutura(v)){toast(`${v.caja}: su cita es ${fF(v.citaF)}${v.citaH?' a las '+v.citaH:''}; no puede salir de planta antes. Si cambió la cita, corrígela primero.`);return}{const n0=k==='carg'&&v.cliente==='JAC'?'ya descargó':k==='carg'?'ya está cargada':'ya salió de planta (pasa a EXPO)';if(!confirmar('pl'+k+v.id,`¿La ${v.caja} ${n0}?`,1))return}v.pl=v.pl||{};v.pl[k]=ahora();stamp(v,'P:'+k);const n=PLS.find(x=>x[0]===k)[1];v.hist=v.hist||[];v.hist.push({t:ahora(),x:'Planta: '+n});
     if(k==='sal'){v.salOK=1;archivarDocs(v);v.sent='Expo';v.estatus='Esperando docs';delete v.enPl;v.pl={};v.ubic='Salió de planta rumbo a Nuevo Laredo';guardar();pintar();toast(`${v.caja}: salió de planta, ahora es EXPO (${v.carga&&v.carga!=='—'?v.carga.toLowerCase():'marca si va cargada o vacía'})`);return}
     v.ubic=(v.cliente==='JAC'?'Planta JAC · ':'Planta Denso · ')+n;guardar();pintar();toast(`${v.caja}: ${n}`);return}
   if(e.target.closest('[data-lleg]')){archivarDocs(v);v.sent='Expo';v.estatus='Esperando docs';v.ubic=v.cliente==='JAC'?'En JAC':'En Denso';v.hist=v.hist||[];v.hist.push({t:ahora(),x:'Llegó a destino, pasa a EXPO'});guardar();pintar();toast(`Caja ${v.caja}: llegó, ahora es EXPO`);return}
