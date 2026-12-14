@@ -312,6 +312,10 @@ body.sheet-on::after{content:"";position:fixed;inset:0;background:rgba(15,25,45,
 body.nv-on{overflow:hidden}
 .gsg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.gsi{background:#f5f7fa;border-radius:8px;padding:6px 9px;display:flex;flex-direction:column;font-size:13px}.gsi span{font-size:11px;color:var(--soft)}.gsi i{font-size:11px;color:#c2410c;font-style:normal;font-weight:600}.gsd{background:#fff3e8;border:1px solid #f3c08f}
 .gsdia{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fbfcfe}.gsl{display:flex!important;flex-direction:row!important;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #f0f2f5;font-size:14px;cursor:pointer}.gsl input{margin-top:3px;width:18px;height:18px;flex:none}
+.qns .rh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}.qns h2{margin:0;font-size:19px}
+.qc{background:#fff;border:1px solid var(--line);border-left:5px solid #9aa3b2;border-radius:12px;padding:10px 12px;margin-bottom:9px}.qc.qr{border-left-color:#c62828}.qc.qa{border-left-color:#d9730d}.qc.qv{border-left-color:#2456c8}
+.qh{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:4px}.qh b{font-size:17px}.qt{margin-left:auto;font-size:12px;color:var(--soft)}
+.qq{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid #f0f2f5;font-size:14.5px}.qq i{font-style:normal;font-size:12px;color:#2456c8;font-weight:600;white-space:nowrap;background:#eef3fd;border-radius:999px;padding:2px 9px;align-self:center}.qq.urg span{color:#b71c1c;font-weight:600}
 </style><link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png">
@@ -335,7 +339,7 @@ body.nv-on{overflow:hidden}
 </style>
 <script>
 /* Firebase: misma interfaz que usa la app (collection/onSnapshot, doc/set) */
-window.APPV='1797212922';
+window.APPV='1797213678';
 (function(){function chk(){if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(!t||t===window.APPV)return;const k='appv_'+t;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+t)}).catch(()=>{})}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(chk,5*60*1000)})();
 window.FBDB=function(){
@@ -386,10 +390,10 @@ document.addEventListener('click',e=>{if(e.target&&e.target.id==='fbOut'){if(con
 <button class="hb" id="bGT">Pegar lista de GT</button><button class="hb p" id="bNew">+ Caja</button></header>
 <div id="nvd" hidden><div class="nvp"><div class="nvh"><b>Secciones</b><button class="hb sm" id="nvx">Cerrar</button></div>
 <div class="nvg">Operación del día</div><button data-g="act">Hoy</button><button data-g="I">Impos</button><button data-g="T">En tránsito</button><button data-g="P">En planta</button><button data-g="E">Expos</button>
-<div class="nvg">Gestión</div><button data-g="res">Resumen</button><button data-g="rel">Relevos</button><button data-g="pap">Papeles</button><button data-g="mov">Movimientos</button>
+<div class="nvg">Gestión</div><button data-g="qns">¿Qué no sé?</button><button data-g="res">Resumen</button><button data-g="rel">Relevos</button><button data-g="pap">Papeles</button><button data-g="mov">Movimientos</button>
 <div class="nvg">Control</div><button data-g="cor">Corte semanal</button><button data-g="kpi">Indicadores</button><button data-g="all">Histórico</button></div></div>
 <main>
- <div class="bar"><button class="nvb" id="nvb">☰ <span id="nvl">Hoy</span></button><div class="seg" id="seg"><button data-f="act" class="on">Hoy</button><button data-f="I">Impos</button><button data-f="T">En tránsito</button><button data-f="P">En planta</button><button data-f="E">Expos</button><button data-f="all">Histórico</button><button data-f="mov">Movimientos</button><button data-f="pap">Papeles</button><button data-f="res">Resumen</button><button data-f="cor">Corte semanal</button><button data-f="rel">Relevos</button><button data-f="kpi">Indicadores</button></div>
+ <div class="bar"><button class="nvb" id="nvb">☰ <span id="nvl">Hoy</span></button><div class="seg" id="seg"><button data-f="act" class="on">Hoy</button><button data-f="I">Impos</button><button data-f="T">En tránsito</button><button data-f="P">En planta</button><button data-f="E">Expos</button><button data-f="all">Histórico</button><button data-f="mov">Movimientos</button><button data-f="pap">Papeles</button><button data-f="qns">¿Qué no sé?</button><button data-f="res">Resumen</button><button data-f="cor">Corte semanal</button><button data-f="rel">Relevos</button><button data-f="kpi">Indicadores</button></div>
  <span class="cnt" id="cnt"></span></div>
  <div id="nc" class="panel" hidden><b>Agregar caja nueva</b> <span class="note">Llena todo. No se guarda nada hasta que le des «Agregar».</span>
   <div class="ncg"><label>Número de caja<input id="ncC" inputmode="numeric" placeholder="ej. 536109"></label>
@@ -413,7 +417,7 @@ document.addEventListener('click',e=>{if(e.target&&e.target.id==='fbOut'){if(con
  <div id="info"></div>
  <div class="sheet"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
  <div class="pager" id="pager"></div>
- <details class="more" id="more"><summary>Más: placas de tractos, respaldo <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 13-dic 20:00</span></summary><div id="moreB"></div></details>
+ <details class="more" id="more"><summary>Más: placas de tractos, respaldo <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 13-dic 20:15</span></summary><div id="moreB"></div></details>
 </main>
 <div class="toast" id="toast"></div>
 <script id="datos" type="application/json">null</script>
@@ -856,7 +860,7 @@ function rerow(v){const rows=[...document.querySelectorAll(`#tb tr[data-id="${v.
 const citaFutura=v=>!!v.citaF&&(v.citaF>hoyISO()||(!!v.citaH&&citaMs(v)>Date.now()));
 function autoCorrige(){let n=0;const now=Date.now();DB.viajes.forEach(v=>{if(v.sent!=='Expo'||!puedeRegresar(v)||!citaFutura(v))return;const c=citaMs(v);delete v.salOK;
   regresaTransito(v,true);v.hist.push({t:ahora(),x:`Corrección automática: se había marcado «salió de planta» antes de su cita (${fHora(c)}). Regresa a tránsito.`});n++});return n}
-function pintar(){if(DB&&DB.viajes){const n=autoCorrige();if(n){guardar();setTimeout(()=>toast(n===1?'Corregí una caja que se había pasado a EXPO antes de su cita':`Corregí ${n} cajas que se habían pasado a EXPO antes de su cita`),300)}}const K=F==='kpi'||F==='res'||F==='rel'||F==='pap'||F==='mov'||F==='cor';pintaDonde(K);$('#kpi').hidden=!K;document.querySelector('.sheet').hidden=K;$('#agenda').hidden=K;pintaAlertas();if($('#pager'))$('#pager').hidden=K;if(K){F==='cor'?pintaCor():F==='res'?pintaRes():F==='rel'?pintaRel():F==='pap'?pintaPap():F==='mov'?pintaMov():pintaKPI();return}
+function pintar(){if(DB&&DB.viajes){const n=autoCorrige();if(n){guardar();setTimeout(()=>toast(n===1?'Corregí una caja que se había pasado a EXPO antes de su cita':`Corregí ${n} cajas que se habían pasado a EXPO antes de su cita`),300)}}const K=F==='qns'||F==='kpi'||F==='res'||F==='rel'||F==='pap'||F==='mov'||F==='cor';pintaDonde(K);$('#kpi').hidden=!K;document.querySelector('.sheet').hidden=K;$('#agenda').hidden=K;pintaAlertas();if($('#pager'))$('#pager').hidden=K;if(K){F==='qns'?pintaQns():F==='cor'?pintaCor():F==='res'?pintaRes():F==='rel'?pintaRel():F==='pap'?pintaPap():F==='mov'?pintaMov():pintaKPI();return}
   const L=filas();const P=200,pags=Math.max(1,Math.ceil(L.length/P));PG=Math.min(PG,pags-1);const vis=L.slice(PG*P,PG*P+P);
   $('#th').innerHTML=`<tr>${COLS.map(([k,n,t])=>`<th data-o="${['ro','fz','menu','ie'].includes(t)?'':k}" class="${k==='caja'?'c0':''}">${n}${ORD.k===k?(ORD.d>0?' ▲':' ▼'):''}</th>`).join('')}</tr>`;
   let H='';if(F==='act'&&!ORD.k){let g='';vis.forEach(v=>{const e=sub(v);if(e!==g){g=e;H+=`<tr class="grp g${e}"><td colspan="${COLS.length}"><span class="gd ${e}"></span>${GRP[e]} <span class="gn">${vis.filter(x=>sub(x)===e).length}</span></td></tr>`}H+=filaHTML(v)})}else H=vis.map(filaHTML).join('');
@@ -883,7 +887,7 @@ function alertas(){const A=[],now=Date.now();DB.viajes.filter(activo).forEach(v=
   if(e==='P'&&t['P:lleg']){const h=(now-t['P:lleg'])/HR;if(h>=24)A.push([1,v,`Lleva ${hTxt(h)} en planta sin salir.`])}
   if((e==='I'||e==='T')&&citaMs(v)&&citaMs(v)<now)A.push([2,v,`La cita era ${fF(v.citaF)}${v.citaH?' '+v.citaH:''} y la caja no ha llegado a planta.`]);
  });return A.sort((a,b)=>b[0]-a[0])}
-function pintaAlertas(){const el=$('#alertas');if(!el)return;if(F==='kpi'||F==='res'||F==='rel'||F==='pap'||F==='mov'||F==='cor'||F==='all'){el.innerHTML='';return}const A=alertas();
+function pintaAlertas(){const el=$('#alertas');if(!el)return;if(F==='qns'||F==='kpi'||F==='res'||F==='rel'||F==='pap'||F==='mov'||F==='cor'||F==='all'){el.innerHTML='';return}const A=alertas();
  el.innerHTML=A.length?`<div class="alr"><b>⚠ ${A.length} ${A.length===1?'cosa por revisar':'cosas por revisar'}</b>${A.map(([n,v,t])=>`<button class="al n${n}" data-q="${esc(v.caja)}"><b>${esc(v.caja)}</b> ${esc(v.cliente||'')} · ${esc(t)}</button>`).join('')}</div>`:'';
  el.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>irACaja(b.dataset.q))}
 function prom(L){return L.length?L.reduce((a,b)=>a+b,0)/L.length:null}
@@ -1319,5 +1323,37 @@ document.addEventListener('click',e=>{const t=e.target;
  if(t.id==='gsap'){const sel=[...document.querySelectorAll('[data-gp]:checked')].map(c=>GSPROP[+c.dataset.gp]);if(!sel.length){toast('Palomea al menos una');return}
   if(!confirmar('gsap',`¿Aplicar ${sel.length} cambio${sel.length>1?'s':''} del seguimiento de Gabriel?`))return;
   sel.forEach(p=>{try{p.ap()}catch(x){console.error(x)}});guardar();pintar();gsPintaDia();toast(`Listo: ${sel.length} cambio${sel.length>1?'s':''} aplicado${sel.length>1?'s':''}`)}});
+
+// ===== ¿Qué no sé? : huecos de información por caja =====
+function ultNoticia(v){let m=0;(v.hist||[]).forEach(h=>{if(h.ms>m)m=h.ms});Object.values(v.ts||{}).forEach(t=>{if(typeof t==='number'&&t>m)m=t});return m}
+const hHace=ms=>{const h=(Date.now()-ms)/HR;return h<1?`${Math.max(1,Math.round(h*60))} min`:h<48?`${Math.round(h)} h`:`${Math.round(h/24)} días`};
+function huecos(v){const Q=[],e=etapa(v),d=v.d||{},now=Date.now(),cm=citaMs(v),cl=v.cliente==='JAC'?'JAC':'Denso',pl=v.cliente==='JAC'?'JAC Querétaro':'Denso Silao';
+ const q=(t,a,u)=>Q.push({t,a,u:u||1});const falt=docsDe(v).filter(([k])=>PAPK.has(k)&&!d[k]).map(([k])=>sh(v,k));
+ if(e==='I'){if(!v.citaF)q('¿Cuándo es la cita en planta?','GT');
+  if(falt.length)q(`¿Ya están ${falt.join(', ')}?`,falt.some(x=>/CCP$/.test(x))?'Carmen':'GT');
+  if(v.cfF&&v.cfF<=hoyISO()&&new Date().getHours()>=18)q('Iba a cruzar hoy: ¿ya cruzó?','Mario',2);
+  if(cm&&cm<now)q(`La cita era ${fF(v.citaF)} ${v.citaH||''} y no ha cruzado: ¿se movió la cita?`,'GT',2);else if(cm&&cm-now<30*HR)q(`Cita en ${Math.round((cm-now)/HR)} h y aún no cruza: ¿a qué hora la cruza Mario?`,'Mario',2)}
+ if(e==='T'){if(enSin(v)&&!v.operador)q('Está en Sinter: ¿quién la baja?','Choferes',2);
+  else if(enSin(v))q(`¿Ya salió ${v.operador} de Sinter?`,v.operador,1);
+  if(!v.citaF)q('¿Cuándo es la cita en planta?','GT');
+  if(cm&&now>cm)q(`La cita era ${fF(v.citaF)} ${v.citaH||''}: ¿ya llegó a ${pl}?`,v.opCita||v.operador||'Chofer',2);
+  if(!v.permisionario&&v.operador)q(`¿Con qué permisionario va ${v.operador} en este viaje?`,v.operador)}
+ if(e==='P'){const p=v.pl||{},tl=v.ts&&v.ts['P:lleg'];if(!p.carg&&tl&&now-tl>10*HR)q(`Lleva ${hHace(tl)} en planta: ¿ya la ${v.cliente==='JAC'?'descargaron':'cargaron'}?`,v.opCita||v.operador||'Chofer',2);
+  if(!v.carga||v.carga==='—')q('¿Regresa cargada o vacía?',v.opCita||v.operador||'Chofer')}
+ if(e==='E'){const op=v.opExpo||v.operador||'Chofer';
+  if(!d.sin){const llega=cm?cm+14*HR:null;if(llega&&now>llega)q(`Ya debía estar en Sinter (${fHora(llega)}): ¿dónde viene?`,op,2);if(!v.carga||v.carga==='—')q('¿Viene cargada o vacía?',op)}
+  if(falt.length&&v.carga!=='Vacía')q(`¿Ya mandaron ${falt.join(', ')}?`,falt.some(x=>/DODA|Entry/.test(x))?'GT':'Carmen',d.sin?2:1);
+  if(d.sin&&!d.prog&&!falt.length)q('Papeles completos: ¿ya se le avisó a Mario que está lista?','Mario',2);
+  if(d.prog&&!d.cruzo){const ms=cruceMs(v);if(ms&&now>ms)q(`Mario la iba a cruzar ${fHora(ms)}: ¿ya cruzó? Pide fotos de Pan American`,'Mario',2);else if(!ms)q('¿A qué hora la cruza Mario?','Mario')}
+  if(d.sin&&typeof d.sin==='string'&&/hora por confirmar/.test(d.sin))q('¿A qué hora llegó a Sinter?',op)}
+ return Q}
+function pintaQns(){const L=DB.viajes.filter(v=>activo(v)&&v.caja).map(v=>{const Q=huecos(v),m=ultNoticia(v),h=m?(Date.now()-m)/HR:999;const u=Math.max(0,...Q.map(x=>x.u))+(h>12?1:0);return {v,Q,m,h,u}}).filter(x=>x.Q.length||x.h>12).sort((a,b)=>b.u-a.u||b.h-a.h);
+ const c=x=>x.u>=2?'qr':x.h>6?'qa':'qv';
+ $('#kpi').innerHTML=`<div class="qns"><div class="rh"><h2>¿Qué no sé?</h2><span class="note">${L.length?`${L.length} caja${L.length>1?'s':''} con algo pendiente de saber`:'Sabes todo de todas las cajas activas ✓'}</span></div>
+ ${L.map(x=>{const [cc,tx]=estado(x.v);return `<div class="qc ${c(x)}"><div class="qh"><b>${esc(x.v.caja)}</b> <span class="mut">${esc(x.v.cliente||'')} · ${esc(tx)}</span><span class="qt">${x.m?'última noticia hace '+hHace(x.m):'sin registros'}</span></div>
+  ${x.Q.map(q=>`<div class="qq${q.u>=2?' urg':''}"><span>${esc(q.t)}</span><i>${esc(q.a)}</i></div>`).join('')}${!x.Q.length?`<div class="qq"><span>Sin noticias hace ${hHace(x.m)}: ¿cómo va?</span><i>${esc(x.v.opCita||x.v.operador||'Chofer')}</i></div>`:''}
+  <div class="bar" style="margin-top:6px"><button class="hb sm p" data-qab="${x.v.id}">Actualizar esta caja</button></div></div>`}).join('')}</div>`;
+ $('#kpi').querySelectorAll('[data-qab]').forEach(b=>b.onclick=()=>abrirCaja(b.dataset.qab))}
+function abrirCaja(id){F='act';DONDE='';Q='';$('#q').value='';document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x.dataset.f==='act'));EXP.clear();EXP.add(id);pintar();document.body.classList.add('sheet-on')}
 </script>
 </body></html>
