@@ -354,7 +354,7 @@ body.nv-on{overflow:hidden}
 </style>
 <script>
 /* Firebase: misma interfaz que usa la app (collection/onSnapshot, doc/set) */
-window.APPV='1797216921';
+window.APPV='1797217244';
 (function(){function chk(){if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(!t||t===window.APPV)return;const k='appv_'+t;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+t)}).catch(()=>{})}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(chk,5*60*1000)})();
 window.FBDB=function(){
@@ -438,7 +438,7 @@ document.addEventListener('click',e=>{if(e.target&&e.target.id==='fbOut'){if(con
  <div id="info"></div>
  <div class="sheet"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
  <div class="pager" id="pager"></div>
- <details class="more" id="more"><summary>Más: respaldo, Drive y listas <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 13-dic 21:15</span></summary><div id="moreB"></div></details>
+ <details class="more" id="more"><summary>Más: respaldo, Drive y listas <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 13-dic 21:20</span></summary><div id="moreB"></div></details>
 </main>
 <div class="toast" id="toast"></div>
 <script id="datos" type="application/json">null</script>
@@ -911,12 +911,12 @@ const hTxt=h=>h<48?Math.round(h)+' h':(h/24).toFixed(1).replace('.0','')+' días
 const TRASL={Denso:14,JAC:14};const trasl=v=>((C().trasl||{})[v.cliente])||TRASL[v.cliente]||15;
 const llegaNLD=v=>{const c=citaMs(v);if(c)return c+trasl(v)*HR;const t=v.ts||{};return t['P:sal']||(v.enganche?new Date(v.enganche+'T12:00').getTime():null)};
 function alertas(){const A=[],now=Date.now();DB.viajes.filter(activo).forEach(v=>{const t=v.ts||{},d=v.d||{},e=etapa(v);
-  if(v.sent==='Expo'&&d.enc&&!d.tcr&&!d.cruzo){const h=(now-(t['Expo:enc']||now))/HR;if(h>=3)A.push([2,v,`El transfer avisó que estaba en cruce hace ${hTxt(h)} y no está marcada como cruzada. Confirma con Mario.`])}
-  if(v.sent==='Expo'&&!d.cruzo){const ini=llegaNLD(v);if(ini){const h=(now-ini)/HR;if(h>=24)A.push([h>=48?2:1,v,`Expo lleva ${hTxt(h)} sin cruzar (contando desde la cita + ${trasl(v)} h de traslado).${enSin(v)?' Está en Sinter: pregúntale a Mario.':''}`])}}
-  if(v.sent==='Expo'&&d.tcr&&!d.cruzo&&t['Expo:tcr']){const h=(now-t['Expo:tcr'])/HR;if(h>=2)A.push([1,v,`El transfer avisó que cruzó hace ${hTxt(h)} y no han llegado las fotos de Pan American. Pídelas.`])}
-  if(v.sent==='Expo'&&d.prog&&!d.enc&&!d.cruzo&&cruceMs(v)){const h=(now-cruceMs(v))/HR;if(h>=1)A.push([2,v,`Mario se comprometió a cruzarla ${fF(v.cruceF)} ${v.cruceH||''} y no se ha enganchado. Pregúntale.`])}
+  if(v.sent==='Expo'&&d.enc&&!d.tcr&&!d.cruzo){const h=(now-(t['Expo:enc']||now))/HR;if(h>=3)A.push([2,v,`El transfer avisó que estaba en cruce hace ${hTxt(h)} y no está marcada como cruzada.`])}
+  if(v.sent==='Expo'&&!d.cruzo){const ini=llegaNLD(v);if(ini){const h=(now-ini)/HR;if(h>=24){const fx=['doda','entry'].filter(k=>!d[k]).map(k=>k==='doda'?'DODA':'Entry');A.push([h>=48?2:1,v,`Expo lleva ${hTxt(h)} sin cruzar${enSin(v)?' · en Sinter':''}${fx.length?' · falta'+(fx.length>1?'n ':' ')+fx.join(' y '):''}.`])}}}
+  if(v.sent==='Expo'&&d.tcr&&!d.cruzo&&t['Expo:tcr']){const h=(now-t['Expo:tcr'])/HR;if(h>=2)A.push([1,v,`El transfer avisó que cruzó hace ${hTxt(h)} y no han llegado las fotos de Pan American.`])}
+  if(v.sent==='Expo'&&d.prog&&!d.enc&&!d.cruzo&&cruceMs(v)){const h=(now-cruceMs(v))/HR;if(h>=1)A.push([2,v,`Mario se comprometió a cruzarla ${fF(v.cruceF)} ${v.cruceH||''} y no se ha enganchado.`])}
   if(v.sent==='Expo'&&d.gt&&!d.doda&&t['Expo:gt']){const h=(now-t['Expo:gt'])/HR;if(h>=6)A.push([1,v,`CCP enviada a GT hace ${hTxt(h)} y aún no llega el DODA.`])}
-  if(e==='T'&&enSin(v)&&!v.operador)A.push([2,v,`Ya cruzó y está en Sinter sin chofer. Asígnale uno.`]);
+  if(e==='T'&&enSin(v)&&!v.operador)A.push([2,v,`Ya cruzó y está en Sinter sin chofer.`]);
   if(e==='T'&&t['Impo:cruzo']){const h=(now-t['Impo:cruzo'])/HR;if(h>=30)A.push([1,v,`Lleva ${hTxt(h)} en tránsito y no ha llegado a planta.`])}
   if(e==='P'&&t['P:lleg']){const h=(now-t['P:lleg'])/HR;if(h>=24)A.push([1,v,`Lleva ${hTxt(h)} en planta sin salir.`])}
   if((e==='I'||e==='T')&&citaMs(v)&&citaMs(v)<now)A.push([2,v,`La cita era ${fF(v.citaF)}${v.citaH?' '+v.citaH:''} y la caja no ha llegado a planta.`]);
