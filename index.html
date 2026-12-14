@@ -283,6 +283,10 @@ td.dc .pts{display:none}
 
 .rol{display:inline-flex;gap:3px;margin-right:6px}.rol button{width:30px;height:30px;border:1px solid var(--line);background:#fff;border-radius:7px;font-size:15px;color:var(--ink);cursor:pointer;padding:0}
 .chr .chl{flex:1}
+
+#cfm{position:fixed;inset:0;background:rgba(15,25,45,.45);display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px}
+#cfm .cfb{background:#fff;border-radius:14px;padding:18px 18px 14px;max-width:360px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.25)}#cfm p{margin:0 0 14px;font-size:16px;line-height:1.35;color:#1b2433}
+#cfm .cfa{display:flex;gap:10px;width:100%}#cfm .cfa button{flex:1 1 0!important;width:auto!important;font-size:16px;padding:11px;border-radius:10px;border:1px solid #d5dbe5;background:#fff;color:#1b2433;font-weight:600}#cfm .cfa .cfy{background:#2456c8;border-color:#2456c8;color:#fff}
 </style><link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png">
@@ -306,7 +310,7 @@ td.dc .pts{display:none}
 </style>
 <script>
 /* Firebase: misma interfaz que usa la app (collection/onSnapshot, doc/set) */
-window.APPV='1796997953';
+window.APPV='1797208119';
 (function(){function chk(){if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(!t||t===window.APPV)return;const k='appv_'+t;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+t)}).catch(()=>{})}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(chk,5*60*1000)})();
 window.FBDB=function(){
@@ -380,7 +384,7 @@ document.addEventListener('click',e=>{if(e.target&&e.target.id==='fbOut'){if(con
  <div id="info"></div>
  <div class="sheet"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
  <div class="pager" id="pager"></div>
- <details class="more" id="more"><summary>Más: placas de tractos, respaldo <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 11-dic 08:15</span></summary><div id="moreB"></div></details>
+ <details class="more" id="more"><summary>Más: placas de tractos, respaldo <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 13-dic 18:35</span></summary><div id="moreB"></div></details>
 </main>
 <div class="toast" id="toast"></div>
 <script id="datos" type="application/json">null</script>
@@ -423,7 +427,10 @@ const usd=n=>n==null||n===''?'':'$'+Number(n).toLocaleString('en-US',{maximumFra
 const stamp=(v,k)=>{v.ts=v.ts||{};v.ts[k]=Date.now()};
 const ahora=()=>new Date().toLocaleString('es-MX',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
-function confirmar(k,msg){const dt=Date.now()-(confirmar.t||0);if(confirmar.k===k&&dt<700){confirmar.t=Date.now();return false}if(confirmar.k===k&&dt<8000){confirmar.k=null;return true}confirmar.k=k;confirmar.t=Date.now();toast(msg+' Toca otra vez para confirmar.');return false}
+/* confirmación en pantalla (Carlos 13-dic): un toque abre «¿…? Sí / Cancelar» */
+function confirmar(k,msg){if(confirmar.ok===k){confirmar.ok=null;return true}const ev=window.event;const el=ev&&ev.target&&(ev.target.closest?ev.target.closest('button,[data-dk],[data-pl],[data-rla]')||ev.target:ev.target);if(!el)return true;
+ let m=document.getElementById('cfm');if(m)m.remove();m=document.createElement('div');m.id='cfm';m.innerHTML=`<div class="cfb"><p>${esc(msg)}</p><div class="cfa"><button class="cfn">Cancelar</button><button class="cfy">Sí</button></div></div>`;document.body.appendChild(m);
+ m.querySelector('.cfn').onclick=()=>m.remove();m.onclick=e=>{if(e.target===m)m.remove()};m.querySelector('.cfy').onclick=()=>{m.remove();confirmar.ok=k;el.click();confirmar.ok=null};return false}
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2000)}
 async function copiar(t){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}toast('Copiado')}
 /* archivos */
