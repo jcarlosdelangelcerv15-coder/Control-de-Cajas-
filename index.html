@@ -351,7 +351,7 @@ body.nv-on{overflow:hidden}
 </style>
 <script>
 /* Firebase: misma interfaz que usa la app (collection/onSnapshot, doc/set) */
-window.APPV='1797215160';
+window.APPV='1797216138';
 (function(){function chk(){if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(!t||t===window.APPV)return;const k='appv_'+t;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+t)}).catch(()=>{})}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(chk,5*60*1000)})();
 window.FBDB=function(){
@@ -383,7 +383,13 @@ async function fbImportar(files){
   const viajes={},borrar=new Set();let cat=null;
   const rk=f=>/actualiz/i.test(f.name)?2:/\.json$/i.test(f.name)?0:1;files=[...files].sort((a,b)=>rk(a)-rk(b));
   for(const f of files){const t=await f.text();
-    if(/\.json$/i.test(f.name)||/^\s*[{[]/.test(t)){const o=JSON.parse(t);(o.viajes||o).forEach(v=>{if(v&&v.id)viajes[v.id]=v});if(o.catalogo)cat=o.catalogo}
+    if(/\.json$/i.test(f.name)||/^\s*[{[]/.test(t)){const o=JSON.parse(t);
+      if(o.parche){const res=[];o.parche.forEach(p=>{let v=DB.viajes.find(x=>activo(x)&&x.caja===p.caja&&(!p.cliente||x.cliente===p.cliente));
+        if(!v&&p.soloActiva)return;if(!v){if(!p.nueva)return;v=JSON.parse(JSON.stringify(p.nueva));v.id=v.id||('c'+p.caja+'_'+Date.now().toString(36));v.hist=v.hist||[]}else v=JSON.parse(JSON.stringify(v));
+        if(p.aExpo&&v.sent!=='Expo'){archivarDocs(v);v.sent='Expo';delete v.enPl}
+        Object.assign(v,p.set||{});v.d=Object.assign(v.d||{},p.d||{});if(p.d&&p.d.cruzo)completaPrevios(v);v.hist=v.hist||[];if(p.nota)v.hist.push({t:ahora(),x:p.nota,ms:Date.now()});
+        viajes[v.id]=v;res.push(p.caja)});o.viajes=[];if(res.length)toast('Actualizo: '+res.join(', '))}
+      (o.viajes||o).forEach(v=>{if(v&&v.id)viajes[v.id]=v});if(o.catalogo)cat=o.catalogo}
     else{const wb=XLSX.read(t,{type:'string'});const R=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true});
       R.slice(1).forEach(r=>{const id=String(r[0]||'').trim();if(!id||!r[1])return;try{const o=JSON.parse(r[1]);if(o._del){borrar.add(id);delete viajes[id]}else{viajes[id]=Object.assign(o,{id})}}catch(e){}})}}
   const ids=Object.keys(viajes);if(!ids.length&&!cat){toast('No encontré datos en ese archivo');return}
@@ -429,7 +435,7 @@ document.addEventListener('click',e=>{if(e.target&&e.target.id==='fbOut'){if(con
  <div id="info"></div>
  <div class="sheet"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
  <div class="pager" id="pager"></div>
- <details class="more" id="more"><summary>Más: placas de tractos, respaldo <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 13-dic 20:50</span></summary><div id="moreB"></div></details>
+ <details class="more" id="more"><summary>Más: placas de tractos, respaldo <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 13-dic 20:45</span></summary><div id="moreB"></div></details>
 </main>
 <div class="toast" id="toast"></div>
 <script id="datos" type="application/json">null</script>
@@ -1299,7 +1305,7 @@ const gcol=(r,re)=>{for(const k in r)if(re.test(k.trim()))return String(r[k]).tr
 async function gsLeer(av){if(!DB)return;const d=DRV();if(!d.url||!d.k)return;try{const r=await fetch(d.url+'?k='+encodeURIComponent(d.k)+'&t='+Date.now());const j=await r.json();if(j.error){if(av)toast('Drive: la clave no coincide');return}GS=j;GST=Date.now();if(av)toast(`Drive conectado: ${j.denso.length} viajes Denso y ${j.jac.length} JAC`);if(EXP.size)pintar();if($('#gsw'))$('#gsw').textContent='Última lectura: ahora · '+j.denso.length+' Denso, '+j.jac.length+' JAC';gsEnviar(false)}catch(x){if(av)toast('No pude leer el Drive: revisa el enlace')}}
 function gsFila(v){if(!GS||!v.caja)return null;const L=(v.cliente==='JAC'?GS.jac:GS.denso)||[];const c=L.filter(r=>gcol(r,/caja/i)===String(v.caja));if(!c.length)return null;if(v.fact){const f=c.find(r=>gcol(r,/^fact/i)===String(v.fact));if(f)return f}return c[c.length-1]}
 const gsOp=v=>{const o=(v.opCita||v.operador||'').trim();return o?o+(v.permisionario?' * '+v.permisionario:''):''};
-const gsN=x=>String(x||'').toLowerCase().replace(/\s*\*\s*/g,'*').replace(/\s+/g,' ').trim();
+const gsN=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s*\*\s*/g,'*').replace(/\s+/g,' ').trim();
 const gsEstado=v=>{try{const d=v.d||{};if(v.sent==='Expo'&&d.cruzo)return 'EXPO · cruzó, entregada en Pan American';if(!activo(v))return v.estatus||'';let t=estado(v)[1];const fal=docsDe(v).filter(([k])=>PAPK.has(k)&&!d[k]).map(([k])=>sh(v,k));if(fal.length&&!/papeles/.test(t))t+=' · faltan '+fal.join(', ');else if(fal.length)t=t.replace(/papeles \(\d+\/\d+\)/,'faltan '+fal.join(', '));t=t.replace(/^(Impo|Expo) /,'');return (v.sent==='Expo'?'EXPO · ':v.sent==='Impo'?'IMPO · ':'')+t.charAt(0).toLowerCase()+t.slice(1)}catch(x){return ''}};
 const gsSig=v=>[v.fact||'',v.unidad||'',gsOp(v),v.caja||'',v.citaF||'',v.citaH||'',gsEstado(v)].join('|');
 let GSENV=false;
@@ -1328,15 +1334,15 @@ function gsProponer(){const P=[];if(!GS)return P;const hoy=hoyISO();const lim=(d
  [['Denso',GS.denso],['JAC',GS.jac]].forEach(([cl,L])=>(L||[]).forEach(g=>{const caja=gcol(g,/caja/i);if(!/^\d{5,6}$/.test(caja))return;const cf=gsFecha(gcol(g,/fecha cita/i)||gcol(g,/cita/i));if(!cf||cf<desde||cf>hasta)return;
   const est=gcol(g,/^estatus/i),term=/termin/i.test(est),fact=gcol(g,/^fact/i),uni=gcol(g,/^u?nidad/i),op=gsPar(gcol(g,/^operador/i)),ob=gsPar(gcol(g,/^observ/i)),ch=gsHora(gcol(g,/^hr/i));
   const v=DB.viajes.find(x=>activo(x)&&x.caja===caja&&(x.cliente||cl)===cl)||(fact&&DB.viajes.find(x=>x.cliente===cl&&String(x.fact||'')===fact&&x.caja===caja));
-  if(term){const fe=gsFecha(gcol(g,/ent.*laredo/i));if(v&&activo(v)&&!(v.sent==='Expo'&&(v.d||{}).sin))P.push({id:'t'+caja+fact,cj:caja,txt:`<b>${caja}</b> ${cl}: Gabriel la tiene <b>Terminado</b> (su viaje ya regresó${fe?' a N. Laredo el '+fF(fe):''}) → marcarla como <b>EXPO en Sinter</b>, hora por confirmar. Sigue abierta hasta que cruce.`,
+  if(term){const fe=gsFecha(gcol(g,/ent.*laredo/i));if(v&&activo(v)&&!(v.sent==='Expo'&&(v.d||{}).sin))P.push({id:'t'+caja+fact,cj:caja,txt:`<b>${caja}</b> → ya regresó a N. Laredo${fe?' el '+fF(fe):''}: pasarla a <b>EXPO en Sinter</b> (sigue abierta hasta que cruce)`,
    ap:()=>{if(v.sent!=='Expo'){v.d=v.d||{};if(!v.d.cruzo&&v.sent==='Impo')v.d.cruzo='Hecho (según seguimiento de Gabriel)';archivarDocs(v);v.sent='Expo';v.estatus='Esperando docs';delete v.enPl}v.d=v.d||{};v.d.sin=`Llegó${fe?' '+fF(fe):''} (hora por confirmar, según Gabriel)`;v.ubic='Patio Sinter';if(fe&&!v.entrega)v.entrega=fe;v.hist.push({t:ahora(),x:`Llegó a Sinter${fe?' el '+fF(fe):''}, hora por confirmar (Terminado en el seguimiento de Gabriel)`,ms:Date.now()})}});return}
   const bajo=ob.n||op.n,cita=op.n&&!gsMismo(op.n,bajo)?op.n:'',perm=op.p||ob.p;
-  if(!v){P.push({id:'n'+caja+fact,cj:caja,txt:`<b>${caja}</b> ${cl}: <b>agregar</b> · fact ${fact||'—'} · cita ${fF(cf)}${ch?' '+ch:''}${bajo?' · la bajó '+esc(bajo):''}${cita?' · la lleva '+esc(cita):''}${est?' · Gabriel: '+esc(est):''}`,
+  if(!v){P.push({id:'n'+caja+fact,cj:caja,txt:`<b>${caja}</b> → <b>agregar</b> ${cl} · fact ${fact||'—'} · cita ${fF(cf)}${ch?' '+ch:''}${bajo?' · la bajó '+esc(bajo):''}${cita?' · la lleva '+esc(cita):''}${est?' · Gabriel: '+esc(est):''}`,
    ap:()=>{const n=nueva(caja);Object.assign(n,{cliente:cl,fact,unidad:uni,operador:bajo,opCita:cita,permisionario:perm,citaF:cf,citaH:ch,estatus:'En ruta',ubic:/zac/i.test(est)?'Zacatecas':est,origen:'Seguimiento Gabriel'});if(est)n.d={cruzo:'Hecho (según seguimiento de Gabriel)'};n.hist.push({t:ahora(),x:'Agregada desde el seguimiento de Gabriel',ms:Date.now()})}});return}
-  const cambios=[];const ad=(k,lbl,nv,ov,fmt=x=>x)=>{if(nv&&!gsMismo(nv,ov))cambios.push({k,nv,txt:`${lbl}: ${ov?esc(fmt(ov)):'(vacío)'} → <b>${esc(fmt(nv))}</b>`})};
+  const cambios=[];const ad=(k,lbl,nv,ov,fmt=x=>x)=>{if(nv&&!gsMismo(nv,ov))cambios.push({k,nv,lbl,show:fmt(nv),txt:`${lbl}: ${ov?esc(fmt(ov)):'(vacío)'} → <b>${esc(fmt(nv))}</b>`})};
   ad('fact','Factura',fact,v.fact);ad('unidad','Unidad',uni,v.unidad);ad('operador','La bajó',bajo,v.operador);if(cita)ad('opCita','La lleva a la cita',cita,v.opCita||v.operador);ad('permisionario','Permisionario',perm,v.permisionario);ad('citaF','Cita',cf,v.citaF,fF);ad('citaH','Hora de cita',ch,v.citaH);
-  cambios.forEach(c=>P.push({id:'u'+v.id+c.k,cj:caja,txt:`<b>${caja}</b> · ${c.txt}`,ap:()=>{const pr=v[c.k];v[c.k]=c.nv;v.hist.push({t:ahora(),x:`${c.txt.replace(/<[^>]+>/g,'')} (del seguimiento de Gabriel)`,ms:Date.now()});if(c.k==='citaF'||c.k==='citaH')v.hist[v.hist.length-1].nov='Cambio de cita'}}));
-  if(est&&v.sent==='Impo'&&!cruzado(v)&&/zac|ruta|cruz/i.test(est))P.push({id:'x'+v.id,cj:caja,txt:`<b>${caja}</b>: Gabriel la tiene en <b>${esc(est)}</b> → marcar que ya cruzó`,ap:()=>{v.d=v.d||{};v.d.cruzo='Hecho (según seguimiento de Gabriel)';if(typeof completaPrevios==='function')completaPrevios(v,'cruzo');v.ubic=/zac/i.test(est)?'Zacatecas':v.ubic;v.hist.push({t:ahora(),x:`Cruzó (según seguimiento de Gabriel: ${est})`,ms:Date.now()})}});
+  if(cambios.length)P.push({id:'u'+v.id,cj:caja,txt:`<b>${caja}</b> → ${cambios.map(c=>`${c.lbl.toLowerCase()} <b>${esc(c.show)}</b>`).join(' · ')}`,ap:()=>{cambios.forEach(c=>{v[c.k]=c.nv;v.hist.push({t:ahora(),x:`${c.txt.replace(/<[^>]+>/g,'')} (del seguimiento de Gabriel)`,ms:Date.now(),...(c.k==='citaF'||c.k==='citaH'?{nov:'Cambio de cita'}:{})})})}});
+  if(est&&v.sent==='Impo'&&!cruzado(v)&&/zac|ruta|cruz/i.test(est))P.push({id:'x'+v.id,cj:caja,txt:`<b>${caja}</b> → ya cruzó (Gabriel: ${esc(est)})`,ap:()=>{v.d=v.d||{};v.d.cruzo='Hecho (según seguimiento de Gabriel)';if(typeof completaPrevios==='function')completaPrevios(v,'cruzo');v.ubic=/zac/i.test(est)?'Zacatecas':v.ubic;v.hist.push({t:ahora(),x:`Cruzó (según seguimiento de Gabriel: ${est})`,ms:Date.now()})}});
  }));return P}
 function gsPintaDia(){const el=$('#gsP');if(!el)return;if(!GS){el.innerHTML='<p class="note">Primero «Guardar y probar».</p>';return}GSPROP=gsProponer();
  el.innerHTML=GSPROP.length?`<div class="gsdia"><b>Diferencias con Gabriel (citas de los últimos 10 días en adelante)</b><p class="note">Palomea lo que quieras pasar a tu app. Nada cambia hasta que le des «Aplicar».</p>${GSPROP.map((p,i)=>`<label class="gsl"><input type="checkbox" data-gp="${i}"><span>${p.txt}</span></label>`).join('')}<div class="bar" style="margin-top:8px"><button class="btn" id="gstodo">Marcar todo</button><span class="sp"></span><button class="btn p" id="gsap">Aplicar</button></div></div>`:'<p class="note" style="color:#17855a;font-weight:600">✓ Tu app coincide con el seguimiento de Gabriel.</p>'}
