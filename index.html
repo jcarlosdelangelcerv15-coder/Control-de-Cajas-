@@ -328,6 +328,9 @@ body.nv-on{overflow:hidden}
 #cfm .cfw{margin:-4px 0 14px}#cfm .cfw>span{display:block;font-size:13px;color:#5b6576;font-weight:600;margin-bottom:6px}#cfm .cfw>div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#cfm label.cwb{flex-direction:row!important;padding:4px 6px 4px 11px}#cfm .cwb{flex:none!important;width:auto!important;white-space:nowrap;line-height:1.2;border:1px solid #d5dbe5;background:#fff;border-radius:999px;padding:7px 11px;font:inherit;font-size:13.5px;color:#1b2433;cursor:pointer;display:inline-flex;align-items:center;gap:6px}#cfm .cwb.on{background:#0f2a4a;color:#fff;border-color:#0f2a4a}#cfm .cwt{border:0!important;background:transparent!important;font:inherit;color:inherit;width:170px;padding:2px!important;margin:0}
 .yh{margin:0;display:flex;align-items:center}.ylogo{height:36px;width:auto;display:block}.yl-b{display:none}@media(max-width:700px){.ylogo{height:38px}.yl-a{display:none}.yl-b{display:block}}
 .kdes{background:#fff;border:1px solid var(--line);border-left:5px solid #2456c8;border-radius:10px;padding:10px 12px;margin-bottom:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}.kdes input{font:inherit;border:1px solid var(--line);border-radius:8px;padding:5px 8px}.kdes span{color:var(--soft);font-size:13px}
+.flo .fadd{display:grid;grid-template-columns:1fr auto;gap:6px;margin-top:8px}.flo .fadd .in,.flo .fadd select,.flo .fadd3 .in,.flo .fadd3 select{border:1px solid var(--line);border-radius:8px;background:#fff;width:100%;max-width:none!important;font-size:15px;padding:8px}.flo .fadd3{display:grid;grid-template-columns:90px 1fr 1fr auto;gap:6px;margin-top:8px}
+.flo .fh{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}.flo .fh .sp{flex:1}.flo table select{width:100%;min-width:0;font-size:14px;border:1px solid var(--line);border-radius:7px;padding:4px;background:#fff}.flo table td{padding:4px}.flo .xq{border:0;background:transparent;color:#b42318;font-size:18px;cursor:pointer;padding:2px 6px}
+@media(max-width:600px){.flo .fadd3{grid-template-columns:1fr 1fr}.flo .fadd3 button{grid-column:1/-1}}
 </style><link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png">
@@ -351,7 +354,7 @@ body.nv-on{overflow:hidden}
 </style>
 <script>
 /* Firebase: misma interfaz que usa la app (collection/onSnapshot, doc/set) */
-window.APPV='1797216138';
+window.APPV='1797216638';
 (function(){function chk(){if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(!t||t===window.APPV)return;const k='appv_'+t;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+t)}).catch(()=>{})}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(chk,5*60*1000)})();
 window.FBDB=function(){
@@ -408,10 +411,10 @@ document.addEventListener('click',e=>{if(e.target&&e.target.id==='fbOut'){if(con
 <button class="hb" id="bGT">Pegar lista de GT</button><button class="hb p" id="bNew">+ Caja</button></header>
 <div id="nvd" hidden><div class="nvp"><div class="nvh"><b>Secciones</b><button class="hb sm" id="nvx">Cerrar</button></div>
 <div class="nvg">Operación del día</div><button data-g="act">Hoy</button><button data-g="I">Impos</button><button data-g="T">En tránsito</button><button data-g="P">En planta</button><button data-g="E">Expos</button>
-<div class="nvg">Gestión</div><button data-g="qns">Por confirmar</button><button data-g="res">Resumen</button><button data-g="rel">Relevos</button><button data-g="pap">Papeles</button><button data-g="mov">Movimientos</button>
+<div class="nvg">Gestión</div><button data-g="qns">Por confirmar</button><button data-g="res">Resumen</button><button data-g="rel">Relevos</button><button data-g="pap">Papeles</button><button data-g="mov">Movimientos</button><button data-g="flo">Flotilla</button>
 <div class="nvg">Control</div><button data-g="cor">Corte semanal</button><button data-g="kpi">Indicadores</button><button data-g="all">Histórico</button></div></div>
 <main>
- <div class="bar"><button class="nvb" id="nvb">☰ <span id="nvl">Hoy</span></button><div class="seg" id="seg"><button data-f="act" class="on">Hoy</button><button data-f="I">Impos</button><button data-f="T">En tránsito</button><button data-f="P">En planta</button><button data-f="E">Expos</button><button data-f="all">Histórico</button><button data-f="mov">Movimientos</button><button data-f="pap">Papeles</button><button data-f="qns">Por confirmar</button><button data-f="res">Resumen</button><button data-f="cor">Corte semanal</button><button data-f="rel">Relevos</button><button data-f="kpi">Indicadores</button></div>
+ <div class="bar"><button class="nvb" id="nvb">☰ <span id="nvl">Hoy</span></button><div class="seg" id="seg"><button data-f="act" class="on">Hoy</button><button data-f="I">Impos</button><button data-f="T">En tránsito</button><button data-f="P">En planta</button><button data-f="E">Expos</button><button data-f="all">Histórico</button><button data-f="mov">Movimientos</button><button data-f="pap">Papeles</button><button data-f="qns">Por confirmar</button><button data-f="res">Resumen</button><button data-f="cor">Corte semanal</button><button data-f="rel">Relevos</button><button data-f="kpi">Indicadores</button><button data-f="flo">Flotilla</button></div>
  <span class="cnt" id="cnt"></span></div>
  <div id="nc" class="panel" hidden><b>Agregar caja nueva</b> <span class="note">Llena todo. No se guarda nada hasta que le des «Agregar».</span>
   <div class="ncg"><label>Número de caja<input id="ncC" inputmode="numeric" placeholder="ej. 536109"></label>
@@ -435,7 +438,7 @@ document.addEventListener('click',e=>{if(e.target&&e.target.id==='fbOut'){if(con
  <div id="info"></div>
  <div class="sheet"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
  <div class="pager" id="pager"></div>
- <details class="more" id="more"><summary>Más: placas de tractos, respaldo <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 13-dic 20:45</span></summary><div id="moreB"></div></details>
+ <details class="more" id="more"><summary>Más: respaldo, Drive y listas <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 13-dic 21:05</span></summary><div id="moreB"></div></details>
 </main>
 <div class="toast" id="toast"></div>
 <script id="datos" type="application/json">null</script>
@@ -889,7 +892,7 @@ function rerow(v){const rows=[...document.querySelectorAll(`#tb tr[data-id="${v.
 const citaFutura=v=>!!v.citaF&&(v.citaF>hoyISO()||(!!v.citaH&&citaMs(v)>Date.now()));
 function autoCorrige(){let n=0;const now=Date.now();DB.viajes.forEach(v=>{if(v.sent!=='Expo'||!puedeRegresar(v)||!citaFutura(v))return;const c=citaMs(v);delete v.salOK;
   regresaTransito(v,true);v.hist.push({t:ahora(),x:`Corrección automática: se había marcado «salió de planta» antes de su cita (${fHora(c)}). Regresa a tránsito.`});n++});return n}
-function pintar(){if(DB&&DB.viajes){const n=autoCorrige();if(n){guardar();setTimeout(()=>toast(n===1?'Corregí una caja que se había pasado a EXPO antes de su cita':`Corregí ${n} cajas que se habían pasado a EXPO antes de su cita`),300)}}const K=F==='qns'||F==='kpi'||F==='res'||F==='rel'||F==='pap'||F==='mov'||F==='cor';pintaDonde(K);$('#kpi').hidden=!K;document.querySelector('.sheet').hidden=K;$('#agenda').hidden=K;pintaAlertas();if($('#pager'))$('#pager').hidden=K;if(K){F==='qns'?pintaQns():F==='cor'?pintaCor():F==='res'?pintaRes():F==='rel'?pintaRel():F==='pap'?pintaPap():F==='mov'?pintaMov():pintaKPI();return}
+function pintar(){if(DB&&DB.viajes){const n=autoCorrige();if(n){guardar();setTimeout(()=>toast(n===1?'Corregí una caja que se había pasado a EXPO antes de su cita':`Corregí ${n} cajas que se habían pasado a EXPO antes de su cita`),300)}}const K=F==='qns'||F==='kpi'||F==='res'||F==='rel'||F==='pap'||F==='mov'||F==='cor'||F==='flo';pintaDonde(K);$('#kpi').hidden=!K;document.querySelector('.sheet').hidden=K;$('#agenda').hidden=K;pintaAlertas();if($('#pager'))$('#pager').hidden=K;if(K){F==='qns'?pintaQns():F==='cor'?pintaCor():F==='res'?pintaRes():F==='rel'?pintaRel():F==='pap'?pintaPap():F==='mov'?pintaMov():F==='flo'?pintaFlo():pintaKPI();return}
   const L=filas();const P=200,pags=Math.max(1,Math.ceil(L.length/P));PG=Math.min(PG,pags-1);const vis=L.slice(PG*P,PG*P+P);
   $('#th').innerHTML=`<tr>${COLS.map(([k,n,t])=>`<th data-o="${['ro','fz','menu','ie'].includes(t)?'':k}" class="${k==='caja'?'c0':''}">${n}${ORD.k===k?(ORD.d>0?' ▲':' ▼'):''}</th>`).join('')}</tr>`;
   let H='';if(F==='act'&&!ORD.k){let g='';vis.forEach(v=>{const e=sub(v);if(e!==g){g=e;H+=`<tr class="grp g${e}"><td colspan="${COLS.length}"><span class="gd ${e}"></span>${GRP[e]} <span class="gn">${vis.filter(x=>sub(x)===e).length}</span></td></tr>`}H+=filaHTML(v)})}else H=vis.map(filaHTML).join('');
@@ -916,7 +919,7 @@ function alertas(){const A=[],now=Date.now();DB.viajes.filter(activo).forEach(v=
   if(e==='P'&&t['P:lleg']){const h=(now-t['P:lleg'])/HR;if(h>=24)A.push([1,v,`Lleva ${hTxt(h)} en planta sin salir.`])}
   if((e==='I'||e==='T')&&citaMs(v)&&citaMs(v)<now)A.push([2,v,`La cita era ${fF(v.citaF)}${v.citaH?' '+v.citaH:''} y la caja no ha llegado a planta.`]);
  });return A.sort((a,b)=>b[0]-a[0])}
-function pintaAlertas(){const el=$('#alertas');if(!el)return;if(F==='qns'||F==='kpi'||F==='res'||F==='rel'||F==='pap'||F==='mov'||F==='cor'||F==='all'){el.innerHTML='';return}const A=alertas();
+function pintaAlertas(){const el=$('#alertas');if(!el)return;if(F==='qns'||F==='kpi'||F==='res'||F==='rel'||F==='pap'||F==='mov'||F==='cor'||F==='flo'||F==='all'){el.innerHTML='';return}const A=alertas();
  el.innerHTML=A.length?`<div class="alr"><b>⚠ ${A.length} ${A.length===1?'cosa por revisar':'cosas por revisar'}</b>${A.map(([n,v,t])=>`<button class="al n${n}" data-q="${esc(v.caja)}"><b>${esc(v.caja)}</b> ${esc(v.cliente||'')} · ${esc(t)}</button>`).join('')}</div>`:'';
  el.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>irACaja(b.dataset.q))}
 function prom(L){return L.length?L.reduce((a,b)=>a+b,0)/L.length:null}
@@ -1041,7 +1044,6 @@ document.addEventListener('click',e=>{if(!e.target.closest('.menu,[data-m]'))cer
 function menu(btn,v){cerrarMenu();const r=btn.getBoundingClientRect();const m=document.createElement('div');m.className='menu';
   const pl=placaDe(v.caja);
   const it=[['💬 Mensajes para GT',()=>hojaGT(v)],[`Copiar caja y placas (formato grupo)`,()=>copiar(`${v.caja}\nPlates: ${pl||'?'}\nState: IL`)],[`Copiar «please send CCP for ${v.caja}»`,()=>copiar(`please send CCP for ${v.caja}`)],
-   ['Copiar datos para AVC',()=>{const t=DB.tractos.find(x=>x.num===v.unidad)||{};const o=DB.operadores.find(x=>x.nombre===v.operador)||{};copiar(`Caja ${v.caja}\nTracto: ${v.unidad||''}\nPlacas tractor: ${t.placas||''}\nTAG: ${t.tag||''}\nOperador: ${v.operador||''}\nGafete: ${o.gafete||''}`)}],
    ['Duplicar fila (misma caja)',()=>{const n=nueva(v.caja);Object.assign(n,{cliente:v.cliente,sent:v.sent==='Impo'?'Expo':'Impo',unidad:v.unidad,operador:v.operador,permisionario:v.permisionario});guardar();pintar()}],
    ...(puedeCorregir(v)?[['↩ Corregir: aún no llega a planta (regresar a tránsito)',()=>abreRegresar(v)]]:[]),
    ['🔁 Cambiar caja (GT la sustituyó o número mal escrito)',()=>abreCC(v)],
@@ -1237,6 +1239,38 @@ $('#gtOk').onclick=()=>{const L=parseGT($('#gtT').value);if(!L.length)return;let
   guardar();$('#gtT').value='';$('#gtP').textContent='';$('#gt').hidden=true;F='act';document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x.dataset.f==='act'));pintar();toast(`${n} cajas agregadas${a?`, ${a} actualizadas`:''}`)};
 
 /* ---------- más ---------- */
+let FLOED='';
+function pintaFlo(){const c=C();DB.tractos=DB.tractos||[];DB.operadores=DB.operadores||[];
+ const nk=s=>(s||'').trim().toLowerCase();
+ const perms=[...new Set([...(c.permis||[]),...DB.tractos.map(t=>(t.permisionario||'').trim())].filter(p=>p&&nk(p)!=='charro'))].sort((a,b)=>a.localeCompare(b,'es'));
+ const chof=[...DB.operadores].filter(o=>o.nombre).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
+ const trDe=p=>DB.tractos.filter(t=>nk(t.permisionario)===nk(p)).sort((a,b)=>a.num.localeCompare(b.num,'es',{numeric:true}));
+ const sinP=DB.tractos.filter(t=>!perms.some(p=>nk(p)===nk(t.permisionario)));
+ const opt=(L,sel,vac)=>`<option value="">${vac}</option>`+L.map(x=>`<option${nk(x)===nk(sel)?' selected':''}>${esc(x)}</option>`).join('')+(sel&&!L.some(x=>nk(x)===nk(sel))?`<option selected>${esc(sel)}</option>`:'');
+ const fila=t=>`<tr data-ft="${esc(t.num)}"><td class="t"><b>${esc(t.num)}</b></td><td><select data-fc="operador">${opt(chof.map(o=>o.nombre),t.operador,'— sin chofer —')}</select></td><td><select data-fc="permisionario">${opt(perms,t.permisionario,'— sin permisionario —')}</select></td><td style="width:30px"><button class="xq" data-fx="tq" data-n="${esc(t.num)}" title="Quitar tracto">✕</button></td></tr>`;
+ const tabla=L=>L.length?`<table class="ptab"><thead><tr><th style="width:44px">Tracto</th><th>Chofer</th><th>Permisionario</th><th></th></tr></thead><tbody>${L.map(fila).join('')}</tbody></table>`:'<p class="note">Sin tractos todavía.</p>';
+ const usaCh=n=>DB.tractos.filter(t=>nk(t.operador)===nk(n)).map(t=>t.num);
+ $('#kpi').innerHTML=`<div class="flo"><div class="panel"><b>Flotilla</b> <span class="note">Permisionarios, sus tractos y sus choferes. Un permisionario puede tener varios tractos. Lo que cambies aquí es lo de siempre; si en un viaje cambia, se corrige en la caja.</span>
+  <div class="fadd"><input id="fpN" class="in" placeholder="Nombre del permisionario"><button class="btn p" data-fx="pa">+ Permisionario</button></div>
+  <div class="fadd3"><input id="ftN" class="in" placeholder="Tracto" inputmode="numeric"><select id="ftP" class="in">${opt(perms,'','Permisionario…')}</select><select id="ftC" class="in">${opt(chof.map(o=>o.nombre),'','Chofer (opcional)')}</select><button class="btn p" data-fx="ta">+ Tracto</button></div>
+  <div class="fadd3"><input id="fcN" class="in" placeholder="Nombre del chofer" style="grid-column:span 2"><input id="fcT" class="in" placeholder="Teléfono" inputmode="tel"><button class="btn p" data-fx="ca">+ Chofer</button></div></div>
+ ${perms.map(p=>{const L=trDe(p);return `<div class="panel"><div class="fh"><b style="font-size:16px">${esc(p)}</b><span class="note">${L.length} ${L.length===1?'tracto':'tractos'}</span><span class="sp"></span>${FLOED===p?`<input id="fpR" class="in" value="${esc(p)}" style="max-width:180px"><button class="btn p sm" data-fx="pr2" data-n="${esc(p)}">Guardar</button><button class="btn sm" data-fx="prx">Cancelar</button>`:`<button class="btn sm" data-fx="pr" data-n="${esc(p)}">Renombrar</button><button class="xq" data-fx="pq" data-n="${esc(p)}" title="Quitar permisionario">✕</button>`}</div><div class="sheet" style="max-height:none;margin-top:6px">${tabla(L)}</div></div>`}).join('')}
+ ${sinP.length?`<div class="panel"><b>Tractos sin permisionario</b><div class="sheet" style="max-height:none;margin-top:6px">${tabla(sinP)}</div></div>`:''}
+ <div class="panel"><b>Choferes</b> <span class="note">${chof.length} choferes</span><div class="sheet" style="max-height:none;margin-top:6px"><table class="ptab"><thead><tr><th>Chofer</th><th>Tracto</th><th>Teléfono</th><th></th></tr></thead><tbody>
+ ${chof.map(o=>{const u=usaCh(o.nombre);return `<tr data-fo="${esc(o.nombre)}"><td class="t"><b>${esc(o.nombre)}</b></td><td class="t">${u.length?esc(u.join(', ')):'<span class="note">sin tracto</span>'}</td><td><input data-fot="tel" value="${esc(o.tel||'')}" placeholder="—"></td><td style="width:30px"><button class="xq" data-fx="cq" data-n="${esc(o.nombre)}" title="Quitar chofer">✕</button></td></tr>`}).join('')}</tbody></table></div></div></div>`;
+ const K=$('#kpi'),fin=m=>{guardar();listas();pintaFlo();toast(m)};
+ K.onchange=e=>{const s=e.target;if(s.dataset.fc){const t=DB.tractos.find(x=>x.num===s.closest('tr').dataset.ft);if(!t)return;const a=t[s.dataset.fc]||'';t[s.dataset.fc]=s.value;fin(`Tracto ${t.num}: ${s.dataset.fc==='operador'?'chofer':'permisionario'} ${s.value||'quitado'}`);return}
+  if(s.dataset.fot){const o=DB.operadores.find(x=>x.nombre===s.closest('tr').dataset.fo);if(o){o.tel=s.value.trim();guardar();toast('Teléfono guardado')}}};
+ K.onclick=e=>{const b=e.target.closest('[data-fx]');if(!b)return;const x=b.dataset.fx,n=b.dataset.n;
+  if(x==='pa'){const v=$('#fpN').value.trim();if(!v){toast('Escribe el nombre');return}if(perms.some(p=>nk(p)===nk(v))){toast('Ese permisionario ya está');return}c.permis=[...(c.permis||[]),v];fin('Permisionario agregado')}
+  else if(x==='ta'){const v=$('#ftN').value.trim(),p=$('#ftP').value,ch=$('#ftC').value;if(!v){toast('Escribe el número de tracto');return}if(!p){toast('Escoge el permisionario');return}if(DB.tractos.some(t=>t.num===v)){toast('Ese tracto ya está; cámbialo en su renglón');return}DB.tractos.push({num:v,permisionario:p,operador:ch,placas:'',tag:'',nota:''});fin('Tracto '+v+' agregado')}
+  else if(x==='ca'){const v=$('#fcN').value.trim();if(!v){toast('Escribe el nombre');return}if(DB.operadores.some(o=>nk(o.nombre)===nk(v))){toast('Ese chofer ya está');return}DB.operadores.push({nombre:v,permisionario:'',gafete:'',tel:$('#fcT').value.trim(),nota:''});fin('Chofer agregado')}
+  else if(x==='pr'){FLOED=n;pintaFlo()}else if(x==='prx'){FLOED='';pintaFlo()}
+  else if(x==='pr2'){const v=$('#fpR').value.trim();if(!v||v===n){FLOED='';pintaFlo();return}if(perms.some(p=>nk(p)===nk(v))){toast('Ya hay un permisionario con ese nombre');return}c.permis=(c.permis||[]).filter(p=>nk(p)!==nk(n)).concat(v);DB.tractos.forEach(t=>{if(nk(t.permisionario)===nk(n))t.permisionario=v});DB.operadores.forEach(o=>{if(nk(o.permisionario)===nk(n))o.permisionario=v});FLOED='';fin('Nombre cambiado')}
+  else if(x==='pq'){if(trDe(n).length){toast(`${n} tiene tractos. Pásalos a otro permisionario o quítalos primero.`);return}if(!confirmar('fpq'+n,`¿Quitar al permisionario ${n}? Los viajes que ya hizo se quedan igual.`))return;c.permis=(c.permis||[]).filter(p=>nk(p)!==nk(n));fin('Permisionario quitado')}
+  else if(x==='tq'){if(!confirmar('ftq'+n,`¿Quitar el tracto ${n} de la flotilla? Los viajes que ya hizo se quedan igual.`))return;DB.tractos=DB.tractos.filter(t=>t.num!==n);fin('Tracto quitado')}
+  else if(x==='cq'){if(!confirmar('fcq'+n,`¿Quitar al chofer ${n}? Los viajes que ya hizo se quedan igual.`))return;DB.operadores=DB.operadores.filter(o=>o.nombre!==n);DB.tractos.forEach(t=>{if(nk(t.operador)===nk(n))t.operador=''});fin('Chofer quitado')}};
+}
 function pintaMas(){
   const c=C(),ul=DB.respaldo?new Date(DB.respaldo).toLocaleString('es-MX'):'nunca';
   const tr=[...DB.tractos].sort((a,b)=>a.num.localeCompare(b.num,'es',{numeric:true}));
@@ -1256,26 +1290,24 @@ function pintaMas(){
     try{if(/^\s*</.test(t)){const m=t.match(/<script id="datos" type="application\/json">([\s\S]*?)<\/script>/);o=m?JSON.parse(m[1]):null;const m2=t.match(/<script id="files" type="application\/json">([\s\S]*?)<\/script>/);try{fl=m2?JSON.parse(m2[1]):null}catch(x){}}else o=JSON.parse(t)}catch(x){}
     if(!o||!Array.isArray(o.viajes)){toast('Ese archivo no es una copia de esta plataforma');return}if(!confirm(`¿Reemplazar los datos actuales con los de la copia (${o.viajes.length} filas)?`))return;
     if(fl)for(const k in fl)if(!FILES[k])await idbPut(k,fl[k]);DB=o;migrar();guardar();pintar();pintaMas();toast('Copia cargada')}};
-  $('#ttb').onchange=e=>{const tr=e.target.closest('tr[data-t]');if(!tr)return;const t=DB.tractos.find(x=>x.num===tr.dataset.t);t[e.target.dataset.tf]=e.target.dataset.tf==='placas'?e.target.value.trim().toUpperCase():e.target.value.trim();guardar();toast('Guardado')};
-  $('#tnew').onkeydown=e=>{if(e.key!=='Enter')return;const n=e.target.value.trim();if(!n||DB.tractos.some(x=>x.num===n))return;DB.tractos.push({num:n,placas:'',tag:'',permisionario:'',operador:'',nota:''});guardar();pintaMas()};
+  if($('#goflo'))$('#goflo').onclick=()=>{const b=document.querySelector('#seg button[data-f="flo"]');if(b)b.click();scrollTo(0,0)};
+  if(0)$('#ttb').onchange=e=>{const tr=e.target.closest('tr[data-t]');if(!tr)return;const t=DB.tractos.find(x=>x.num===tr.dataset.t);t[e.target.dataset.tf]=e.target.dataset.tf==='placas'?e.target.value.trim().toUpperCase():e.target.value.trim();guardar();toast('Guardado')};
+  if(0)$('#tnew').onkeydown=e=>{if(e.key!=='Enter')return;const n=e.target.value.trim();if(!n||DB.tractos.some(x=>x.num===n))return;DB.tractos.push({num:n,placas:'',tag:'',permisionario:'',operador:'',nota:''});guardar();pintaMas()};
   $('#pok').onclick=()=>{const c=$('#pc').value.trim(),p=$('#pp').value.trim().toUpperCase();if(!c||!p)return;DB.cajas[c]={...(DB.cajas[c]||{}),placas:p};guardar();pintar();toast('Placas guardadas');$('#pc').value=$('#pp').value=''};
   if($('#zok'))$('#zok').onclick=async()=>{const c=$('#zc').value.trim(),f=$('#zf').value;if(!c||!f){toast('Falta caja o fecha');return}const p=$('#zp').value.trim();
     if(p&&DB.fianzas.some(x=>x.ped===p)){$('#zw').textContent='Ese pedimento ya está registrado.';return}
     let k=null;const fl=$('#zpdf').files[0];if(fl){k=c+' '+f+' '+uid('');const b=await leerB64(fl);if(GAS()){toast('Subiendo PDF a tu Drive…');await new Promise(r=>google.script.run.withSuccessHandler(r).withFailureHandler(()=>{toast('No se pudo subir el PDF');r()}).subePdf(k,b))}else await idbPut(k,b)}
     DB.fianzas.push({id:uid('f'),caja:c,ped:p,fecha:f,hora:'',placas:placaDe(c),serie:'',marca:'',modelo:'',pdf:k,nota:''});guardar();pintar();pintaMas();toast('Fianza guardada')};
-  $('#lok').onclick=()=>{const L=id=>$(id).value.split('\n').map(s=>s.trim()).filter(Boolean);const e=L('#lE'),a=L('#lA'),u=L('#lU'),p=L('#lP');if(e.length)c.estV=e;if(a.length)c.actV=a;if(u.length)c.ubic=u;if(p.length)c.permis=p;guardar();pintar();listas();toast('Listas guardadas')};
+  $('#lok').onclick=()=>{const L=id=>$(id).value.split('\n').map(s=>s.trim()).filter(Boolean);const e=L('#lE'),a=L('#lA'),u=L('#lU'),p=[];if(e.length)c.estV=e;if(a.length)c.actV=a;if(u.length)c.ubic=u;if(p.length)c.permis=p;guardar();pintar();listas();toast('Listas guardadas')};
 }
 function masComun(){const c=C();const tr=[...DB.tractos].sort((a,b)=>a.num.localeCompare(b.num,'es',{numeric:true}));const dv=DRV();return `  <div class="panel"><b>Enlace con el seguimiento en Drive (piloto)</b><p class="note">La app lee el espejo del seguimiento de Gabriel y escribe Factura, Unidad y Operador en tu copia (pestañas «seg log GT-Denso» y «seg log GT-JAC»). Nunca escribe en el archivo de Gabriel.</p>
    <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px;margin-top:6px"><label>Enlace de la aplicación web<input id="gsu" class="in" value="${esc(dv.url||'')}" placeholder="https://script.google.com/macros/s/…/exec"></label><label>Clave<input id="gsk" class="in" value="${esc(dv.k||'')}" placeholder="la que te da el menú Piloto"></label></div>
    <div class="bar" style="margin-top:8px"><button class="btn p" id="gsok">Guardar y probar</button><button class="btn" id="gsall">Enviar las cajas activas</button><button class="btn" id="gsdia">Ponerme al día con Gabriel</button><div id="gsP" style="width:100%"></div><span class="note" id="gsw">${GST?'Última lectura: '+new Date(GST).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'})+' · '+GS.denso.length+' Denso, '+GS.jac.length+' JAC':dv.url?'Todavía no leo el Drive':'Sin enlace'}</span></div></div>
-  <div class="panel"><b>Tractos</b> <span class="note">Llena placas y TAG una vez; se usan para el AVC.</span>
-   <div class="sheet" style="max-height:none;margin-top:6px"><table class="ptab"><thead><tr><th>Tracto</th><th>Placas</th><th>TAG</th><th>Permisionario</th><th>Operador</th></tr></thead><tbody id="ttb">
-   ${tr.map((t,i)=>`<tr data-t="${esc(t.num)}" class="X"><td class="t"><b>${esc(t.num)}</b></td>${['placas','tag','permisionario','operador'].map(k=>`<td><input data-tf="${k}" value="${esc(t[k]||'')}"></td>`).join('')}</tr>`).join('')}
-   <tr class="X"><td><input id="tnew" placeholder="+ número"></td><td colspan="4" class="t">Escribe el número de un tracto nuevo y presiona Enter</td></tr></tbody></table></div></div>
+  <div class="panel"><b>Flotilla</b> <span class="note">Permisionarios, tractos y choferes ahora están en ☰ → Flotilla.</span> <button class="btn sm" id="goflo">Abrir Flotilla</button></div>
   <div class="panel"><b>Placas de cajas</b> <span class="note">Si una caja no tiene placas, agrégalas aquí.</span><div class="bar" style="margin-top:6px"><input id="pc" placeholder="Caja" style="max-width:120px" class="in"><input id="pp" placeholder="Placas" style="max-width:140px" class="in"><button class="btn" id="pok">Guardar</button></div></div>
   <div class="panel"><b>Tus listas</b> <span class="note">Una opción por renglón; cámbialas cuando quieras.</span><div class="grid2" style="margin-top:6px">
    <label>Estatus<textarea id="lE">${esc(c.estV.join('\n'))}</textarea></label><label>Cuáles salen en «Hoy»<textarea id="lA">${esc(c.actV.join('\n'))}</textarea></label>
-   <label>Lugares<textarea id="lU">${esc(c.ubic.join('\n'))}</textarea></label><label>Permisionarios<textarea id="lP">${esc(c.permis.join('\n'))}</textarea></label></div>
+   <label>Lugares<textarea id="lU">${esc(c.ubic.join('\n'))}</textarea></label></div>
    <p class="note">«Cargada» convierte la impo en expo. «Facturada» y «Pagada» se usan para la cobranza.</p><button class="btn" id="lok">Guardar listas</button></div>`;}
 const sello=()=>{const d=new Date();return hoyISO()+'_'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')};
 async function copiaArchivo(){const files={};for(const k of new Set(['denso_layout',...DB.fianzas.map(f=>f.pdf).filter(Boolean)])){const b=await b64De(k);if(b)files[k]=b}
@@ -1283,7 +1315,7 @@ async function copiaArchivo(){const files={};for(const k of new Set(['denso_layo
   h=h.replace(/<script id="files" type="application\/json">[\s\S]*?<\/script>/,()=>'<script id="files" type="application/json">'+JSON.stringify(files)+'<\/script>');
   descargar('Control_cajas_'+sello()+'.html',h,'text/html');DB.respaldo=Date.now();guardar();pintaMas()}
 function exportarExcel(){const L=[...DB.viajes].sort((a,b)=>fOrd(b).localeCompare(fOrd(a)));
-  const fil=L.map(v=>({'Caja':v.caja,'I/E':v.sent,'Cliente':v.cliente,'Estatus':v.estatus,'Dónde':v.ubic,'Placas':placaDe(v.caja),'Tracto':v.unidad,'Operador':v.operador,'Permisionario':v.permisionario,'Enganche':v.enganche,'Cita':v.citaF,'Hora':v.citaH,'Papeles listos':docsDe(v).filter(([k])=>(v.d||{})[k]).map(x=>x[1]).join(', '),'Faltan':v.sent?docsDe(v).filter(([k])=>!(v.d||{})[k]).map(x=>x[1]).join(', '):'','CCP':v.ccp,'DODA':v.doda?'Sí':'','Entry':v.entry?'Sí':'','Layout':v.layout?'Sí':'','AVC':v.avc?'Sí':'','Cruzó':v.cruzo,'Factura':v.fact,'Entrega':v.entrega,'Precio USD':v.precio,'Pago GT':v.pagoGT,'Notas':v.notas}));
+  const fil=L.map(v=>({'Caja':v.caja,'I/E':v.sent,'Cliente':v.cliente,'Estatus':v.estatus,'Dónde':v.ubic,'Placas':placaDe(v.caja),'Tracto':v.unidad,'Operador':v.operador,'Permisionario':v.permisionario,'Enganche':v.enganche,'Cita':v.citaF,'Hora':v.citaH,'Papeles listos':docsDe(v).filter(([k])=>(v.d||{})[k]).map(x=>x[1]).join(', '),'Faltan':v.sent?docsDe(v).filter(([k])=>!(v.d||{})[k]).map(x=>x[1]).join(', '):'','CCP':v.ccp,'DODA':v.doda?'Sí':'','Entry':v.entry?'Sí':'','Layout':v.layout?'Sí':'','Cruzó':v.cruzo,'Factura':v.fact,'Entrega':v.entrega,'Precio USD':v.precio,'Pago GT':v.pagoGT,'Notas':v.notas}));
   const wb=XLSX.utils.book_new(),ws=XLSX.utils.json_to_sheet(fil);ws['!autofilter']={ref:ws['!ref']};XLSX.utils.book_append_sheet(wb,ws,'Cajas');XLSX.writeFile(wb,'Control_cajas_'+sello()+'.xlsx')}
 function listas(){const dl=(id,a)=>`<datalist id="${id}">${a.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`;let d=$('#dls');if(!d){d=document.createElement('div');d.id='dls';document.body.appendChild(d)}
   d.innerHTML=dl('dlU',C().ubic)+dl('dlT',DB.tractos.map(t=>t.num))+dl('dlO',DB.operadores.map(o=>o.nombre))+dl('dlP',C().permis)+dl('dlM',[...new Set(['Ubaldo Hernández Lara','Gabriel Alexander Hernández','José Luis',...DB.viajes.map(v=>v.opM).filter(Boolean)])])}
