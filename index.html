@@ -325,7 +325,7 @@ body.nv-on{overflow:hidden}
 @media(max-width:700px){.rta{grid-template-columns:1fr;overflow:visible}.rcol{flex-direction:row;flex-wrap:wrap;min-height:0;align-items:stretch}.rhd{width:100%}.rcol .rcard{flex:1 1 140px}.rcol.cero{display:none}.rvac{display:none}}
 .rg7{grid-template-columns:repeat(7,minmax(0,1fr))!important}.rw{border-top:4px solid var(--c)!important}.rw b{color:var(--c)!important}.rw .dn{color:var(--c)!important}.rw .ds{font-size:10.5px;color:var(--soft);line-height:1.2}.rw .dc2{color:#3b4556!important;margin-top:2px}.rw .dfa{font-size:10.5px;color:#c62828;font-weight:700}.rw.cero{opacity:1!important;background:#fbfcfd}.rw{padding:7px 10px!important}.rw b{font-size:20px!important}.rw.on{box-shadow:0 0 0 2px var(--c)}
 @media(max-width:700px){.rg7{grid-template-columns:repeat(3,minmax(0,1fr))!important}.rw.cero{display:none}.rw .ds{display:none}}
-#cfm .cfw{margin:-4px 0 14px}#cfm .cfw>span{display:block;font-size:13px;color:#5b6576;font-weight:600;margin-bottom:6px}#cfm .cfw>div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#cfm label.cwb{flex-direction:row!important;padding:4px 6px 4px 11px}#cfm .cwb{flex:none!important;width:auto!important;white-space:nowrap;line-height:1.2;border:1px solid #d5dbe5;background:#fff;border-radius:999px;padding:7px 11px;font:inherit;font-size:13.5px;color:#1b2433;cursor:pointer;display:inline-flex;align-items:center;gap:6px}#cfm .cwb.on{background:#0f2a4a;color:#fff;border-color:#0f2a4a}#cfm .cwt{border:0!important;background:transparent!important;font:inherit;color:inherit;width:92px;padding:2px!important;margin:0}
+#cfm .cfw{margin:-4px 0 14px}#cfm .cfw>span{display:block;font-size:13px;color:#5b6576;font-weight:600;margin-bottom:6px}#cfm .cfw>div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#cfm label.cwb{flex-direction:row!important;padding:4px 6px 4px 11px}#cfm .cwb{flex:none!important;width:auto!important;white-space:nowrap;line-height:1.2;border:1px solid #d5dbe5;background:#fff;border-radius:999px;padding:7px 11px;font:inherit;font-size:13.5px;color:#1b2433;cursor:pointer;display:inline-flex;align-items:center;gap:6px}#cfm .cwb.on{background:#0f2a4a;color:#fff;border-color:#0f2a4a}#cfm .cwt{border:0!important;background:transparent!important;font:inherit;color:inherit;width:170px;padding:2px!important;margin:0}
 .yh{margin:0;display:flex;align-items:center}.ylogo{height:40px;width:auto;background:#fff;border-radius:9px;padding:5px 10px;display:block}@media(max-width:700px){.ylogo{height:34px;padding:4px 8px}}
 </style><link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -350,7 +350,7 @@ body.nv-on{overflow:hidden}
 </style>
 <script>
 /* Firebase: misma interfaz que usa la app (collection/onSnapshot, doc/set) */
-window.APPV='1797214757';
+window.APPV='1797214804';
 (function(){function chk(){if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(!t||t===window.APPV)return;const k='appv_'+t;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+t)}).catch(()=>{})}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(chk,5*60*1000)})();
 window.FBDB=function(){
@@ -428,7 +428,7 @@ document.addEventListener('click',e=>{if(e.target&&e.target.id==='fbOut'){if(con
  <div id="info"></div>
  <div class="sheet"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
  <div class="pager" id="pager"></div>
- <details class="more" id="more"><summary>Más: placas de tractos, respaldo <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 13-dic 20:30</span></summary><div id="moreB"></div></details>
+ <details class="more" id="more"><summary>Más: placas de tractos, respaldo <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 13-dic 20:40</span></summary><div id="moreB"></div></details>
 </main>
 <div class="toast" id="toast"></div>
 <script id="datos" type="application/json">null</script>
@@ -469,13 +469,13 @@ const dias=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
 const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 const fF=iso=>{if(!iso)return '';const[y,m,d]=iso.split('-');return +d+'-'+MES[+m-1]+'-'+y.slice(2)};
 const usd=n=>n==null||n===''?'':'$'+Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
-let TWHEN=0;const stamp=(v,k)=>{v.ts=v.ts||{};v.ts[k]=TWHEN||Date.now()};
-const ahora=()=>new Date(TWHEN||Date.now()).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+let TWHEN=0;const stamp=(v,k)=>{v.ts=v.ts||{};if(TWHEN===-1){delete v.ts[k];return}v.ts[k]=TWHEN||Date.now()};
+const ahora=()=>TWHEN===-1?'Hecho (hora no registrada)':new Date(TWHEN||Date.now()).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 /* confirmación en pantalla (Carlos 13-dic): un toque abre «¿…? Sí / Cancelar» */
 function confirmar(k,msg,cuando){if(confirmar.ok===k){confirmar.ok=null;return true}const ev=window.event;const el=ev&&ev.target&&(ev.target.closest?ev.target.closest('button,[data-dk],[data-pl],[data-rla]')||ev.target:ev.target);if(!el)return true;
- let m=document.getElementById('cfm');if(m)m.remove();m=document.createElement('div');m.id='cfm';let W=0;m.innerHTML=`<div class="cfb"><p>${esc(msg)}</p>${cuando?`<div class="cfw"><span>¿Cuándo pasó?</span><div>${[['0','Ahora'],['30','Hace 30 min'],['60','Hace 1 h'],['120','Hace 2 h'],['240','Hace 4 h']].map(([m,t],i)=>`<button class="cwb${i?'':' on'}" data-w="${m}">${t}</button>`).join('')}<label class="cwb cwo">Otra hora <input type="time" class="cwt"></label></div></div>`:''}<div class="cfa"><button class="cfn">Cancelar</button><button class="cfy">Sí</button></div></div>`;document.body.appendChild(m);
- m.querySelector('.cfn').onclick=()=>m.remove();m.onclick=e=>{if(e.target===m)m.remove()};if(cuando){m.querySelectorAll('[data-w]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();m.querySelectorAll('.cwb').forEach(x=>x.classList.remove('on'));b.classList.add('on');W=+b.dataset.w?Date.now()-b.dataset.w*60000:0});const ti=m.querySelector('.cwt');ti.onclick=ev=>ev.stopPropagation();ti.onchange=()=>{if(!ti.value)return;const [h,mi]=ti.value.split(':').map(Number);const d=new Date();d.setHours(h,mi,0,0);if(d.getTime()>Date.now())d.setDate(d.getDate()-1);W=d.getTime();m.querySelectorAll('.cwb').forEach(x=>x.classList.remove('on'));ti.parentNode.classList.add('on')}}
+ let m=document.getElementById('cfm');if(m)m.remove();m=document.createElement('div');m.id='cfm';let W=0;m.innerHTML=`<div class="cfb"><p>${esc(msg)}</p>${cuando?`<div class="cfw"><span>¿Cuándo pasó?</span><div>${[['0','Ahora'],['30','Hace 30 min'],['60','Hace 1 h'],['120','Hace 2 h'],['240','Hace 4 h']].map(([m,t],i)=>`<button class="cwb${i?'':' on'}" data-w="${m}">${t}</button>`).join('')}<button class="cwb" data-w="-1">No sé la hora</button><label class="cwb cwo">Otro día y hora <input type="datetime-local" class="cwt"></label></div></div>`:''}<div class="cfa"><button class="cfn">Cancelar</button><button class="cfy">Sí</button></div></div>`;document.body.appendChild(m);
+ m.querySelector('.cfn').onclick=()=>m.remove();m.onclick=e=>{if(e.target===m)m.remove()};if(cuando){m.querySelectorAll('[data-w]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();m.querySelectorAll('.cwb').forEach(x=>x.classList.remove('on'));b.classList.add('on');W=b.dataset.w==='-1'?-1:+b.dataset.w?Date.now()-b.dataset.w*60000:0});const ti=m.querySelector('.cwt');ti.onclick=ev=>ev.stopPropagation();ti.max=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16);ti.onchange=()=>{if(!ti.value)return;const t=new Date(ti.value).getTime();if(!t||t>Date.now()){toast('Esa fecha es en el futuro');ti.value='';return}W=t;m.querySelectorAll('.cwb').forEach(x=>x.classList.remove('on'));ti.parentNode.classList.add('on')}}
  m.querySelector('.cfy').onclick=()=>{m.remove();confirmar.ok=k;TWHEN=W;try{el.click()}finally{TWHEN=0;confirmar.ok=null}};return false}
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2000)}
 async function copiar(t){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}toast('Copiado')}
