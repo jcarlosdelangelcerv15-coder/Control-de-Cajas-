@@ -311,6 +311,7 @@ body.sheet-on::after{content:"";position:fixed;inset:0;background:rgba(15,25,45,
 @media(max-width:700px){.nvb{display:inline-block}#seg{display:none!important}}
 body.nv-on{overflow:hidden}
 .gsg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.gsi{background:#f5f7fa;border-radius:8px;padding:6px 9px;display:flex;flex-direction:column;font-size:13px}.gsi span{font-size:11px;color:var(--soft)}.gsi i{font-size:11px;color:#c2410c;font-style:normal;font-weight:600}.gsd{background:#fff3e8;border:1px solid #f3c08f}
+.gsdia{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fbfcfe}.gsl{display:flex!important;flex-direction:row!important;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #f0f2f5;font-size:14px;cursor:pointer}.gsl input{margin-top:3px;width:18px;height:18px;flex:none}
 </style><link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png">
@@ -334,7 +335,7 @@ body.nv-on{overflow:hidden}
 </style>
 <script>
 /* Firebase: misma interfaz que usa la app (collection/onSnapshot, doc/set) */
-window.APPV='1797212038';
+window.APPV='1797212214';
 (function(){function chk(){if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(!t||t===window.APPV)return;const k='appv_'+t;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+t)}).catch(()=>{})}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(chk,5*60*1000)})();
 window.FBDB=function(){
@@ -412,7 +413,7 @@ document.addEventListener('click',e=>{if(e.target&&e.target.id==='fbOut'){if(con
  <div id="info"></div>
  <div class="sheet"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
  <div class="pager" id="pager"></div>
- <details class="more" id="more"><summary>Más: placas de tractos, respaldo <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 13-dic 19:30</span></summary><div id="moreB"></div></details>
+ <details class="more" id="more"><summary>Más: placas de tractos, respaldo <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 13-dic 19:45</span></summary><div id="moreB"></div></details>
 </main>
 <div class="toast" id="toast"></div>
 <script id="datos" type="application/json">null</script>
@@ -1233,7 +1234,7 @@ function pintaMas(){
 }
 function masComun(){const c=C();const tr=[...DB.tractos].sort((a,b)=>a.num.localeCompare(b.num,'es',{numeric:true}));const dv=DRV();return `  <div class="panel"><b>Enlace con el seguimiento en Drive (piloto)</b><p class="note">La app lee el espejo del seguimiento de Gabriel y escribe Factura, Unidad y Operador en tu copia (pestañas «seg log GT-Denso» y «seg log GT-JAC»). Nunca escribe en el archivo de Gabriel.</p>
    <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px;margin-top:6px"><label>Enlace de la aplicación web<input id="gsu" class="in" value="${esc(dv.url||'')}" placeholder="https://script.google.com/macros/s/…/exec"></label><label>Clave<input id="gsk" class="in" value="${esc(dv.k||'')}" placeholder="la que te da el menú Piloto"></label></div>
-   <div class="bar" style="margin-top:8px"><button class="btn p" id="gsok">Guardar y probar</button><button class="btn" id="gsall">Enviar las cajas activas</button><span class="note" id="gsw">${GST?'Última lectura: '+new Date(GST).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'})+' · '+GS.denso.length+' Denso, '+GS.jac.length+' JAC':dv.url?'Todavía no leo el Drive':'Sin enlace'}</span></div></div>
+   <div class="bar" style="margin-top:8px"><button class="btn p" id="gsok">Guardar y probar</button><button class="btn" id="gsall">Enviar las cajas activas</button><button class="btn" id="gsdia">Ponerme al día con Gabriel</button><div id="gsP" style="width:100%"></div><span class="note" id="gsw">${GST?'Última lectura: '+new Date(GST).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'})+' · '+GS.denso.length+' Denso, '+GS.jac.length+' JAC':dv.url?'Todavía no leo el Drive':'Sin enlace'}</span></div></div>
   <div class="panel"><b>Tractos</b> <span class="note">Llena placas y TAG una vez; se usan para el AVC.</span>
    <div class="sheet" style="max-height:none;margin-top:6px"><table class="ptab"><thead><tr><th>Tracto</th><th>Placas</th><th>TAG</th><th>Permisionario</th><th>Operador</th></tr></thead><tbody id="ttb">
    ${tr.map((t,i)=>`<tr data-t="${esc(t.num)}" class="X"><td class="t"><b>${esc(t.num)}</b></td>${['placas','tag','permisionario','operador'].map(k=>`<td><input data-tf="${k}" value="${esc(t[k]||'')}"></td>`).join('')}</tr>`).join('')}
@@ -1288,5 +1289,33 @@ document.addEventListener('click',e=>{const t=e.target;
  if(t.id==='gsall')gsEnviar(true);
  const f=t.closest&&t.closest('[data-gsf]');if(f){const tr=f.closest('tr[data-id]'),v=tr&&VID(tr.dataset.id);if(!v)return;v.fact=f.dataset.gsf;v.hist=v.hist||[];v.hist.push({t:ahora(),x:`Factura ${v.fact} (tomada del seguimiento de Gabriel)`,ms:Date.now()});guardar();rerow(v);toast(`${v.caja}: factura ${v.fact}`)}});
 setInterval(()=>gsLeer(false),5*60*1000);setTimeout(()=>gsLeer(false),4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-GST>60000)gsLeer(false)});
+
+// ===== Ponerme al día con Gabriel: compara y propone; él aprueba =====
+let GSPROP=[];
+const gsFecha=s=>{const m=String(s||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);if(!m)return '';let y=+m[3];if(y<100)y+=2000;return `${y}-${String(m[2]).padStart(2,'0')}-${String(m[1]).padStart(2,'0')}`};
+const gsHora=s=>{const m=String(s||'').toLowerCase().match(/(\d{1,2})(?::(\d{2}))?\s*(a\.?\s*m|p\.?\s*m)?/);if(!m)return '';let h=+m[1];const pm=m[3]&&m[3][0]==='p',am=m[3]&&m[3][0]==='a';if(pm&&h<12)h+=12;if(am&&h===12)h=0;return String(h).padStart(2,'0')+':'+(m[2]||'00')};
+const gsPar=s=>{const t=String(s||'').split('*');return {n:(t[0]||'').trim(),p:(t[1]||'').trim()}};
+const gsMismo=(a,b)=>{a=gsN(a);b=gsN(b);if(!a||!b)return a===b;return a===b||a.startsWith(b)||b.startsWith(a)};
+function gsProponer(){const P=[];if(!GS)return P;const hoy=hoyISO();const lim=(d,n)=>{const x=new Date(hoy+'T12:00');x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};const desde=lim(0,-10),hasta=lim(0,40);
+ [['Denso',GS.denso],['JAC',GS.jac]].forEach(([cl,L])=>(L||[]).forEach(g=>{const caja=gcol(g,/caja/i);if(!/^\d{5,6}$/.test(caja))return;const cf=gsFecha(gcol(g,/fecha cita/i)||gcol(g,/cita/i));if(!cf||cf<desde||cf>hasta)return;
+  const est=gcol(g,/^estatus/i),term=/termin/i.test(est),fact=gcol(g,/^fact/i),uni=gcol(g,/^u?nidad/i),op=gsPar(gcol(g,/^operador/i)),ob=gsPar(gcol(g,/^observ/i)),ch=gsHora(gcol(g,/^hr/i));
+  const v=DB.viajes.find(x=>activo(x)&&x.caja===caja&&(x.cliente||cl)===cl)||(fact&&DB.viajes.find(x=>x.cliente===cl&&String(x.fact||'')===fact&&x.caja===caja));
+  if(term){if(v&&activo(v))P.push({id:'c'+caja+fact,cj:caja,txt:`<b>${caja}</b> ${cl}: Gabriel la tiene <b>Terminado</b> → cerrarla en la app`,ap:()=>{v.estatus='Facturada';v.hist.push({t:ahora(),x:'Cerrada: Terminado en el seguimiento de Gabriel',ms:Date.now()})}});return}
+  const bajo=ob.n||op.n,cita=op.n&&!gsMismo(op.n,bajo)?op.n:'',perm=op.p||ob.p;
+  if(!v){P.push({id:'n'+caja+fact,cj:caja,txt:`<b>${caja}</b> ${cl}: <b>agregar</b> · fact ${fact||'—'} · cita ${fF(cf)}${ch?' '+ch:''}${bajo?' · la bajó '+esc(bajo):''}${cita?' · la lleva '+esc(cita):''}${est?' · Gabriel: '+esc(est):''}`,
+   ap:()=>{const n=nueva(caja);Object.assign(n,{cliente:cl,fact,unidad:uni,operador:bajo,opCita:cita,permisionario:perm,citaF:cf,citaH:ch,estatus:'En ruta',ubic:/zac/i.test(est)?'Zacatecas':est,origen:'Seguimiento Gabriel'});if(est)n.d={cruzo:'Hecho (según seguimiento de Gabriel)'};n.hist.push({t:ahora(),x:'Agregada desde el seguimiento de Gabriel',ms:Date.now()})}});return}
+  const cambios=[];const ad=(k,lbl,nv,ov,fmt=x=>x)=>{if(nv&&!gsMismo(nv,ov))cambios.push({k,nv,txt:`${lbl}: ${ov?esc(fmt(ov)):'(vacío)'} → <b>${esc(fmt(nv))}</b>`})};
+  ad('fact','Factura',fact,v.fact);ad('unidad','Unidad',uni,v.unidad);ad('operador','La bajó',bajo,v.operador);if(cita)ad('opCita','La lleva a la cita',cita,v.opCita||v.operador);ad('permisionario','Permisionario',perm,v.permisionario);ad('citaF','Cita',cf,v.citaF,fF);ad('citaH','Hora de cita',ch,v.citaH);
+  cambios.forEach(c=>P.push({id:'u'+v.id+c.k,cj:caja,txt:`<b>${caja}</b> · ${c.txt}`,ap:()=>{const pr=v[c.k];v[c.k]=c.nv;v.hist.push({t:ahora(),x:`${c.txt.replace(/<[^>]+>/g,'')} (del seguimiento de Gabriel)`,ms:Date.now()});if(c.k==='citaF'||c.k==='citaH')v.hist[v.hist.length-1].nov='Cambio de cita'}}));
+  if(est&&v.sent==='Impo'&&!cruzado(v)&&/zac|ruta|cruz/i.test(est))P.push({id:'x'+v.id,cj:caja,txt:`<b>${caja}</b>: Gabriel la tiene en <b>${esc(est)}</b> → marcar que ya cruzó`,ap:()=>{v.d=v.d||{};v.d.cruzo='Hecho (según seguimiento de Gabriel)';if(typeof completaPrevios==='function')completaPrevios(v,'cruzo');v.ubic=/zac/i.test(est)?'Zacatecas':v.ubic;v.hist.push({t:ahora(),x:`Cruzó (según seguimiento de Gabriel: ${est})`,ms:Date.now()})}});
+ }));return P}
+function gsPintaDia(){const el=$('#gsP');if(!el)return;if(!GS){el.innerHTML='<p class="note">Primero «Guardar y probar».</p>';return}GSPROP=gsProponer();
+ el.innerHTML=GSPROP.length?`<div class="gsdia"><b>Diferencias con Gabriel (citas de los últimos 10 días en adelante)</b><p class="note">Palomea lo que quieras pasar a tu app. Nada cambia hasta que le des «Aplicar».</p>${GSPROP.map((p,i)=>`<label class="gsl"><input type="checkbox" data-gp="${i}"><span>${p.txt}</span></label>`).join('')}<div class="bar" style="margin-top:8px"><button class="btn" id="gstodo">Marcar todo</button><span class="sp"></span><button class="btn p" id="gsap">Aplicar</button></div></div>`:'<p class="note" style="color:#17855a;font-weight:600">✓ Tu app coincide con el seguimiento de Gabriel.</p>'}
+document.addEventListener('click',e=>{const t=e.target;
+ if(t.id==='gsdia'){gsLeer(false).then(gsPintaDia);gsPintaDia()}
+ if(t.id==='gstodo')document.querySelectorAll('[data-gp]').forEach(c=>c.checked=true);
+ if(t.id==='gsap'){const sel=[...document.querySelectorAll('[data-gp]:checked')].map(c=>GSPROP[+c.dataset.gp]);if(!sel.length){toast('Palomea al menos una');return}
+  if(!confirmar('gsap',`¿Aplicar ${sel.length} cambio${sel.length>1?'s':''} del seguimiento de Gabriel?`))return;
+  sel.forEach(p=>{try{p.ap()}catch(x){console.error(x)}});guardar();pintar();gsPintaDia();toast(`Listo: ${sel.length} cambio${sel.length>1?'s':''} aplicado${sel.length>1?'s':''}`)}});
 </script>
 </body></html>
