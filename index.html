@@ -361,7 +361,7 @@ body.nv-on{overflow:hidden}
 </style>
 <script>
 /* Firebase: misma interfaz que usa la app (collection/onSnapshot, doc/set) */
-window.APPV='1797266489';
+window.APPV='1797348188';
 (function(){function chk(){if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(!t||t===window.APPV)return;const k='appv_'+t;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+t)}).catch(()=>{})}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(chk,5*60*1000)})();
 window.FBDB=function(){
@@ -445,7 +445,7 @@ document.addEventListener('click',e=>{if(e.target&&e.target.id==='fbOut'){if(con
  <div id="info"></div>
  <div class="sheet"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
  <div class="pager" id="pager"></div>
- <details class="more" id="more"><summary>Más: respaldo, Drive y listas <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 14-dic 10:45</span></summary><div id="moreB"></div></details>
+ <details class="more" id="more"><summary>Más: respaldo, Drive y listas <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 15-dic 09:30</span></summary><div id="moreB"></div></details>
 </main>
 <div class="toast" id="toast"></div>
 <script id="datos" type="application/json">null</script>
@@ -618,7 +618,7 @@ function celda(v,[k,,t,w]){
   if(t==='est')return celdaEst(v);
   if(t==='ro')return `<td class="t">${esc(placaDe(v.caja))}</td>`;
   if(t==='ie'){const e=etapa(v);return `<td><button class="ie ${e}" ${['I','E','N'].includes(e)?'data-ie="1" title="Clic para cambiar IMPO/EXPO"':''}>${ETN[e]}</button>${enSin(v)&&e!=='P'&&e!=='I'?'<div class="mut" style="font-size:11px;margin-top:3px">📍 Patio Sinter</div>':''}</td>`}
-  if(t==='quien'){let a,b;if(v.sent==='Expo'&&enSin(v)&&!(v.d||{}).cruzo){const op=v.opExpo||v.operador;a=op?`${v.unidad?'<b>'+esc(v.unidad)+'</b> · ':''}${esc(op)}`:'<span class="mut">Sin operador</span>';b='Operador que subió la expo'}else if(v.sent==='Impo'&&!cruzado(v)){if(v.cliente==='JAC'){a=v.opM?esc(v.opM):'<span class="mut">Sin asignar</span>';b='Operador del transfer'}else{a='Transfer';b=''}}else{const e=etapa(v),op=quienTiene(v),otro=e!=='E'&&op!==v.operador&&v.operador;a=`${v.unidad?'<b>'+esc(v.unidad)+'</b> · ':''}${op?esc(op):'<span class="mut">Sin operador</span>'}`;b=(v.permisionario?esc(v.permisionario):op?'<span class="pfx">permisionario por confirmar</span>':'')+(otro?` · <span class="mut">la bajó ${esc(v.operador)}</span>`:'')}
+  if(t==='quien'){let a,b;if(v.sent==='Expo'&&enSin(v)&&!(v.d||{}).cruzo){const op=quienTiene(v);a=op?`${v.unidad?'<b>'+esc(v.unidad)+'</b> · ':''}${esc(op)}`:'<span class="mut">Sin operador</span>';b='Operador que subió la expo'}else if(v.sent==='Impo'&&!cruzado(v)){if(v.cliente==='JAC'){a=v.opM?esc(v.opM):'<span class="mut">Sin asignar</span>';b='Operador del transfer'}else{a='Transfer';b=''}}else{const e=etapa(v),op=quienTiene(v),otro=e!=='E'&&op!==v.operador&&v.operador;a=`${v.unidad?'<b>'+esc(v.unidad)+'</b> · ':''}${op?esc(op):'<span class="mut">Sin operador</span>'}`;b=(v.permisionario?esc(v.permisionario):op?'<span class="pfx">permisionario por confirmar</span>':'')+(otro?` · <span class="mut">la bajó ${esc(v.operador)}</span>`:'')}
     return `<td class="qn${a==='Transfer'?' trf':''}" data-exp="1" title="Clic para ver y editar detalles"><div>${a}</div><div class="sub">${b}</div></td>`}
   if(t==='fz'){if(!/^\d/.test(v.caja||''))return '<td></td>';const e=fzEst(v.caja);return `<td class="t">${e.f&&e.f.pdf?`<a href="#" data-pdf="${esc(e.f.pdf)}" class="chip ${e.k==='vig'?'ok':e.k==='pronto'?'am':'bad'}" style="text-decoration:none">${esc(e.t)} · PDF</a>`:`<span class="chip ${e.k==='vig'?'ok':e.k==='pronto'?'am':'bad'}">${esc(e.t)}</span>`}</td>`}
   if(t==='docs'){if(!v.sent)return '<td class="t">Elige IMPO o EXPO</td>';if(transito(v))return `<td class="dc"><div class="docs"><span class="trn">${enMor(v)?'🅿️ Parada en Patio Morelos · va a ':'🚚 En tránsito a '}${v.cliente==='JAC'?'JAC Querétaro':'Denso Silao'}</span>${enSin(v)?'<button class="dk nx" data-sals="1">Salió de Sinter</button>':enMor(v)?'<button class="dk nx" data-smor="1">Salió de Morelos</button>':'<button class="dk nx" data-llp="1">Llegó a planta</button><button class="dk mor2" data-dmor="1">Se quedó en Morelos</button>'+(citaFutura(v)?'':'<button class="dk sal2" data-pl="sal">Ya salió de planta → EXPO</button>')}<button class="mini" data-exp="1" title="Ver papeles">${EXP.has(v.id)?'▴':'▾'}</button></div>${enSin(v)&&!v.operador?asignaHTML(v):''}${dxLinea(v)}</td>`;
@@ -782,7 +782,7 @@ function relDatos(){const A=DB.viajes.filter(activo),now=Date.now(),des=relNum('
  const imp=A.filter(v=>v.sent==='Impo'&&!v.enPl&&!(cruzado(v)&&(!enSin(v)||(v.ts||{})['T:sal']))&&!/^\s*$/.test(v.caja||''));
  const nec=imp.filter(v=>!v.operador),asig=imp.filter(v=>v.operador);
  const D={};const add=(v,free,donde,arriba)=>{const k=v.operador.trim().toLowerCase();const o={op:v.operador,uni:v.unidad||'',perm:v.permisionario||'',free,donde,arriba,caja:v.caja};if(!D[k]||((D[k].free??9e15)<(free??9e15)))D[k]=o};
- A.filter(v=>v.operador&&v.sent==='Expo'&&!(v.d||{}).cruzo).forEach(v=>{const ar=!!((v.d||{}).sin||enSin(v));const f=ar?((v.ts||{})['Expo:sin']||now):(citaMs(v)&&v.citaH?llegaNLD(v):null);add(v,f,ar?`Ya dejó la expo ${v.caja} en Sinter`:`Trae la expo ${v.caja} ${v.cliente||''}`,ar)});
+ A.filter(v=>quienTiene(v)&&v.sent==='Expo'&&!(v.d||{}).cruzo).map(v=>({...v,operador:quienTiene(v)})).forEach(v=>{const ar=!!((v.d||{}).sin||enSin(v));const f=ar?((v.ts||{})['Expo:sin']||now):(citaMs(v)&&v.citaH?llegaNLD(v):null);add(v,f,ar?`Ya dejó la expo ${v.caja} en Sinter`:`Trae la expo ${v.caja} ${v.cliente||''}`,ar)});
  A.filter(v=>(v.opCita||v.operador)&&v.sent==='Impo'&&cruzado(v)&&((v.ts||{})['T:sal']||v.enPl||/carretera|planta/i.test(v.ubic||''))).forEach(v=>{add(v.opCita?{...v,operador:v.opCita}:v,citaMs(v)&&v.citaH?llegaNLD(v):null,v.enPl?`En planta con la ${v.caja}`:`Va a ${v.cliente||''} con la ${v.caja}`,false)});
  const CH=RELC().ch||{};
  Object.entries(CH).forEach(([k,c])=>{if(c.m&&!D[k]){const t=(DB.tractos||[]).find(x=>(x.operador||'').trim().toLowerCase()===k);D[k]={op:c.n||k,uni:c.uni||(t?t.num:''),perm:t?t.permisionario||'':'',free:null,donde:'Lo agregaste tú',arriba:false,caja:''}}});
@@ -1439,7 +1439,7 @@ function huecos(v){const Q=[],e=etapa(v),d=v.d||{},now=Date.now(),cm=citaMs(v),c
   if(!v.permisionario&&v.operador)q(`¿Con qué permisionario va ${v.operador} en este viaje?`,v.operador)}
  if(e==='P'){const p=v.pl||{},tl=v.ts&&v.ts['P:lleg'];if(!p.carg&&tl&&now-tl>10*HR)q(`Lleva ${hHace(tl)} en planta: ¿ya la ${v.cliente==='JAC'?'descargaron':'cargaron'}?`,v.opCita||v.operador||'Chofer',2);
   if(!v.carga||v.carga==='—')q('¿Regresa cargada o vacía?',v.opCita||v.operador||'Chofer')}
- if(e==='E'){const op=v.opExpo||v.operador||'Chofer';
+ if(e==='E'){const op=quienTiene(v)||'Chofer';
   if(!d.sin){const llega=cm?cm+14*HR:null;if(llega&&now>llega)q(`Ya debía estar en Sinter (${fHora(llega)}): ¿dónde viene?`,op,2);if(!v.carga||v.carga==='—')q('¿Viene cargada o vacía?',op)}
   if(falt.length&&v.carga!=='Vacía')q(`¿Ya mandaron ${falt.join(', ')}?`,falt.some(x=>/DODA|Entry/.test(x))?'GT':'Carmen',d.sin?2:1);
   if(d.sin&&!d.prog&&!falt.length)q('Papeles completos: ¿ya se le avisó a Mario que está lista?','Mario',2);
