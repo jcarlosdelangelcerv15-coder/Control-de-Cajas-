@@ -390,7 +390,7 @@ td.nt .nth{display:flex;justify-content:space-between;align-items:center;font-si
 </style>
 <script>
 /* Firebase: misma interfaz que usa la app (collection/onSnapshot, doc/set) */
-window.APPV='1797879798';
+window.APPV='1797879860';
 (function(){function chk(){if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(!t||t===window.APPV)return;const k='appv_'+t;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+t)}).catch(()=>{})}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(chk,5*60*1000)})();
 window.FBDB=function(){
@@ -716,16 +716,16 @@ function estado(v){completaPrevios(v);const e=etapa(v),d=v.d||{},L=docsDe(v),f=L
  return pf?['azul',`Expo en camino a Sinter · papeles ${pn}`]:['verde','Papeles completos · en camino a Sinter']}
 const cruceMs=v=>v.cruceF?new Date(v.cruceF+'T'+(v.cruceH||'12:00')).getTime():null;
 /* 21-dic: «quién la tiene ahora» (solo muestra, no cambia estatus) */
-const PEL={Impo:{cp:['GT','mandar la carta porte'],lay:['GT','mandar layout y pedimento'],ccp:['Carmen','hacer la CCP'],gt:['Tú','mandar la CCP a GT'],avc:['Transfer','gafete, TAG y licencia para GT'],jas:['GT','confirmar «ready at JAS»'],buck:['GT','confirmar lista en Buckland'],trf:['Tú','avisar al transfer'],cruzo:['Transfer (Mario)','cruzarla']},
- Expo:{lay:['GT','mandar el layout'],mario:['Tú','mandar layout y placas a Carmen'],ccp:['Carmen','hacer la CCP'],gt:['Tú','mandar la CCP a GT'],doda:['GT','mandar el DODA'],entry:['GT','mandar el Entry'],sin:['Chofer','llevarla a Sinter'],prog:['Tú','avisar a Mario que está lista'],cruzo:['Mario','cruzarla y mandar fotos de Pan American']}};
+const PEL={Impo:{cp:['GT','carta porte pendiente'],lay:['GT','layout y pedimento pendientes'],ccp:['Carmen','CCP pendiente'],gt:['Logística Clean','CCP a GT pendiente'],avc:['Transfer','gafete, TAG y licencia pendientes'],jas:['GT','«ready at JAS» pendiente'],buck:['GT','lista en Buckland pendiente'],trf:['Logística Clean','aviso al transfer pendiente'],cruzo:['Transfer (Mario)','cruce pendiente']},
+ Expo:{lay:['GT','layout pendiente'],mario:['Logística Clean','layout y placas a Carmen pendientes'],ccp:['Carmen','CCP pendiente'],gt:['Logística Clean','CCP a GT pendiente'],doda:['GT','DODA pendiente'],entry:['GT','Entry pendiente'],sin:['Chofer','rumbo a Sinter'],prog:['Logística Clean','aviso a Mario pendiente'],cruzo:['Mario','cruce pendiente']}};
 function pelota(v){const e=etapa(v),d=v.d||{},sb=sub(v),dest=v.cliente==='JAC'?'JAC Querétaro':'Denso Silao';
  if(e==='N')return null;
- if(e==='T'){if(sb==='T')return v.operador?['Chofer '+v.operador,'sacarla de Sinter']:['Patio Sinter','sin chofer asignado'];if(sb==='M')return['Patio Morelos','esperando salir a la cita'];const q=v.opCita||v.operador;return[q?'Chofer '+q:'Chofer','llevarla a '+dest]}
- if(e==='P'){const p=v.pl||{};return['Planta '+(v.cliente||''),p.carg?'salir de planta':'cargarla']}
- if(e==='E'&&d.tcr&&!d.cruzo)return['Mario','mandar fotos de Pan American'];if(e==='E'&&d.enc&&!d.cruzo)return['Mario','cruzándola'];
+ if(e==='T'){if(sb==='T')return v.operador?['Chofer '+v.operador,'en Sinter, por salir']:['Patio Sinter','sin chofer asignado'];if(sb==='M')return['Patio Morelos','esperando salir a la cita'];const q=v.opCita||v.operador;return[q?'Chofer '+q:'Chofer','rumbo a '+dest]}
+ if(e==='P'){const p=v.pl||{};return['Planta '+(v.cliente||''),p.carg?'cargada, por salir':'en carga']}
+ if(e==='E'&&d.tcr&&!d.cruzo)return['Mario','fotos de Pan American pendientes'];if(e==='E'&&d.enc&&!d.cruzo)return['Mario','en cruce'];
  const f=docsDe(v).find(([k])=>!d[k]);if(!f)return e==='E'?['Cerrada','ya cruzó']:null;
  let r=(PEL[v.sent]||{})[f[0]];if(!r)return['—',f[1]];if(r[0]==='Chofer'){const q=v.opExpo||v.opCita||v.operador;r=[q?'Chofer '+q:'Chofer',r[1]]}return r}
-function pelotaHTML(v){const p=pelota(v);if(!p)return '';const yo=p[0]==='Tú';return `<div class="pel${yo?' yo':''}"><span class="pq">${yo?'Te toca a ti':'La tiene: '+esc(p[0])}</span><span class="pa">${esc(p[1])}</span></div>`}
+function pelotaHTML(v){const p=pelota(v);if(!p)return '';return `<div class="pel"><span class="pq">La tiene: ${esc(p[0])}</span><span class="pa">${esc(p[1])}</span></div>`}
 const respDe=(v,k)=>{const r=(PEL[v.sent]||{})[k];return r?r[0]:''};
 /* evidencias por paso: foto o PDF guardado en la cuenta (o en este aparato si no hay sesión) */
 const EVN={gen:'Otras (BOL, sellos, fotos)'};
