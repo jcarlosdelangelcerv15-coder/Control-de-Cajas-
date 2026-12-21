@@ -341,7 +341,7 @@ body.nv-on{overflow:hidden}
 .flo tr.fdu td{background:#fff8e6!important}.flo .fdl{font-size:11px;font-weight:700;color:#b86e00}
 
 /* 21-dic: ruta visual, notas en tarjeta, fecha/hora más simple */
-.ruta{display:flex;align-items:flex-start;margin:2px 0 6px;padding:0 2px}.ruta span{flex:1;display:flex;flex-direction:column;align-items:center;position:relative;min-width:0}
+.ruta{--c:#0f2a4a;display:flex;align-items:flex-start;margin:2px 0 6px;padding:0 2px}.ruta span{flex:1;display:flex;flex-direction:column;align-items:center;position:relative;min-width:0}
 .ruta span:before{content:"";position:absolute;top:6px;left:-50%;right:50%;height:3px;background:#e3e7ee;z-index:0}.ruta span:first-child:before{display:none}
 .ruta i{width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid #cfd5df;position:relative;z-index:1;box-sizing:border-box}
 .ruta em{font-style:normal;font-size:10px;color:#9aa3b2;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
@@ -358,7 +358,7 @@ td.nt .nth{display:flex;justify-content:space-between;align-items:center;font-si
 @media(max-width:700px){#tb tr.det input,#tb tr.det select,#tb tr.det textarea,#tb td.nt textarea,.novf input{font-size:16px!important}}
 
 /* 21-dic: quién la tiene + evidencias */
-.pel{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;background:#eef3fd;border-radius:8px;padding:5px 9px;margin:0 0 5px;font-size:13px;line-height:1.3}.pel .pq{font-weight:800;color:#2456c8}.pel .pa{color:#3b4556}
+.pel{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;background:#f2f4f7;border-radius:8px;padding:5px 9px;margin:0 0 5px;font-size:13px;line-height:1.3}.pel .pq{font-weight:800;color:#0f2a4a}.pel .pa{color:#3b4556}
 .pel.yo{background:#fff4e0}.pel.yo .pq{color:#b86e00}
 .shpw{display:flex;gap:6px;align-items:stretch;margin-bottom:6px}.shpw .shp{margin-bottom:0;flex:1;min-width:0}.shpw .evg{flex:1;display:flex;align-items:center;padding:0 4px}
 .shp .sn small.rsp{display:block;font-size:11.5px;color:#7a8396;font-weight:600}
@@ -390,7 +390,7 @@ td.nt .nth{display:flex;justify-content:space-between;align-items:center;font-si
 </style>
 <script>
 /* Firebase: misma interfaz que usa la app (collection/onSnapshot, doc/set) */
-window.APPV='1797879860';
+window.APPV='1797879928';
 (function(){function chk(){if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(!t||t===window.APPV)return;const k='appv_'+t;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+t)}).catch(()=>{})}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(chk,5*60*1000)})();
 window.FBDB=function(){
@@ -755,7 +755,7 @@ function rutaHTML(v){const e=etapa(v);if(e==='N')return '';const sb=sub(v),t=v.t
  const P=[['I',v.cliente==='JAC'?'Buckland':'JAS','var(--cI,#2456c8)'],['T','Sinter','var(--cT,#d9730d)'],...(sb==='M'||t['T:mor']?[['M','Morelos','#495057']]:[]),['C','En camino','#c48a00'],['P','En planta','var(--cP,#7a4fd6)'],['R','Regreso','var(--cR,#c2185b)'],['S','Sinter',cs],['K','En cruce',cs],['X','Cruzó',cs]];
  let k=sb;if(v.sent==='Expo'&&d.cruzo)k='X';else if(v.sent==='Expo'&&(d.enc||d.tcr))k='K';
  const i=P.findIndex(x=>x[0]===k);if(i<0)return '';
- return `<div class="ruta" title="Dónde va la caja">${P.map(([,n,c],j)=>`<span class="${j<i?'h':j===i?'a':''}" style="--c:${c}"><i></i><em>${n}</em></span>`).join('')}</div>`}
+ return `<div class="ruta" title="Dónde va la caja">${P.map(([,n,c],j)=>`<span class="${j<i?'h':j===i?'a':''}" ><i></i><em>${n}</em></span>`).join('')}</div>`}
 function celdaEst(v){const [c,t]=estado(v);const H=(v.hist||[]).filter(h=>h.nov);const l=H[H.length-1];
  if(NOVA===v.id)return `<td class="st"><div class="novf"><div>${NT.map(x=>`<button class="ch${NOVT===x?' on':''}" data-nt="${x}">${x}</button>`).join('')}</div>${NOVT==='Cambio de cita'?`<div class="nci"><span class="mut">Nueva cita:</span><input type="date" id="nvF" value="${esc(v.citaF||'')}"><input type="time" id="nvH" value="${esc(v.citaH||'')}"></div>`:''}<input id="nvX" placeholder="¿Qué pasó? (opcional)" value="${esc(NOVX)}"><div><button class="dk nx" data-nvs="1">Guardar</button> <button class="mini" data-nvc="1">Cancelar</button></div></div></td>`;
  return `<td class="st">${rutaHTML(v)}${pelotaHTML(v)}<div class="stx s-${c}">${esc(t)}</div>${(v.notas||'').trim()?'':'<button class="addn" data-nota="1">+ Nota</button>'}${puedeCorregir(v)&&v.citaF&&citaMs(v)>Date.now()-36*HR?'<button class="addn" data-rgt="1" style="margin-left:10px;color:var(--warn)">↩ ¿Aún no llega a planta?</button>':''}</td>`}
