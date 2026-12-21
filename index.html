@@ -341,7 +341,7 @@ body.nv-on{overflow:hidden}
 .flo tr.fdu td{background:#fff8e6!important}.flo .fdl{font-size:11px;font-weight:700;color:#b86e00}
 
 /* 21-dic: ruta visual, notas en tarjeta, fecha/hora más simple */
-.ruta{--c:#0f2a4a;display:flex;align-items:flex-start;margin:2px 0 6px;padding:0 2px}.ruta span{flex:1;display:flex;flex-direction:column;align-items:center;position:relative;min-width:0}
+.ruta{--c:#2456c8;display:flex;align-items:flex-start;margin:2px 0 6px;padding:0 2px}.ruta span{flex:1;display:flex;flex-direction:column;align-items:center;position:relative;min-width:0}
 .ruta span:before{content:"";position:absolute;top:6px;left:-50%;right:50%;height:3px;background:#e3e7ee;z-index:0}.ruta span:first-child:before{display:none}
 .ruta i{width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid #cfd5df;position:relative;z-index:1;box-sizing:border-box}
 .ruta em{font-style:normal;font-size:10px;color:#9aa3b2;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
@@ -390,7 +390,7 @@ td.nt .nth{display:flex;justify-content:space-between;align-items:center;font-si
 </style>
 <script>
 /* Firebase: misma interfaz que usa la app (collection/onSnapshot, doc/set) */
-window.APPV='1797879928';
+window.APPV='1797880015';
 (function(){function chk(){if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(!t||t===window.APPV)return;const k='appv_'+t;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+t)}).catch(()=>{})}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(chk,5*60*1000)})();
 window.FBDB=function(){
