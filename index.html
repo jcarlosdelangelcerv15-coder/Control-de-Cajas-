@@ -347,7 +347,7 @@ body.nv-on{overflow:hidden}
 .ruta em{font-style:normal;font-size:10px;color:#9aa3b2;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .ruta .h:before,.ruta .a:before{background:var(--c)}.ruta .h i{background:var(--c);border-color:var(--c)}
 .ruta .a i{width:16px;height:16px;margin-top:-2px;background:#fff;border:4px solid var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent)}.ruta .a em{color:var(--c);font-weight:800;font-size:10.5px;overflow:visible;text-overflow:clip}
-.ruta.ri{--c:var(--imp)}.ruta.re{--c:var(--exp)}
+
 td.nt .nth{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:#8a5a00;margin-bottom:2px}.ntb{border:0;background:none;color:var(--warn);font-size:12px;font-weight:600;cursor:pointer;padding:2px 0}
 #tb td.nt textarea{background:#fffbea!important;border:1px solid #f1e2a6!important;color:var(--ink)!important;font-size:15px!important;padding:7px 9px!important}
 #tb tr.nton td.nt{display:block!important}
@@ -390,7 +390,7 @@ td.nt .nth{display:flex;justify-content:space-between;align-items:center;font-si
 </style>
 <script>
 /* Firebase: misma interfaz que usa la app (collection/onSnapshot, doc/set) */
-window.APPV='1797879397';
+window.APPV='1797879798';
 (function(){function chk(){if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(!t||t===window.APPV)return;const k='appv_'+t;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+t)}).catch(()=>{})}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(chk,5*60*1000)})();
 window.FBDB=function(){
@@ -474,7 +474,7 @@ document.addEventListener('click',e=>{if(e.target&&e.target.id==='fbOut'){if(con
  <div id="info"></div>
  <div class="sheet"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
  <div class="pager" id="pager"></div>
- <details class="more" id="more"><summary>Más: respaldo, Drive y listas <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 21-dic 13:10</span></summary><div id="moreB"></div></details>
+ <details class="more" id="more"><summary>Más: respaldo, Drive y listas <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 21-dic 13:10b</span></summary><div id="moreB"></div></details>
 </main>
 <div class="toast" id="toast"></div>
 <script id="datos" type="application/json">null</script>
@@ -751,9 +751,11 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-evv],[data
  const id=a.dataset.evd,m=(v.ev||[]).find(x=>x.id===id);if(!m)return;if(!confirmar('evd'+id,`¿Quitar el archivo «${m.n}» de la ${v.caja}?`))return;
  v.ev=v.ev.filter(x=>x.id!==id);v.hist=v.hist||[];v.hist.push({t:ahora(),x:`Evidencia quitada: ${m.n}`,ms:Date.now()});(ONDB?ONDB.doc('evid/'+id).del():Promise.resolve()).catch(()=>{});guardar();rerow(v);toast('Archivo quitado')},true);
 function rutaHTML(v){const e=etapa(v);if(e==='N')return '';const sb=sub(v),t=v.ts||{},d=v.d||{};
- const P=[['I',v.cliente==='JAC'?'Buckland':'JAS'],['T','Sinter'],...(sb==='M'||t['T:mor']?[['M','Morelos']]:[]),['C','Camino'],['P','Planta'],['R','Regreso'],['S','Sinter'],['X','Cruzó']];
- let i=P.findIndex(([k])=>k===sb);if(v.sent==='Expo'&&d.cruzo)i=P.length-1;if(i<0)return '';
- return `<div class="ruta ${v.sent==='Expo'?'re':'ri'}" title="Dónde va la caja">${P.map(([k,n],j)=>`<span class="${j<i?'h':j===i?'a':''}"><i></i><em>${n}</em></span>`).join('')}</div>`}
+ const cs='var(--cS,#17855a)';
+ const P=[['I',v.cliente==='JAC'?'Buckland':'JAS','var(--cI,#2456c8)'],['T','Sinter','var(--cT,#d9730d)'],...(sb==='M'||t['T:mor']?[['M','Morelos','#495057']]:[]),['C','En camino','#c48a00'],['P','En planta','var(--cP,#7a4fd6)'],['R','Regreso','var(--cR,#c2185b)'],['S','Sinter',cs],['K','En cruce',cs],['X','Cruzó',cs]];
+ let k=sb;if(v.sent==='Expo'&&d.cruzo)k='X';else if(v.sent==='Expo'&&(d.enc||d.tcr))k='K';
+ const i=P.findIndex(x=>x[0]===k);if(i<0)return '';
+ return `<div class="ruta" title="Dónde va la caja">${P.map(([,n,c],j)=>`<span class="${j<i?'h':j===i?'a':''}" style="--c:${c}"><i></i><em>${n}</em></span>`).join('')}</div>`}
 function celdaEst(v){const [c,t]=estado(v);const H=(v.hist||[]).filter(h=>h.nov);const l=H[H.length-1];
  if(NOVA===v.id)return `<td class="st"><div class="novf"><div>${NT.map(x=>`<button class="ch${NOVT===x?' on':''}" data-nt="${x}">${x}</button>`).join('')}</div>${NOVT==='Cambio de cita'?`<div class="nci"><span class="mut">Nueva cita:</span><input type="date" id="nvF" value="${esc(v.citaF||'')}"><input type="time" id="nvH" value="${esc(v.citaH||'')}"></div>`:''}<input id="nvX" placeholder="¿Qué pasó? (opcional)" value="${esc(NOVX)}"><div><button class="dk nx" data-nvs="1">Guardar</button> <button class="mini" data-nvc="1">Cancelar</button></div></div></td>`;
  return `<td class="st">${rutaHTML(v)}${pelotaHTML(v)}<div class="stx s-${c}">${esc(t)}</div>${(v.notas||'').trim()?'':'<button class="addn" data-nota="1">+ Nota</button>'}${puedeCorregir(v)&&v.citaF&&citaMs(v)>Date.now()-36*HR?'<button class="addn" data-rgt="1" style="margin-left:10px;color:var(--warn)">↩ ¿Aún no llega a planta?</button>':''}</td>`}
