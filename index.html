@@ -379,7 +379,7 @@ td.nt .nth{display:flex;justify-content:space-between;align-items:center;font-si
 </style>
 <script>
 /* Firebase: misma interfaz que usa la app (collection/onSnapshot, doc/set) */
-window.APPV='1797878823';
+window.APPV='1797879119';
 (function(){function chk(){if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(!t||t===window.APPV)return;const k='appv_'+t;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+t)}).catch(()=>{})}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(chk,5*60*1000)})();
 window.FBDB=function(){
@@ -436,10 +436,10 @@ document.addEventListener('click',e=>{if(e.target&&e.target.id==='fbOut'){if(con
 <button class="hb" id="bGT">Pegar lista de GT</button><button class="hb p" id="bNew">+ Caja</button></header>
 <div id="nvd" hidden><div class="nvp"><div class="nvh"><b>Secciones</b><button class="hb sm" id="nvx">Cerrar</button></div>
 <div class="nvg">Operación del día</div><button data-g="act">Hoy</button><button data-g="I">Impos</button><button data-g="T">En tránsito</button><button data-g="P">En planta</button><button data-g="E">Expos</button>
-<div class="nvg">Gestión</div><button data-g="qns">Por confirmar</button><button data-g="res">Resumen</button><button data-g="rel">Relevos</button><button data-g="pap">Papeles</button><button data-g="mov">Movimientos</button><button data-g="flo">Flotilla</button>
-<div class="nvg">Control</div><button data-g="cor">Corte semanal</button><button data-g="kpi">Indicadores</button><button data-g="all">Histórico</button></div></div>
+<div class="nvg">Gestión</div><button data-g="qns">Por confirmar</button><button data-g="res">Resumen</button><button data-g="rel">Relevos</button><button data-g="pap">Papeles</button><!-- pausado hasta terminar el piloto: <button data-g="mov">Movimientos</button> --><button data-g="flo">Flotilla</button>
+<div class="nvg">Consulta</div><button data-g="all">Histórico</button></div></div>
 <main>
- <div class="bar"><button class="nvb" id="nvb">☰ <span id="nvl">Hoy</span></button><div class="seg" id="seg"><button data-f="act" class="on">Hoy</button><button data-f="I">Impos</button><button data-f="T">En tránsito</button><button data-f="P">En planta</button><button data-f="E">Expos</button><button data-f="all">Histórico</button><button data-f="mov">Movimientos</button><button data-f="pap">Papeles</button><button data-f="qns">Por confirmar</button><button data-f="res">Resumen</button><button data-f="cor">Corte semanal</button><button data-f="rel">Relevos</button><button data-f="kpi">Indicadores</button><button data-f="flo">Flotilla</button></div>
+ <div class="bar"><button class="nvb" id="nvb">☰ <span id="nvl">Hoy</span></button><div class="seg" id="seg"><button data-f="act" class="on">Hoy</button><button data-f="I">Impos</button><button data-f="T">En tránsito</button><button data-f="P">En planta</button><button data-f="E">Expos</button><button data-f="all">Histórico</button><!-- pausado hasta terminar el piloto: <button data-f="mov">Movimientos</button> --><button data-f="pap">Papeles</button><button data-f="qns">Por confirmar</button><button data-f="res">Resumen</button><!-- pausado hasta terminar el piloto: <button data-f="cor">Corte semanal</button> --><button data-f="rel">Relevos</button><!-- pausado hasta terminar el piloto: <button data-f="kpi">Indicadores</button> --><button data-f="flo">Flotilla</button></div>
  <span class="cnt" id="cnt"></span></div>
  <div id="nc" class="panel" hidden><b>Agregar caja nueva</b> <span class="note">Llena todo. No se guarda nada hasta que le des «Agregar».</span>
   <div class="ncg"><label>Número de caja<input id="ncC" inputmode="numeric" placeholder="ej. 536109"></label>
@@ -463,7 +463,7 @@ document.addEventListener('click',e=>{if(e.target&&e.target.id==='fbOut'){if(con
  <div id="info"></div>
  <div class="sheet"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
  <div class="pager" id="pager"></div>
- <details class="more" id="more"><summary>Más: respaldo, Drive y listas <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 21-dic 12:55</span></summary><div id="moreB"></div></details>
+ <details class="more" id="more"><summary>Más: respaldo, Drive y listas <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 21-dic 13:00</span></summary><div id="moreB"></div></details>
 </main>
 <div class="toast" id="toast"></div>
 <script id="datos" type="application/json">null</script>
