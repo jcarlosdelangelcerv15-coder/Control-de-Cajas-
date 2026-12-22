@@ -390,7 +390,7 @@ td.nt .nth{display:flex;justify-content:space-between;align-items:center;font-si
 </style>
 <script>
 /* Firebase: misma interfaz que usa la app (collection/onSnapshot, doc/set) */
-window.APPV='1797880015';
+window.APPV='1797920683';
 (function(){function chk(){if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(!t||t===window.APPV)return;const k='appv_'+t;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+t)}).catch(()=>{})}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(chk,5*60*1000)})();
 window.FBDB=function(){
@@ -474,7 +474,7 @@ document.addEventListener('click',e=>{if(e.target&&e.target.id==='fbOut'){if(con
  <div id="info"></div>
  <div class="sheet"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
  <div class="pager" id="pager"></div>
- <details class="more" id="more"><summary>Más: respaldo, Drive y listas <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 21-dic 13:10b</span></summary><div id="moreB"></div></details>
+ <details class="more" id="more"><summary>Más: respaldo, Drive y listas <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 22-dic 00:30</span></summary><div id="moreB"></div></details>
 </main>
 <div class="toast" id="toast"></div>
 <script id="datos" type="application/json">null</script>
@@ -526,6 +526,7 @@ function confirmar(k,msg,cuando){if(confirmar.ok===k){confirmar.ok=null;return t
   m.querySelectorAll('[data-w]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();m.querySelectorAll('.cwb').forEach(x=>x.classList.remove('on'));b.classList.add('on');if(b.dataset.w==='otro'){o2.hidden=false;lee();return}o2.hidden=true;W=b.dataset.w==='-1'?-1:+b.dataset.w?Date.now()-b.dataset.w*60000:0});
   cd.max=hoyISO();[cd,ch].forEach(i=>{i.onclick=ev=>ev.stopPropagation();i.onchange=lee;i.oninput=lee})}
  m.querySelector('.cfy').onclick=()=>{if(W===null){toast('Pon el día y la hora, o elige otra opción');return}m.remove();confirmar.ok=k;TWHEN=W;try{el.click()}finally{TWHEN=0;confirmar.ok=null}};return false}
+window.addEventListener('error',e=>{try{toast('Algo falló en la app: '+(e.message||'error')+'. Mándame captura.')}catch(x){}});
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2000)}
 async function copiar(t){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}toast('Copiado')}
 /* archivos */
@@ -975,7 +976,8 @@ function sugeridos(v){const A=DB.viajes.filter(activo),now=Date.now();
 function asignaHTML(v){const S=sugeridos(v);return `<div class="asg"><div class="asgt">⚠ Asigna chofer para bajarla${S.length?' · sugeridos (el primero llega antes):':''}</div>${S.map(c=>`<button class="asb" data-asg="1" data-op="${esc(c.op)}" data-uni="${esc(c.uni)}" data-perm="${esc(c.perm)}" data-cj="${esc(c.caja)}"><b>${esc(c.op)}</b>${c.uni?' · '+esc(c.uni):''}<span>${c.arriba?'Ya está en Sinter':'Llega aprox. '+fHora(c.eta)} · trae ${esc(c.caja)}</span></button>`).join('')}<button class="mini" data-exp="1">Otro chofer…</button></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-asg]');if(!b)return;const tr=b.closest('tr[data-id]');if(!tr)return;const v=VID(tr.dataset.id);
  v.operador=b.dataset.op;v.unidad=b.dataset.uni;v.permisionario='';v.permSug=b.dataset.perm||'';v.hist=v.hist||[];v.hist.push({t:ahora(),x:`Chofer asignado: ${v.operador}${v.unidad?' (tracto '+v.unidad+')':''} · viene con la ${b.dataset.cj}`});guardar();rerow(v);toast(`${v.caja}: asignada a ${v.operador}`)});
-function filaHTML(v){completaPrevios(v);return `<tr data-id="${v.id}" class="${v.sent==='Impo'?'I':v.sent==='Expo'?'E':'X'} s${sub(v)}${EXP.has(v.id)?' abierta':''}">${COLS.map(c=>celda(v,c)).join('')}</tr>`+(EXP.has(v.id)?detalle(v):'')}
+function filaHTML(v){try{return filaHTML0(v)}catch(err){console.error(err);return `<tr data-id="${esc(String(v.id||''))}" class="X"><td colspan="${COLS.length}" style="padding:12px;color:#b5361b"><b>${esc(String(v.caja||'Caja sin número'))}</b>: no se pudo mostrar esta caja (${esc(err.message||String(err))}). Las demás sí se muestran.</td></tr>`}}
+function filaHTML0(v){completaPrevios(v);return `<tr data-id="${v.id}" class="${v.sent==='Impo'?'I':v.sent==='Expo'?'E':'X'} s${sub(v)}${EXP.has(v.id)?' abierta':''}">${COLS.map(c=>celda(v,c)).join('')}</tr>`+(EXP.has(v.id)?detalle(v):'')}
 function detGuarda(){const d=document.querySelector('#tb tr.det');return d?{id:d.dataset.id,st:d.scrollTop,op:[...d.querySelectorAll('details')].map(x=>x.open),y:window.scrollY}:null}
 function detRepone(g){if(!g)return;const d=document.querySelector(`#tb tr.det[data-id="${g.id}"]`);if(!d)return;d.querySelectorAll('details').forEach((x,i)=>{if(g.op[i])x.open=true});d.scrollTop=g.st;if(Math.abs(window.scrollY-g.y)>2)window.scrollTo(0,g.y)}
 function rerow(v){const G=detGuarda();rerow0(v);detRepone(G)}
@@ -983,7 +985,10 @@ function rerow0(v){const rows=[...document.querySelectorAll(`#tb tr[data-id="${v
 const citaFutura=v=>!!v.citaF&&(v.citaF>hoyISO()||(!!v.citaH&&citaMs(v)>Date.now()));
 function autoCorrige(){let n=0;const now=Date.now();DB.viajes.forEach(v=>{if(v.sent!=='Expo'||!puedeRegresar(v)||!citaFutura(v))return;const c=citaMs(v);delete v.salOK;
   regresaTransito(v,true);v.hist.push({t:ahora(),x:`Corrección automática: se había marcado «salió de planta» antes de su cita (${fHora(c)}). Regresa a tránsito.`});n++});return n}
-function pintar(){if(DB&&DB.viajes){const n=autoCorrige();if(n){guardar();setTimeout(()=>toast(n===1?'Corregí una caja que se había pasado a EXPO antes de su cita':`Corregí ${n} cajas que se habían pasado a EXPO antes de su cita`),300)}}const K=F==='qns'||F==='kpi'||F==='res'||F==='rel'||F==='pap'||F==='mov'||F==='cor'||F==='flo';pintaDonde(K);$('#kpi').hidden=!K;document.querySelector('.sheet').hidden=K;$('#agenda').hidden=K;pintaAlertas();if($('#pager'))$('#pager').hidden=K;if(K){F==='qns'?pintaQns():F==='cor'?pintaCor():F==='res'?pintaRes():F==='rel'?pintaRel():F==='pap'?pintaPap():F==='mov'?pintaMov():F==='flo'?pintaFlo():pintaKPI();return}
+/* 22-dic: datos con tipo raro (p. ej. número en vez de texto, desde Drive) no deben tumbar el tablero */
+const TXTF=['caja','unidad','operador','permisionario','opCita','opExpo','opM','uniM','citaF','citaH','cruceF','cruceH','ubic','notas','fact','cliente','sent','estatus','ccp','gt','tipo','carga','permSug','cfF'];
+function normaliza(){(DB.viajes||[]).forEach(v=>{if(!v||typeof v!=='object')return;TXTF.forEach(k=>{const x=v[k];if(x!=null&&typeof x!=='string'&&typeof x!=='object')v[k]=String(x)});if(v.d&&typeof v.d!=='object')v.d={};if(v.ts&&typeof v.ts!=='object')v.ts={};if(v.hist&&!Array.isArray(v.hist))v.hist=[];if(v.ev&&!Array.isArray(v.ev))v.ev=[]})}
+function pintar(){if(DB&&DB.viajes){normaliza();DB.viajes=DB.viajes.filter(v=>v&&typeof v==='object');const n=autoCorrige();if(n){guardar();setTimeout(()=>toast(n===1?'Corregí una caja que se había pasado a EXPO antes de su cita':`Corregí ${n} cajas que se habían pasado a EXPO antes de su cita`),300)}}const K=F==='qns'||F==='kpi'||F==='res'||F==='rel'||F==='pap'||F==='mov'||F==='cor'||F==='flo';pintaDonde(K);$('#kpi').hidden=!K;document.querySelector('.sheet').hidden=K;$('#agenda').hidden=K;pintaAlertas();if($('#pager'))$('#pager').hidden=K;if(K){F==='qns'?pintaQns():F==='cor'?pintaCor():F==='res'?pintaRes():F==='rel'?pintaRel():F==='pap'?pintaPap():F==='mov'?pintaMov():F==='flo'?pintaFlo():pintaKPI();return}
   const L=filas();const P=200,pags=Math.max(1,Math.ceil(L.length/P));PG=Math.min(PG,pags-1);const vis=L.slice(PG*P,PG*P+P);
   $('#th').innerHTML=`<tr>${COLS.map(([k,n,t])=>`<th data-o="${['ro','fz','menu','ie'].includes(t)?'':k}" class="${k==='caja'?'c0':''}">${n}${ORD.k===k?(ORD.d>0?' ▲':' ▼'):''}</th>`).join('')}</tr>`;
   let H='';if(F==='act'&&!ORD.k){let g='';vis.forEach(v=>{const e=sub(v);if(e!==g){g=e;H+=`<tr class="grp g${e}"><td colspan="${COLS.length}"><span class="gd ${e}"></span>${GRP[e]} <span class="gn">${vis.filter(x=>sub(x)===e).length}</span></td></tr>`}H+=filaHTML(v)})}else H=vis.map(filaHTML).join('');
@@ -1261,8 +1266,9 @@ function pintaMov(){const z=n=>String(n).padStart(2,'0');const hoy=new Date();if
  $('#kpi').querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{const d=new Date(MOVD+'T12:00');d.setDate(d.getDate()+(+b.dataset.md));MOVD=`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`;pintaMov()});
  $('#movD').onchange=e=>{if(e.target.value){MOVD=e.target.value;pintaMov()}};$('#movN').onclick=()=>{MOVN=!MOVN;pintaMov()};
  $('#kpi').querySelectorAll('[data-mq]').forEach(b=>b.onclick=()=>{F='all';document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x.dataset.f==='all'));Q=b.dataset.mq;$('#q').value=Q;pintar();window.scrollTo(0,0)})}
-function irACaja(c){const v=DB.viajes.find(x=>x.caja===c&&activo(x));if(!v)return;let tr=document.querySelector(`#tb tr[data-id="${v.id}"]`);
+function irACaja(c){c=String(c);const v=DB.viajes.find(x=>String(x.caja)===c&&activo(x))||DB.viajes.find(x=>String(x.caja)===c);if(!v){toast('No encontré la caja '+c);return}let tr=document.querySelector(`#tb tr[data-id="${v.id}"]`);
  if(!tr){F='act';DONDE='';document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x.dataset.f==='act'));if(Q){Q='';$('#q').value=''}pintar();tr=document.querySelector(`#tb tr[data-id="${v.id}"]`)}
+ if(tr&&!EXP.has(v.id)){const prev=[...EXP];EXP.clear();prev.forEach(id=>{const w=VID(id);if(w)rerow(w)});EXP.add(v.id);rerow(v);document.body.classList.add('sheet-on');tr=document.querySelector(`#tb tr[data-id="${v.id}"]`)}
  if(tr){tr.scrollIntoView({block:'center',behavior:'smooth'});tr.classList.remove('flash');void tr.offsetWidth;tr.classList.add('flash')}}
 /* mantener presionado el número de caja = copiar */
 (()=>{let el=null,t0=0,x0=0,y0=0,mov=false,tm=null;const cp=c=>{copiar(c);setTimeout(()=>toast(`${c} copiado`),50);if(navigator.vibrate)navigator.vibrate(30)};
