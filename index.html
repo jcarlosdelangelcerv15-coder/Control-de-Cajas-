@@ -390,7 +390,7 @@ td.nt .nth{display:flex;justify-content:space-between;align-items:center;font-si
 </style>
 <script>
 /* Firebase: misma interfaz que usa la app (collection/onSnapshot, doc/set) */
-window.APPV='1797921395';
+window.APPV='1797921783';
 (function(){function chk(){if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(!t||t===window.APPV)return;const k='appv_'+t;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+t)}).catch(()=>{})}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(chk,5*60*1000)})();
 window.FBDB=function(){
@@ -474,7 +474,7 @@ document.addEventListener('click',e=>{if(e.target&&e.target.id==='fbOut'){if(con
  <div id="info"></div>
  <div class="sheet"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
  <div class="pager" id="pager"></div>
- <details class="more" id="more"><summary>Más: respaldo, Drive y listas <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 22-dic 00:45</span></summary><div id="moreB"></div></details>
+ <details class="more" id="more"><summary>Más: respaldo, Drive y listas <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 22-dic 00:50</span></summary><div id="moreB"></div></details>
 </main>
 <div class="toast" id="toast"></div>
 <script id="datos" type="application/json">null</script>
@@ -572,9 +572,12 @@ function escribe(path,obj){const ref=ONDB.doc(path);const o=JSON.parse(JSON.stri
 /* 22-dic: lista corta de cajas activas para el atajo de WhatsApp (catalogo/activas) */
 let LASTACT='';function activasNube(){if(!ONDB||!DB||!DB.viajes)return;let L;try{L=DB.viajes.filter(activo).map(v=>({id:v.id,c:String(v.caja||''),t:`${v.caja} · ${v.sent||'¿?'} ${v.cliente||''} · ${GRP[sub(v)]||''}`})).sort((a,b)=>a.c.localeCompare(b.c))}catch(e){return}const j=JSON.stringify(L);if(j===LASTACT)return;LASTACT=j;escribe('catalogo/activas',{j,ms:Date.now()})}
 /* archivos que llegan del atajo (cola evq): se pegan al viaje y se borra el aviso */
-function evCola(snap){let n=0;snap.docChanges().forEach(ch=>{if(ch.type==='removed')return;const q=ch.doc.data()||{},id=ch.doc.id;let v=VID(q.vid);if(!v&&q.caja)v=DB.viajes.find(x=>String(x.caja)===String(q.caja)&&activo(x));
-  if(!v)return;v.ev=v.ev||[];if(!v.ev.some(x=>x.id===id)){v.ev.push({id,k:q.k||'gen',n:String(q.n||'archivo').slice(0,40),tipo:q.tipo==='pdf'?'pdf':'img',t:q.t||'',wa:1});v.hist=v.hist||[];v.hist.push({t:q.t||ahora(),x:`Evidencia desde WhatsApp: ${EVN[q.k]||q.k||'otro'} (${q.n||'archivo'})`,ms:Date.now()});n++}
-  ONDB.doc('evq/'+id).del().catch(()=>{})});if(n){guardar();pintar();toast(n===1?'Llegó 1 archivo desde WhatsApp':`Llegaron ${n} archivos desde WhatsApp`)}}
+function evCola(snap){let n=0;const mk=[];snap.docChanges().forEach(ch=>{if(ch.type==='removed')return;const q=ch.doc.data()||{},id=ch.doc.id;let v=VID(q.vid);if(!v&&q.caja)v=DB.viajes.find(x=>String(x.caja)===String(q.caja)&&activo(x));
+  if(!v)return;v.ev=v.ev||[];if(!v.ev.some(x=>x.id===id)){v.ev.push({id,k:q.k||'gen',n:String(q.n||'archivo').slice(0,40),tipo:q.tipo==='pdf'?'pdf':'img',t:q.t||'',wa:1});v.hist=v.hist||[];v.hist.push({t:q.t||ahora(),x:`Evidencia desde WhatsApp: ${EVN[q.k]||q.k||'otro'} (${q.n||'archivo'})`,ms:Date.now()});n++;
+   /* si compartiste un papel (CCP, DODA, Entry, carta porte, layout), queda marcado ese paso: tú lo elegiste en el atajo */
+   const k=q.k;v.d=v.d||{};v.ts=v.ts||{};if(PAPK.has(k)&&docsDe(v).some(x=>x[0]===k)&&!v.d[k]){v.d[k]=q.t||ahora();v.ts[v.sent+':'+k]=Date.now();v.hist.push({t:q.t||ahora(),x:`${v.sent}: ${(docsDe(v).find(x=>x[0]===k)||[])[1]} listo (compartido desde WhatsApp)`,ms:Date.now()});mk.push(v.caja+' '+(EVN[k]||k))}
+   else if(v.sent==='Impo'&&dxLista(v).some(x=>x[0]===k)&&!(v.dx||{})[k]&&(k==='doda'||k==='entry')){v.dx=v.dx||{};v.dx[k]=q.t||ahora();v.ts['Expo:'+k]=Date.now();v.hist.push({t:q.t||ahora(),x:`Expo (adelantado): ${EVN[k]} listo (compartido desde WhatsApp)`,ms:Date.now()});mk.push(v.caja+' '+EVN[k]+' (expo)')}}
+  ONDB.doc('evq/'+id).del().catch(()=>{})});if(n){guardar();pintar();toast(mk.length?'Marcado desde WhatsApp: '+mk.join(', '):n===1?'Llegó 1 archivo desde WhatsApp':`Llegaron ${n} archivos desde WhatsApp`)}}
 function guardarNube(){const ids=new Set();DB.viajes.forEach(v=>{ids.add(v.id);const j=JSON.stringify(v);if(LAST[v.id]!==j){LAST[v.id]=j;escribe('viajes/'+v.id,v)}});
   Object.keys(LAST).forEach(id=>{if(!ids.has(id)){delete LAST[id];escribe('viajes/'+id,{_del:true})}});
   const c=JSON.stringify(catObj());if(c!==LASTCAT){LASTCAT=c;escribe('catalogo/general',catObj())}activasNube();DB.guardado=Date.now();marcaGuardado();programaRespaldo();clearTimeout(window._gsT);window._gsT=setTimeout(()=>{if(typeof gsEnviar==='function')gsEnviar(false)},2500)}
