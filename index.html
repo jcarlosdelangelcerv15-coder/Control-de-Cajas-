@@ -362,7 +362,7 @@ td.nt .nth{display:flex;justify-content:space-between;align-items:center;font-si
 .pel.yo{background:#fff4e0}.pel.yo .pq{color:#b86e00}
 .shpw{display:flex;gap:6px;align-items:stretch;margin-bottom:6px}.shpw .shp{margin-bottom:0;flex:1;min-width:0}.shpw .evg{flex:1;display:flex;align-items:center;padding:0 4px}
 .shp .sn small.rsp{display:block;font-size:11.5px;color:#7a8396;font-weight:600}
-.evb{display:flex;align-items:center;justify-content:center;width:46px;flex:none;border:1px dashed #b9c3d3;border-radius:10px;font-size:19px;cursor:pointer;background:#fafbfd}
+.evb{display:flex;align-items:center;justify-content:center;padding:0 10px;flex:none;border:1px solid #d5dbe5;border-radius:10px;font-size:12.5px;font-weight:600;color:#2456c8;cursor:pointer;background:#fff}.evt{font-style:normal;font-size:10.5px;font-weight:800;color:#5b6478;border:1px solid #cfd5df;border-radius:4px;padding:0 3px;margin-right:2px}
 .evl{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 8px 4px}.evc{display:inline-flex;border:1px solid #d5dbe5;border-radius:999px;overflow:hidden;background:#fff}.evc button{border:0;background:none;font:inherit;font-size:13px;padding:6px 10px;cursor:pointer;color:#1b2433}.evc .evx{color:#b5361b;padding:6px 9px;border-left:1px solid #eef0f4}
 #evo{position:fixed;inset:0;background:#0b1220;z-index:10000;display:flex;flex-direction:column}#evo .evh{display:flex;gap:10px;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;color:#fff}#evo .evh span{color:#9aa5b8;font-size:13px;flex:1}#evo .evh button{font:inherit;font-size:16px;font-weight:700;border:0;border-radius:10px;padding:9px 16px;background:#fff;color:#0f2a4a}
 #evo img{flex:1;min-height:0;object-fit:contain;width:100%}#evo .evp{color:#fff;text-align:center;padding:40px 20px}#evo .evp a{display:inline-block;color:#fff;background:#2456c8;padding:12px 18px;border-radius:10px;text-decoration:none}
@@ -390,7 +390,7 @@ td.nt .nth{display:flex;justify-content:space-between;align-items:center;font-si
 </style>
 <script>
 /* Firebase: misma interfaz que usa la app (collection/onSnapshot, doc/set) */
-window.APPV='1797920683';
+window.APPV='1797921395';
 (function(){function chk(){if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(!t||t===window.APPV)return;const k='appv_'+t;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+t)}).catch(()=>{})}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(chk,5*60*1000)})();
 window.FBDB=function(){
@@ -474,7 +474,7 @@ document.addEventListener('click',e=>{if(e.target&&e.target.id==='fbOut'){if(con
  <div id="info"></div>
  <div class="sheet"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
  <div class="pager" id="pager"></div>
- <details class="more" id="more"><summary>Más: respaldo, Drive y listas <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 22-dic 00:30</span></summary><div id="moreB"></div></details>
+ <details class="more" id="more"><summary>Más: respaldo, Drive y listas <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 22-dic 00:45</span></summary><div id="moreB"></div></details>
 </main>
 <div class="toast" id="toast"></div>
 <script id="datos" type="application/json">null</script>
@@ -569,9 +569,15 @@ let ONDB=null,LAST={},LASTCAT='',WQ=Promise.resolve(),NUBEOK=false,PENDR=false;
 const FZIDS=new Set(FZSEED.map(f=>f.id));const catObj=()=>({tractos:DB.tractos,cajas:DB.cajas,conf:DB.conf,operadores:DB.operadores,fzN:(DB.fianzas||[]).filter(f=>!FZIDS.has(f.id))});
 function marcarBase(){LAST={};DB.viajes.forEach(v=>LAST[v.id]=JSON.stringify(v));LASTCAT=JSON.stringify(catObj())}
 function escribe(path,obj){const ref=ONDB.doc(path);const o=JSON.parse(JSON.stringify(obj));WQ=WQ.then(()=>ref.set(o)).then(()=>{NUBEOK=true;marcaGuardado()}).catch(e=>{toast(e&&e.code==='quota_exceeded'?'Ya no cabe más información en la nube':'No se pudo guardar en la nube: revisa tu internet');$('#saved').textContent='⚠ Sin guardar'})}
+/* 22-dic: lista corta de cajas activas para el atajo de WhatsApp (catalogo/activas) */
+let LASTACT='';function activasNube(){if(!ONDB||!DB||!DB.viajes)return;let L;try{L=DB.viajes.filter(activo).map(v=>({id:v.id,c:String(v.caja||''),t:`${v.caja} · ${v.sent||'¿?'} ${v.cliente||''} · ${GRP[sub(v)]||''}`})).sort((a,b)=>a.c.localeCompare(b.c))}catch(e){return}const j=JSON.stringify(L);if(j===LASTACT)return;LASTACT=j;escribe('catalogo/activas',{j,ms:Date.now()})}
+/* archivos que llegan del atajo (cola evq): se pegan al viaje y se borra el aviso */
+function evCola(snap){let n=0;snap.docChanges().forEach(ch=>{if(ch.type==='removed')return;const q=ch.doc.data()||{},id=ch.doc.id;let v=VID(q.vid);if(!v&&q.caja)v=DB.viajes.find(x=>String(x.caja)===String(q.caja)&&activo(x));
+  if(!v)return;v.ev=v.ev||[];if(!v.ev.some(x=>x.id===id)){v.ev.push({id,k:q.k||'gen',n:String(q.n||'archivo').slice(0,40),tipo:q.tipo==='pdf'?'pdf':'img',t:q.t||'',wa:1});v.hist=v.hist||[];v.hist.push({t:q.t||ahora(),x:`Evidencia desde WhatsApp: ${EVN[q.k]||q.k||'otro'} (${q.n||'archivo'})`,ms:Date.now()});n++}
+  ONDB.doc('evq/'+id).del().catch(()=>{})});if(n){guardar();pintar();toast(n===1?'Llegó 1 archivo desde WhatsApp':`Llegaron ${n} archivos desde WhatsApp`)}}
 function guardarNube(){const ids=new Set();DB.viajes.forEach(v=>{ids.add(v.id);const j=JSON.stringify(v);if(LAST[v.id]!==j){LAST[v.id]=j;escribe('viajes/'+v.id,v)}});
   Object.keys(LAST).forEach(id=>{if(!ids.has(id)){delete LAST[id];escribe('viajes/'+id,{_del:true})}});
-  const c=JSON.stringify(catObj());if(c!==LASTCAT){LASTCAT=c;escribe('catalogo/general',catObj())}DB.guardado=Date.now();marcaGuardado();programaRespaldo();clearTimeout(window._gsT);window._gsT=setTimeout(()=>{if(typeof gsEnviar==='function')gsEnviar(false)},2500)}
+  const c=JSON.stringify(catObj());if(c!==LASTCAT){LASTCAT=c;escribe('catalogo/general',catObj())}activasNube();DB.guardado=Date.now();marcaGuardado();programaRespaldo();clearTimeout(window._gsT);window._gsT=setTimeout(()=>{if(typeof gsEnviar==='function')gsEnviar(false)},2500)}
 /* respaldo legible en Google Sheets (pestañas Dashboard, Cajas, Movimientos) */
 const ESGAS=()=>!!(window.google&&google.script&&google.script.run);let RESPT=null,RESPH='';
 function datosRespaldo(){const L=[...DB.viajes].sort((a,b)=>(activo(b)-activo(a))||String(b.citaF||fOrd(b)).localeCompare(String(a.citaF||fOrd(a))));
@@ -599,6 +605,7 @@ function iniciarNube(){
       if(d._del){if(i>=0){DB.viajes.splice(i,1);cambio=true}delete LAST[id];return}
       const o=JSON.parse(JSON.stringify(d));const j=JSON.stringify(o);if(i>=0){if(JSON.stringify(DB.viajes[i])!==j){DB.viajes[i]=o;cambio=true}}else{DB.viajes.push(o);cambio=true}LAST[id]=j});
     if(!snap.metadata.fromCache){clearTimeout(t);NUBEOK=true;marcaGuardado()}if(cambio)repintar()},e=>{clearTimeout(t);$('#saved').textContent='⚠ Sin conexión a la nube'});
+  ONDB.collection('evq').onSnapshot(s=>{try{evCola(s)}catch(e){console.error(e)}},()=>{});setTimeout(activasNube,4000);
   ONDB.doc('catalogo/general').onSnapshot(d=>{if(!d.exists)return;const o=JSON.parse(JSON.stringify(d.data()));const j=JSON.stringify(o);if(j===LASTCAT)return;
     DB.tractos=o.tractos||DB.tractos;DB.cajas=o.cajas||DB.cajas;if(o.fzN){const ids=new Set(DB.fianzas.map(f=>f.id));o.fzN.forEach(f=>{if(!ids.has(f.id))DB.fianzas.push(f)})}DB.conf=o.conf||DB.conf;DB.operadores=o.operadores||DB.operadores;LASTCAT=JSON.stringify(catObj());repintar()},()=>{});
 }
@@ -670,7 +677,7 @@ function celda(v,[k,,t,w]){
   if(t==='date'||t==='time')return `<td><input type="${t}" data-f="${k}" value="${esc(v[k]||'')}"></td>`;
   if(t==='est'){const L=C().estV.includes(v.estatus)?C().estV:[...C().estV,v.estatus];return `<td class="${w}"><select class="st" data-f="estatus" style="color:${COL[v.estatus]||'inherit'}">${L.map(s=>`<option${s===v.estatus?' selected':''}>${esc(s)}</option>`).join('')}</select></td>`}
   if(t.startsWith('sel:')){const o=t.slice(4).split(',');return `<td class="${w}"><select data-f="${k}">${o.map(s=>`<option${s===v[k]?' selected':''}>${s}</option>`).join('')}</select></td>`}
-  if(k==='notas'){const nl=Math.min(6,Math.max(1,String(v.notas||'').split('\n').length));return `<td class="nt${v.prio?' pri':''}"><div class="nth"><span>📝 Notas / pendientes</span>${(v.notas||'').trim()?'<button class="ntb" data-nbor="1">Borrar nota</button>':''}</div><button class="prb${v.prio?' on':''}" data-prio="1" title="Marcar como prioridad">${v.prio?'⚑ PRIORIDAD':'⚐'}</button><textarea data-f="notas" rows="${nl}" placeholder="Ej. caja con daño, puertas abiertas, falta DODA…">${esc(v.notas||'')}</textarea></td>`}
+  if(k==='notas'){const nl=Math.min(6,Math.max(1,String(v.notas||'').split('\n').length));return `<td class="nt${v.prio?' pri':''}"><div class="nth"><span>Notas / pendientes</span>${(v.notas||'').trim()?'<button class="ntb" data-nbor="1">Borrar nota</button>':''}</div><button class="prb${v.prio?' on':''}" data-prio="1" title="Marcar como prioridad">${v.prio?'⚑ PRIORIDAD':'⚐'}</button><textarea data-f="notas" rows="${nl}" placeholder="Ej. caja con daño, puertas abiertas, falta DODA…">${esc(v.notas||'')}</textarea></td>`}
   const dl=t.includes(':')?` list="${t.split(':')[1]}"`:'';
   return `<td class="${w||''}${k==='caja'?' c0':''}"><input data-f="${k}" value="${esc(v[k]??'')}"${dl}${k==='caja'?' style="font-weight:700"':''}></td>`;
 }
@@ -687,7 +694,7 @@ function detalle(v){const L=docsDe(v),d=v.d||{};const f=L.filter(([k])=>!d[k]);l
   const papH=v.sent?`<div class="shs"><div class="sht">1 · Papeles <span>${pap.filter(([k])=>d[k]).length}/${pap.length}</span></div>${pap.map(fila).join('')}</div><div class="shs"><div class="sht">2 · ${v.sent==='Expo'?'Cruce con Mario':'Transfer y cruce'} <span class="mut" style="font-weight:500">${v.sent==='Expo'?'cuando ya estén DODA y Entry':'cuando estén los papeles'}</span></div>${mv.map(fila).join('')}</div>`:'';
   const tp=`<label class="fd"><span>Tipo de viaje</span><select data-f="tipo">${['','Redondo','Solo cruce','Vacío'].map(o=>`<option value="${o}"${o===(v.tipo||'')?' selected':''}>${o||'por confirmar'}</option>`).join('')}</select></label><label class="fd"><span>Precio USD</span><input data-f="precio" inputmode="decimal" value="${esc(v.precio==null?'':v.precio)}" placeholder="${tarifa(v)!=null?'tarifa '+tarifa(v):'por confirmar'}"></label>`;
   const op=v.operador?`${v.unidad?'<b>'+esc(v.unidad)+'</b> · ':''}${esc(quienTiene(v))}`:(v.sent==='Impo'&&!cruzado(v)?'Transfer':'Sin operador');
-  return `<tr data-id="${v.id}" class="det"><td colspan="${COLS.length}"><div class="shh"><div><b class="shc">${esc(v.caja||'')}</b> <span class="mut">${esc(v.cliente||'')} · ${esc(ETN[e]||'')}</span><div class="mut" style="font-size:13px">${op} · ${v.citaF?'cita '+fF(v.citaF)+(v.citaH?' '+esc(v.citaH):''):'sin cita'}</div></div><button class="shx" data-exp="1">Cerrar</button></div>${rutaHTML(v)}${pelotaHTML(v)}${papH}<div class="shs"><div class="sht">📎 Otras evidencias <span class="mut" style="font-weight:500">BOL, sellos, fotos de la caja</span></div><div class="shpw"><div class="evg">${(v.ev||[]).filter(x=>x.k==='gen').length?'':'<span class="mut">Sin archivos</span>'}</div>${evBtn('gen')}</div>${evChips(v,'gen')}</div>
+  return `<tr data-id="${v.id}" class="det"><td colspan="${COLS.length}"><div class="shh"><div><b class="shc">${esc(v.caja||'')}</b> <span class="mut">${esc(v.cliente||'')} · ${esc(ETN[e]||'')}</span><div class="mut" style="font-size:13px">${op} · ${v.citaF?'cita '+fF(v.citaF)+(v.citaH?' '+esc(v.citaH):''):'sin cita'}</div></div><button class="shx" data-exp="1">Cerrar</button></div>${rutaHTML(v)}${pelotaHTML(v)}${papH}<div class="shs"><div class="sht">Fotos y documentos <span class="mut" style="font-weight:500">BOL, Sinter, Pan American, sellos…</span></div><div class="shpw"><div class="evg">${evOtras(v).length?'':'<span class="mut">Sin archivos</span>'}</div>${evBtn('gen')}</div>${evChips(v,'gen')}</div>
   ${chH}<details class="shm"><summary>Cita, precio y más</summary><div class="detg">${cg}${tp}${v.sent==='Expo'?`<div class="fd"><span>Mario se compromete a cruzarla</span><div style="display:flex;gap:6px;align-items:center"><input type="date" data-f="cruceF" value="${esc(v.cruceF||'')}"><input type="time" data-f="cruceH" value="${esc(v.cruceH||'')}">${v.cruceF||v.cruceH?'<button class="hb sm" data-clr="cruce" title="Borrar">✕ Borrar</button>':''}</div></div>`:''}<div class="fd mcf"><span>Cita en planta</span><div style="display:flex;gap:6px;align-items:center"><input type="date" data-f="citaF" value="${esc(v.citaF||'')}"><input type="time" data-f="citaH" value="${esc(v.citaH||'')}">${v.citaF||v.citaH?'<button class="hb sm" data-clr="cita" title="Borrar la cita">✕ Borrar</button>':''}</div></div>${campo('CCP folio','ccp',v)}${campo('Dónde está','ubic',v,'list="dlU"')}<label class="fd"><span>Placas de la caja</span><div style="padding:7px 0">${esc(placaDe(v.caja))||'—'}</div></label>${v.sent==='Impo'&&cruzado(v)?dxHTML(v):''}${archHTML(v)}<div class="fd wide"><span>Bitácora de la caja</span>${bitacora(v)}</div></div></details></td></tr>`}
 
 let NOVA=null,NOVT='';const INCOP=['Caja abierta','Sin fotos (BOL / carga)','No reportó a tiempo','Accidente / falla'];const NT=['Cambio de cita','Cambio de caja','Retraso',...INCOP,'Papeles rechazados','Cambio de operador','Otro'];
@@ -729,10 +736,11 @@ function pelota(v){const e=etapa(v),d=v.d||{},sb=sub(v),dest=v.cliente==='JAC'?'
 function pelotaHTML(v){const p=pelota(v);if(!p)return '';return `<div class="pel"><span class="pq">La tiene: ${esc(p[0])}</span><span class="pa">${esc(p[1])}</span></div>`}
 const respDe=(v,k)=>{const r=(PEL[v.sent]||{})[k];return r?r[0]:''};
 /* evidencias por paso: foto o PDF guardado en la cuenta (o en este aparato si no hay sesión) */
-const EVN={gen:'Otras (BOL, sellos, fotos)'};
+const EVN={gen:'Otro',w_sal:'Salió de JAS/Buckland',w_sin:'Llegó a Sinter',w_pan:'Pan American',w_bol:'BOL',cp:'Carta porte',lay:'Layout',ccp:'CCP',gt:'CCP a GT',doda:'DODA',entry:'Entry',mario:'Layout a Carmen'};
+function evOtras(v){const K=new Set(docsDe(v).map(x=>x[0]));return (v.ev||[]).filter(x=>!K.has(x.k))}
 function evDe(v,k){return (v.ev||[]).filter(x=>x.k===k)}
-function evChips(v,k){const L=evDe(v,k);return L.length?`<div class="evl">${L.map(x=>`<span class="evc"><button data-evv="${x.id}">${x.tipo==='pdf'?'📄':'📷'} ${esc(x.n)}</button><button class="evx" data-evd="${x.id}" title="Quitar">✕</button></span>`).join('')}</div>`:''}
-const evBtn=k=>`<label class="evb" title="Agregar foto o PDF">📎<input type="file" accept="image/*,application/pdf" data-evk="${k}" hidden></label>`;
+function evChips(v,k){const L=k==='gen'?evOtras(v):evDe(v,k);return L.length?`<div class="evl">${L.map(x=>`<span class="evc"><button data-evv="${x.id}">${x.tipo==='pdf'?'<i class="evt">PDF</i> ':''}${k==='gen'&&x.k!=='gen'?'<b>'+esc(EVN[x.k]||x.k)+':</b> ':''}${esc(x.n)}</button><button class="evx" data-evd="${x.id}" title="Quitar">✕</button></span>`).join('')}</div>`:''}
+const evBtn=k=>`<label class="evb" title="Agregar foto o PDF">Adjuntar<input type="file" accept="image/*,application/pdf" data-evk="${k}" hidden></label>`;
 function aDataURL(f){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(r.error);r.readAsDataURL(f)})}
 async function comprime(f){const u=await aDataURL(f);const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=u});const M=1600,sc=Math.min(1,M/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);let q=.72,o=c.toDataURL('image/jpeg',q);while(o.length>900000&&q>.3){q-=.12;o=c.toDataURL('image/jpeg',q)}return o}
 async function evSube(v,k,f){const pdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name);let data;
