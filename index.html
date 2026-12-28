@@ -825,7 +825,7 @@ const sinAc=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toL
 /* lo que eliges en el atajo de WhatsApp: el texto del momento dice dónde va (sin cambiar el receptor ni las reglas) */
 function momK(m){const s=sinAc(m);if(!s)return '';if(/fact/.test(s)&&/jac|carga/.test(s))return 'w_jac';if(/confirm/.test(s))return 'w_gt';if(/fact/.test(s))return 'w_fac';if(/\bavc\b|aviso de cruce|doda/.test(s))return 'doda';if(/asign/.test(s))return 'opm';return ''}
 const gafN=g=>String(g||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
-/* el gafete se puede guardar completo o solo con sus últimos dígitos (31999): el del AVC se reconoce igual */
+/* el gafete se puede guardar completo o solo con sus últimos dígitos: el del AVC se reconoce igual */
 const gafNom=g=>{const G=(C().gaf)||{},k=gafN(g);if(!k)return '';if(G[k])return G[k];const x=Object.keys(G).find(z=>z.length>=4&&z.length<=6&&k.length>z.length&&k.endsWith(z));return x?G[x]:''};
 /* guardar archivos grandes: se parten en pedazos de ~900 KB (Firestore acepta 1 MB por documento) */
 const EVCH=900000;
