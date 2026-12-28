@@ -2,11 +2,11 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Cuenta de la app: ve y cambia todo.
+    // ---------- quién es quién ----------
+    // Administrador: ve y cambia todo, borra y da permisos.
     function esLogistica() {
       return request.auth != null && request.auth.uid == 'UID_DE_LOGISTICA';
     }
-
     // Usuario del atajo de WhatsApp: solo lee la lista de cajas activas y entrega archivos nuevos.
     function esReceptor() {
       return request.auth != null && request.auth.uid == 'UID_DEL_RECEPTOR';
@@ -15,27 +15,91 @@ service cloud.firestore {
     function esRespaldo() {
       return request.auth != null && request.auth.uid == 'UID_DEL_RESPALDO';
     }
+
+    // Personas dadas de alta en la app: su permiso vive en usuarios/{uid} y solo lo escribe el administrador.
+    function ficha() {
+      return get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data;
+    }
+    // op: 'laredo' o 'nacional'
+    function ve(op) {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/usuarios/$(request.auth.uid))
+        && ficha().activo == true && ficha()[op] == true;
+    }
+    function gestiona(op) {
+      return ve(op) && ficha().nivel == 'gestionar';
+    }
+    function existeViaje(col, vid) {
+      return exists(/databases/$(database)/documents/$(col)/$(vid));
+    }
+    function sinBorrar() {
+      return !('_del' in request.resource.data);
+    }
     function momentoValido(k) {
       return k in ['w_sal', 'w_sin', 'w_pan', 'w_bol', 'cp', 'lay', 'ccp', 'doda', 'entry', 'gen'];
     }
 
+    // ---------- administrador ----------
     match /{document=**} {
       allow read, write: if esLogistica();
     }
 
+    // ---------- permisos ----------
+    match /usuarios/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      // La persona se da de alta sola únicamente con una invitación vigente y sin usar, y solo con el permiso que trae.
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['nombre', 'nivel', 'laredo', 'nacional', 'activo', 'email', 'ms', 'inv'])
+        && request.resource.data.inv is string
+        && request.resource.data.email == request.auth.token.email
+        && invitacionSirve(request.resource.data)
+        && getAfter(/databases/$(database)/documents/invitaciones/$(request.resource.data.inv)).data.por == uid;
+    }
+    function invitacionSirve(d) {
+      let i = get(/databases/$(database)/documents/invitaciones/$(d.inv)).data;
+      return !('por' in i) && i.vence > request.time.toMillis() && d.activo == true
+        && d.nombre == i.nombre && d.nivel == i.nivel && d.laredo == i.laredo && d.nacional == i.nacional;
+    }
+    match /invitaciones/{id} {
+      allow get: if request.auth != null;
+      allow update: if request.auth != null && !('por' in resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['por'])
+        && request.resource.data.por == request.auth.uid
+        && getAfter(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.inv == id;
+    }
+
+    // ---------- Laredo ----------
     match /viajes/{id} {
-      allow read: if esRespaldo();
+      allow read: if esRespaldo() || ve('laredo');
+      allow create: if gestiona('laredo') && sinBorrar();
+      allow update: if gestiona('laredo') && sinBorrar() && !('_del' in resource.data);
     }
-
     match /catalogo/{doc} {
-      allow get: if esRespaldo() && doc in ['general', 'fzpdf'];
+      allow get: if (esRespaldo() && doc in ['general', 'fzpdf', 'nacional'])
+        || (doc in ['general', 'fzpdf'] && ve('laredo'))
+        || (doc == 'nacional' && ve('nacional'));
+      allow create, update: if (doc in ['general', 'fzpdf'] && gestiona('laredo'))
+        || (doc == 'nacional' && gestiona('nacional'));
+    }
+    match /fzpdf/{id} {
+      allow get: if ve('laredo');
+      allow create, update: if gestiona('laredo');
     }
 
-    match /catalogo/activas {
-      allow get: if esReceptor();
+    // ---------- Nacional ----------
+    // Los viajes nacionales que cruzan la frontera (x: true) también los ve quien tiene Laredo.
+    match /viajesN/{id} {
+      allow read: if esRespaldo() || ve('nacional') || (resource.data.x == true && ve('laredo'));
+      allow create: if gestiona('nacional') && sinBorrar();
+      allow update: if gestiona('nacional') && sinBorrar() && !('_del' in resource.data);
     }
 
+    // ---------- fotos y papeles ----------
     match /evid/{id} {
+      allow get: if (ve('laredo') && existeViaje('viajes', resource.data.vid))
+        || (ve('nacional') && existeViaje('viajesN', resource.data.vid));
+      allow create: if (gestiona('laredo') && existeViaje('viajes', request.resource.data.vid))
+        || (gestiona('nacional') && existeViaje('viajesN', request.resource.data.vid));
       allow create: if esReceptor()
         && request.resource.data.keys().hasOnly(['vid', 'k', 'data', 'ms'])
         && request.resource.data.vid is string
@@ -43,6 +107,10 @@ service cloud.firestore {
         && momentoValido(request.resource.data.k);
     }
 
+    // ---------- atajo de WhatsApp ----------
+    match /catalogo/activas {
+      allow get: if esReceptor();
+    }
     match /evq/{id} {
       allow create: if esReceptor()
         && request.resource.data.keys().hasOnly(['vid', 'caja', 'k', 'n', 'tipo', 't', 'mom'])
