@@ -543,9 +543,14 @@ function confirmar(k,msg,cuando){if(confirmar.ok===k){confirmar.ok=null;return t
 window.addEventListener('error',e=>{try{toast('Algo falló en la app: '+(e.message||'error')+'. Mándame captura.')}catch(x){}});
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2000)}
 /* copiar: primero dentro del mismo toque (lo que iPhone acepta mejor); «Copiado» solo sale si de verdad se copió */
-function copiaToque(t){const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px';document.body.appendChild(a);const sel=getSelection(),r=document.createRange();r.selectNodeContents(a);sel.removeAllRanges();sel.addRange(r);a.setSelectionRange(0,t.length);let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();sel.removeAllRanges();return ok}
+function copiaToque(t){const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px;border:0;padding:0';a.contentEditable='true';a.readOnly=false;document.body.appendChild(a);const sel=getSelection(),r=document.createRange();r.selectNodeContents(a);sel.removeAllRanges();sel.addRange(r);try{a.focus({preventScroll:true})}catch(e){}a.select();a.setSelectionRange(0,t.length+1);let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.blur();a.remove();sel.removeAllRanges();return ok}
 function copiaManual(t){document.getElementById('cpm')?.remove();const o=document.createElement('div');o.id='cpm';o.className='hgt';o.innerHTML=`<div class="hgt-in"><div class="hgt-h"><b>No se pudo copiar solo</b><button class="mini" data-x>✕</button></div><p class="note">Mantén presionado el texto, toca «Seleccionar todo» y luego «Copiar».</p><textarea readonly style="width:100%;min-height:90px;font:15px/1.4 ui-monospace,Menlo,monospace;padding:8px;border:1px solid var(--line);border-radius:8px"></textarea></div>`;o.querySelector('textarea').value=t;document.body.appendChild(o);o.onclick=e=>{if(e.target===o||e.target.closest('[data-x]'))o.remove()}}
-async function copiar(t,msg){t=String(t??'');let ok=false;try{ok=copiaToque(t)}catch(e){}if(!ok&&navigator.clipboard&&navigator.clipboard.writeText){try{await navigator.clipboard.writeText(t);ok=true}catch(e){}}if(ok)toast(msg||'Copiado');else copiaManual(t);return ok}
+/* 28-dic: en iPhone primero el portapapeles del sistema (dentro del toque); «Copiado» solo si de verdad se copió */
+const serieL=x=>String(x||'').replace(/\((\w)\)/g,'$1').replace(/\s+/g,'');
+function copiar(t,msg){t=String(t??'');const fin=ok=>{if(ok)toast(msg||'Copiado');else copiaManual(t);return ok};
+ const viejo=()=>{let ok=false;try{ok=copiaToque(t)}catch(e){}return ok};
+ if(navigator.clipboard&&navigator.clipboard.writeText&&window.isSecureContext){let p;try{p=navigator.clipboard.writeText(t)}catch(e){return Promise.resolve(fin(viejo()))}return p.then(()=>fin(true),()=>fin(viejo()))}
+ return Promise.resolve(fin(viejo()))}
 /* archivos */
 let _idb;function idb(){return _idb=_idb||new Promise((ok,no)=>{const r=indexedDB.open('control_cajas_archivos',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
 async function idbPut(k,v){const d=await idb();return new Promise((ok,no)=>{const t=d.transaction('f','readwrite');t.objectStore('f').put(v,k);t.oncomplete=ok;t.onerror=()=>no(t.error)})}
@@ -1492,7 +1497,7 @@ function pintaInfo(){
   cajas.slice(0,3).forEach(c=>{const pl=placaDe(c),e=fzEst(c),u=DB.viajes.filter(v=>v.caja===c).sort((a,b)=>fOrd(b).localeCompare(fOrd(a)));
     h+=`<div class="panel info"><b style="font-size:16px">Caja ${esc(c)}</b><span>Placas <b>${esc(pl)||'—'}</b> ${pl?'IL':''} ${pl?`<button class="btn s" data-cp="${esc(c)}&#10;Plates: ${esc(pl)}&#10;State: IL" title="${esc(c)} / Plates: ${esc(pl)} / State: IL">Copiar para el grupo</button>`:''}</span>
     <span>Fianza <span class="chip ${e.k==='vig'?'ok':e.k==='pronto'?'am':'bad'}">${e.f?esc(fF(e.f.fecha))+' · '+esc(e.t):'sin registrar'}</span> ${e.f&&e.f.pdf?`<button class="btn s" data-pdf2="${esc(e.f.pdf)}" data-n="${esc(c)}">Ver PDF</button>`:''}</span>
-    ${fzHist(c)}${e.f&&e.f.serie?`<span class="note">Serie ${esc(e.f.serie)} · ${esc(e.f.marca)} ${esc(e.f.modelo)}</span>`:''}${historiaHTML(c)}</div>`});
+    ${fzHist(c)}${e.f&&e.f.serie?`<span class="note">Serie ${esc(serieL(e.f.serie))} · ${esc(e.f.marca)} ${esc(e.f.modelo)}</span>`:''}${historiaHTML(c)}</div>`});
   if(t)h+=`<div class="panel info"><b style="font-size:16px">Tracto ${esc(t.num)}</b><span>Placas <b>${esc(t.placas)||'—'}</b></span><span>TAG <b>${esc(t.tag)||'—'}</b></span><span>${esc(t.permisionario)} · ${esc(t.operador)}</span><button class="btn s" data-cp="Tracto ${esc(t.num)} · Placas ${esc(t.placas||'?')} · TAG ${esc(t.tag||'?')}">Copiar</button></div>`;
   box.innerHTML=h;
   box.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>copiar(b.dataset.cp));box.querySelectorAll('[data-pdf2]').forEach(b=>b.onclick=()=>abrir(b.dataset.pdf2,b.dataset.n+'.pdf'));
