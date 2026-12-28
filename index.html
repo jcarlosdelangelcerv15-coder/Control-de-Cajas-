@@ -390,12 +390,12 @@ td.nt .nth{display:flex;justify-content:space-between;align-items:center;font-si
 .fza #fzQ{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:11px 12px;margin-top:8px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
 .fza .fzt{font-size:13px;font-weight:700;color:var(--soft);margin:14px 0 2px}.fza .fzr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}.fza .fzt+.fzr{border-top:0}.fza .off{opacity:.5;pointer-events:none}.fza .fzv{white-space:nowrap}.fza .mut{font-style:normal}.fza .fzok{width:100%;padding:10px;margin-top:6px}
 .fza .fzm label{display:block;font-size:13px;font-weight:600;margin:6px 0}.fza .fzm input{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:8px;margin-top:3px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
-#evo .fzpg{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}#evo .fzpg canvas{display:block;width:100%;max-width:900px;margin:0 auto 8px;background:#fff}#evo .fzpg p{color:#fff;text-align:center;padding:40px 20px}#evo .fzpie{padding:10px 14px calc(10px + env(safe-area-inset-bottom));text-align:center}#evo .fzpie a{color:#fff;font-weight:700}
+#evo .fzpg{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}#evo .fzpg img{flex:none;display:block;height:auto;max-width:900px;margin:0 auto}.fza .fzm img{display:block;width:100%;max-width:420px;margin:6px 0;border:1px solid var(--line);border-radius:8px}#evo .fzpg canvas{display:block;width:100%;max-width:900px;margin:0 auto 8px;background:#fff}#evo .fzpg p{color:#fff;text-align:center;padding:40px 20px}#evo .fzpie{padding:10px 14px calc(10px + env(safe-area-inset-bottom));text-align:center}#evo .fzpie a{color:#fff;font-weight:700}
 .hlogo{height:26px;border-radius:5px;background:#fff;padding:2px;margin-right:2px;vertical-align:middle}
 </style>
 <script>
 /* Firebase: misma interfaz que usa la app (collection/onSnapshot, doc/set) */
-window.APPV='1798419600';
+window.APPV='1798425000';
 (function(){function chk(){if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(!t||t===window.APPV)return;const k='appv_'+t;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+t)}).catch(()=>{})}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(chk,5*60*1000)})();
 window.FBDB=function(){
@@ -479,7 +479,7 @@ document.addEventListener('click',e=>{if(e.target&&e.target.id==='fbOut'){if(con
  <div id="info"></div>
  <div class="sheet"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
  <div class="pager" id="pager"></div>
- <details class="more" id="more"><summary>Más: respaldo, Drive y listas <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 27-dic 19:00</span></summary><div id="moreB"></div></details>
+ <details class="more" id="more"><summary>Más: respaldo, Drive y listas <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 27-dic 20:30</span></summary><div id="moreB"></div></details>
 </main>
 <div class="toast" id="toast"></div>
 <script id="datos" type="application/json">null</script>
@@ -1575,6 +1575,7 @@ let FZQ='',FZIDX={},FZNEW=[],FZMAN=[],FZMSG='',FZBUSY='';
 const fzN=s=>String(s??'').normalize('NFD').replace(/[^A-Za-z0-9]/g,'').toUpperCase();
 const fzISO=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const fzDoc=k=>'fzpdf/'+encodeURIComponent(k).replace(/\./g,'%2E');
+const fzOtro=f=>{const x=FZIDX[f.pdf];return typeof x==='string'&&x.startsWith('o:')?x.slice(2):''};
 const fzTiene=f=>!!(f.pdf&&FZIDX[f.pdf]);
 function fzEscucha(){if(!ONDB)return;ONDB.doc('catalogo/fzpdf').onSnapshot(d=>{if(!d.exists)return;let o={};try{o=JSON.parse(d.data().j||'{}')}catch(e){}FZIDX=o;if(F==='fza')fzLista()},()=>{})}
 function fzBusca(q){const n=fzN(q);if(!n)return[];
@@ -1582,16 +1583,16 @@ function fzBusca(q){const n=fzN(q);if(!n)return[];
   return [f.caja,f.ped,f.placas||placaDe(f.caja),f.serie,d+m+y,+d+MES[+m-1]+y,+d+MES[+m-1]+y.slice(2)].some(x=>fzN(x).includes(n))})
   .sort((a,b)=>(b.fecha+(b.hora||'')).localeCompare(a.fecha+(a.hora||'')))}
 function fzFila(f){const vi=fzISO(venceFz(f)),ya=vi<hoyISO();
- return `<div class="fzr"><div><b>${esc(f.caja)}</b> <span class="mut">${esc(f.placas||placaDe(f.caja)||'')}</span><div>Del ${esc(fF(f.fecha))} · <span class="fzv">${ya?'venció':'vence'} ${esc(fF(vi))}</span></div><div class="note">Pedimento ${esc(f.ped||'—')}</div></div>${f.pdf?`<button class="btn" data-fzv="${esc(f.id)}">${fzTiene(f)?'Ver PDF':'PDF sin cargar'}</button>`:'<span class="note">Sin PDF</span>'}</div>`}
+ return `<div class="fzr"><div><b>${esc(f.caja)}</b> <span class="mut">${esc(f.placas||placaDe(f.caja)||'')}</span><div>Del ${esc(fF(f.fecha))} · <span class="fzv">${ya?'venció':'vence'} ${esc(fF(vi))}</span></div><div class="note">Pedimento ${esc(f.ped||'—')}</div></div>${f.pdf?`<button class="btn" data-fzv="${esc(f.id)}">${fzTiene(f)?(FZIDX[f.pdf]==='img'?'Ver foto':fzOtro(f)?'Ver archivo':'Ver PDF'):'Sin cargar'}</button>`:'<span class="note">Sin archivo</span>'}</div>`}
 function fzLista(){const el=$('#fzL');if(!el)return;let h='';
  if(FZQ.trim()){const L=fzBusca(FZQ);h=L.length?`<div class="fzt">${L.length} ${L.length===1?'fianza':'fianzas'}</div>`+L.slice(0,60).map(fzFila).join('')+(L.length>60?'<p class="note">Se muestran las 60 más recientes.</p>':''):'<p class="note">No hay ninguna fianza con ese dato.</p>'}
  else{const A=[...new Set(DB.viajes.filter(v=>activo(v)&&v.caja).map(v=>v.caja))];
   h=A.length?'<div class="fzt">Cajas activas · última fianza registrada</div>'+A.map(c=>{const f=fzEst(c).f;return f?fzFila(f):`<div class="fzr"><div><b>${esc(c)}</b> <span class="mut">${esc(placaDe(c))}</span><div class="mut">Sin fianza registrada</div></div></div>`}).join(''):''}
- el.innerHTML=h;const n=DB.fianzas.length,p=DB.fianzas.filter(fzTiene).length;$('#fzP').textContent=`${n} fianzas registradas · ${p} con PDF cargado`}
+ el.innerHTML=h;const n=DB.fianzas.length,p=DB.fianzas.filter(fzTiene).length;$('#fzP').textContent=`${n} fianzas registradas · ${p} con archivo cargado`}
 function pintaFza(){const K=$('#kpi');K.onchange=null;
  K.innerHTML=`<div class="fza"><div class="panel"><b>Fianzas</b><input id="fzQ" type="search" placeholder="Caja, placas, serie, pedimento o fecha" autocomplete="off" value="${esc(FZQ)}"><div id="fzL"></div></div>
- <div class="panel"><b>Cargar PDFs</b><p class="note">Escoge uno o varios PDF, o el archivo ZIP completo. La app lee la caja, el pedimento y la fecha de cada uno. <span id="fzP"></span></p>
- <label class="btn${FZBUSY?' off':''}">Escoger archivos<input type="file" id="fzF" accept=".pdf,.zip,application/pdf,application/zip" multiple hidden></label><p class="note" id="fzS">${esc(FZBUSY||FZMSG)}</p><div id="fzC"></div></div></div>`;
+ <div class="panel"><b>Cargar fianzas</b><p class="note">Puedes escoger fotos, PDF, Word, Excel, un ZIP u otro archivo. La app lee los datos y tú los confirmas. Lo que no se lee bien queda en blanco. <span id="fzP"></span></p>
+ <label class="btn${FZBUSY?' off':''}">Escoger archivos<input type="file" id="fzF" multiple hidden></label><p class="note" id="fzS">${esc(FZBUSY||FZMSG)}</p><div id="fzC"></div></div></div>`;
  fzLista();fzPend();
  $('#fzQ').oninput=e=>{FZQ=e.target.value;fzLista()};
  $('#fzF').onchange=e=>{const L=[...e.target.files];e.target.value='';if(L.length)fzCarga(L).catch(x=>{fzDi('',`No se pudo cargar: ${x.message||x}`);fzPend()})}}
@@ -1599,7 +1600,12 @@ function fzDi(b,m){FZBUSY=b;if(m!==undefined)FZMSG=m;const s=$('#fzS');if(s)s.te
 /* nuevas: se muestran y solo se guardan cuando él confirma; las que no se pueden leer se capturan a mano */
 function fzPend(){const el=$('#fzC');if(!el)return;
  el.innerHTML=(FZNEW.length?`<div class="fzt">Fianzas nuevas leídas de los PDF</div>${FZNEW.map((x,i)=>`<div class="fzr"><div><b>${esc(x.f.caja)}</b> <span class="mut">${esc(x.f.placas)}</span><div>Del ${esc(fF(x.f.fecha))}</div><div class="note">Pedimento ${esc(x.f.ped)}${fzOtra(x.f)?` · también registrado en la caja ${esc(fzOtra(x.f))}`:''}</div></div><button class="btn s" data-fzq="${i}">Quitar</button></div>`).join('')}<button class="btn p fzok" id="fzG">Guardar ${FZNEW.length} ${FZNEW.length===1?'fianza':'fianzas'}</button>`:'')
- +FZMAN.map((x,i)=>`<div class="fzm" data-i="${i}"><div class="fzt">No se pudieron leer los datos de «${esc(x.n)}»</div><div class="note">Escríbelos como vienen en el papel.</div><label>Caja<input data-m="caja" inputmode="numeric"></label><label>Fecha<input data-m="fecha" type="date"></label><label>Pedimento<input data-m="ped"></label><button class="btn p" data-fzm="${i}">Guardar</button> <button class="btn" data-fzmx="${i}">Quitar</button></div>`).join('')}
+ +FZMAN.map((x,i)=>{const L=[['caja','Caja',' inputmode="numeric"'],['fecha','Fecha',' type="date"'],['ped','Pedimento',''],['placas','Placas','']];
+  return `<div class="fzm" data-i="${i}"><div class="fzt">${esc(x.n)}</div>${x.img?`<img src="data:image/jpeg;base64,${x.b64}" alt="Foto de la fianza">`:''}<div class="note">${fzNota(x)}</div>${L.map(([k,n,a])=>`<label>${n}<input data-m="${k}"${a} value="${esc(x.v[k]||'')}"></label>`).join('')}<div class="note" data-fzo>${esc(fzRep(x.v))}</div><button class="btn p" data-fzm="${i}">Guardar</button> <button class="btn" data-fzmx="${i}">Quitar</button></div>`}).join('');
+ el.oninput=e=>{const m=e.target.dataset.m,d=e.target.closest('.fzm');if(m&&d&&FZMAN[+d.dataset.i]){const x=FZMAN[+d.dataset.i];x.v[m]=e.target.value;d.querySelector('[data-fzo]').textContent=fzRep(x.v)}}}
+const fzRep=v=>{const o=v.caja&&v.ped?fzOtra(v):'';return o?`Ese pedimento también está registrado en la caja ${o}.`:''};
+function fzNota(x){const N={caja:'caja',fecha:'fecha',ped:'pedimento',placas:'placas'},l=x.l||{},si=Object.keys(N).filter(k=>l[k]),no=Object.keys(N).filter(k=>!l[k]).map(k=>N[k]);
+ return (si.length?'Datos leídos del archivo. Compáralos con el papel antes de guardar.'+(no.length?` No se leyó bien: ${no.join(', ')}.`:''):'No se pudieron leer los datos. Escríbelos como vienen en el papel.')+(l.difiere?` El código de barras dice ${esc(l.barras)} y el número impreso se lee distinto.`:'')}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-fzv],[data-fzq],[data-fzm],[data-fzmx],#fzG');if(!b)return;
  const mal=x=>{fzDi('','No se pudo guardar: '+(x.message||x));fzPend()};
  if(b.dataset.fzv){const f=DB.fianzas.find(x=>x.id===b.dataset.fzv);if(f)fzVer(f);return}
@@ -1607,16 +1613,19 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  if(b.dataset.fzmx){FZMAN.splice(+b.dataset.fzmx,1);fzPend();return}
  if(FZBUSY)return;
  if(b.id==='fzG'){const L=FZNEW;FZNEW=[];fzPend();fzGuarda(L).then(n=>fzDi('',`${n} ${n===1?'fianza guardada':'fianzas guardadas'}`)).catch(x=>{const ya=new Set(DB.fianzas.map(f=>f.id));FZNEW=L.filter(y=>!ya.has(y.f.id));mal(x)});return}
- if(b.dataset.fzm){const x=FZMAN[+b.dataset.fzm],g=k=>b.closest('.fzm').querySelector(`[data-m="${k}"]`).value.trim(),f={caja:g('caja'),fecha:g('fecha'),ped:g('ped')};
+ if(b.dataset.fzm){const x=FZMAN[+b.dataset.fzm],g=k=>b.closest('.fzm').querySelector(`[data-m="${k}"]`).value.trim(),f={caja:g('caja'),fecha:g('fecha'),ped:g('ped'),placas:g('placas').toUpperCase()};
   if(!/^\d{5,6}$/.test(f.caja)||!f.fecha||!f.ped){toast('Falta caja, fecha o pedimento');return}
-  if(DB.fianzas.some(y=>fzN(y.ped)===fzN(f.ped)&&y.caja===f.caja)){toast('Esa fianza ya está registrada');return}
+  const ya=DB.fianzas.find(y=>fzN(y.ped)===fzN(f.ped)&&y.caja===f.caja);
+  if(ya&&fzTiene(ya)){toast('Esa fianza ya está registrada con su archivo');return}
+  if(ya&&ya.fecha!==f.fecha){toast(`Esa fianza está registrada con fecha ${fF(ya.fecha)}`);return}
   if(fzOtra(f)&&!confirmar('fzm'+f.caja+f.ped,`Ese pedimento también está registrado en la caja ${fzOtra(f)}. ¿Guardarlo en la ${f.caja}?`))return;
-  fzGuarda([{f:fzNueva({...f,placas:placaDe(f.caja)}),b64:x.b64}]).then(()=>{FZMAN=FZMAN.filter(y=>y!==x);fzPend();fzDi('','Fianza guardada')}).catch(mal)}});
+  fzGuarda([{f:ya||fzNueva(f),b64:x.b64,tipo:x.img?'img':x.o?'o:'+x.o:1}]).then(()=>{FZMAN=FZMAN.filter(y=>y!==x);fzPend();fzDi('','Fianza guardada')}).catch(mal)}});
 const fzOtra=f=>[...new Set(DB.fianzas.filter(y=>fzN(y.ped)===fzN(f.ped)&&y.caja!==f.caja).map(y=>y.caja))].join(', ');
-const fzNueva=o=>({id:uid('f'),hora:'',serie:'',marca:'',modelo:'',nota:'',...o,pdf:`${o.caja} ${o.fecha} ${fzN(o.ped)}`});
-async function fzSubePdf(k,b64){if(b64.length>950000)throw new Error('un PDF pesa más de 700 KB');if(ONDB){if(!navigator.onLine)throw new Error('no hay internet');await ONDB.doc(fzDoc(k)).set({k,data:b64,ms:Date.now()})}else await idbPut(k,b64);FZIDX[k]=1}
+const fzClave=f=>`${f.caja} ${f.fecha} ${fzN(f.ped)}`;
+const fzNueva=o=>({id:uid('f'),hora:'',serie:'',marca:'',modelo:'',nota:'',...o,pdf:fzClave(o)});
+async function fzSubePdf(k,b64,tipo){if(b64.length>950000)throw new Error('un archivo pesa más de 700 KB');if(ONDB){if(!navigator.onLine)throw new Error('no hay internet');await ONDB.doc(fzDoc(k)).set({k,data:b64,ms:Date.now()})}else await idbPut(k,b64);FZIDX[k]=tipo||1}
 async function fzIdx(){if(ONDB)await ONDB.doc('catalogo/fzpdf').set({j:JSON.stringify(FZIDX)})}
-async function fzGuarda(L){let n=0;try{for(const x of L){fzDi(`Guardando ${n+1} de ${L.length}…`);await fzSubePdf(x.f.pdf,x.b64);DB.fianzas.push(x.f);n++}}finally{if(n){await fzIdx();guardar()}FZBUSY='';fzLista()}return n}
+async function fzGuarda(L){let n=0;try{for(const x of L){fzDi(`Guardando ${n+1} de ${L.length}…`);x.f.pdf=x.f.pdf||fzClave(x.f);await fzSubePdf(x.f.pdf,x.b64,x.tipo);if(!DB.fianzas.includes(x.f))DB.fianzas.push(x.f);n++}}finally{if(n){await fzIdx();guardar()}FZBUSY='';fzLista()}return n}
 let _pj;function fzPdfjs(){return _pj=_pj||new Promise((ok,no)=>{const s=document.createElement('script');s.src='lib/pdf.min.js';s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc='lib/pdf.worker.min.js';ok(pdfjsLib)};s.onerror=()=>{_pj=null;no(new Error('no se pudo abrir el lector de PDF; revisa tu internet'))};document.head.appendChild(s)})}
 const fzAbre=async u=>(await fzPdfjs()).getDocument({data:u,isEvalSupported:false}).promise;
 const fzB64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
@@ -1628,31 +1637,50 @@ async function fzLee(u8){const doc=await fzAbre(u8.slice());try{const inf=((awai
   const suelto=r=>(it.find(x=>r.test(x.s))||{s:''}).s,fe=suelto(/^\d\d\/\d\d\/\d{4}$/).split('/');
   const f={caja:val(/^No\. Econ/),ped:suelto(/^\d\d \d{3} \d{7}$/),fecha:fe.length===3?`${fe[2]}-${fe[1]}-${fe[0]}`:'',hora:suelto(/^\d\d:\d\d:\d\d$/),placas:val(/^No\. de Placas/),serie:val(/^No\. de Serie/),marca:val(/^Marca/),modelo:val(/^Modelo/)};
   return /^\d{5,6}$/.test(f.caja)&&f.ped&&f.fecha?{f}:{}}finally{doc.destroy()}}
-async function fzUnzip(buf){const u=new Uint8Array(buf),d=new DataView(buf),out=[];let e=u.length-22;while(e>=0&&d.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('el ZIP está dañado');
+async function fzUnzip(buf,rx=/^(?!.*(^|\/)[._]).*[^\/]$/){const u=new Uint8Array(buf),d=new DataView(buf),out=[];let e=u.length-22;while(e>=0&&d.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('el ZIP está dañado');
  let p=d.getUint32(e+16,true);for(let i=0,n=d.getUint16(e+10,true);i<n;i++){const m=d.getUint16(p+10,true),cs=d.getUint32(p+20,true),nl=d.getUint16(p+28,true),xl=d.getUint16(p+30,true),cl=d.getUint16(p+32,true),o=d.getUint32(p+42,true),name=new TextDecoder().decode(u.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;
-  if(!/\.pdf$/i.test(name)||/^__MACOSX/.test(name))continue;const st=o+30+d.getUint16(o+26,true)+d.getUint16(o+28,true),raw=u.subarray(st,st+cs);
+  if(!rx.test(name)||/^__MACOSX/.test(name))continue;const st=o+30+d.getUint16(o+26,true)+d.getUint16(o+28,true),raw=u.subarray(st,st+cs);
   out.push({n:name.split('/').pop(),u:m===0?raw.slice():new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())})}return out}
+/* fotos y otros formatos: se leen en este aparato y él confirma */
+let _lf;const fzLector=()=>_lf=_lf||new Promise((ok,no)=>{const s=document.createElement('script');s.src='lib/leer-foto.js';s.onload=()=>ok(leerFoto);s.onerror=()=>{_lf=null;no(new Error('no se pudo abrir el lector de fotos'))};document.head.appendChild(s)});
+async function fzFoto(im){try{const {caja,ped,fecha,placas,barras,difiere}=await (await fzLector()).leer(im);return{caja,ped,fecha,placas,barras,difiere}}catch(e){console.warn(e);return{}}}
+async function fzPdfFoto(u8){try{const doc=await fzAbre(u8.slice());try{const pg=await doc.getPage(1),v1=pg.getViewport({scale:1}),v=pg.getViewport({scale:2400/Math.max(v1.width,v1.height)}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;return await fzFoto(c)}finally{doc.destroy()}}catch(e){return{}}}
+const fzImg=b=>new Promise((ok,no)=>{const u=URL.createObjectURL(b),im=new Image();im.onload=()=>ok(im);im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('foto'))};im.src=u});
+async function fzOtroTipo(x,base){const ext=(x.n.match(/\.([^.]+)$/)||['',''])[1].toLowerCase(),bl=new Blob([x.u]);let im=null;
+ try{im=await fzImg(ext==='svg'?new Blob([]):bl)}catch(e){}
+ if(im){const l=await fzFoto(im);URL.revokeObjectURL(im.src);const b=(await comprime(new File([bl],x.n))).split(',')[1];return b.length>950000?{mal:base+' (la foto pesa mucho)'}:{n:base,b64:b,img:1,l,v:{...l}}}
+ if(x.u.length>700000)return{mal:base+(/^hei[cf]$/.test(ext)?' (este aparato no abre fotos HEIC; cárgala desde el iPhone)':' (pesa más de 700 KB)')};
+ let l={},txt='';
+ try{if(ext==='docx'){const P=await fzUnzip(x.u.slice().buffer,/^word\/(document\.xml|media\/.+)$/);const d=P.find(y=>y.n==='document.xml');if(d)txt=new TextDecoder().decode(d.u).replace(/<\/w:(p|tc)>|<w:tab\/>/g,'\n').replace(/<[^>]+>/g,'');
+   if(!/\d{2} ?\d{3} ?\d{7}/.test(txt))for(const m of P.filter(y=>y!==d)){try{l=await fzFoto(await fzImg(new Blob([m.u])))}catch(e){}if(l.ped)break}}
+  else if(/^xls[xmb]?$/.test(ext)){const wb=XLSX.read(x.u,{type:'array'});txt=wb.SheetNames.map(n=>XLSX.utils.sheet_to_csv(wb.Sheets[n],{FS:'\n',dateNF:'dd/mm/yyyy'})).join('\n')}
+  else if(/^(txt|csv|eml|html?|xml|json|rtf)$/.test(ext))txt=new TextDecoder().decode(x.u).replace(/<[^>]+>/g,'\n');
+  if(txt&&!l.ped){const c=(await fzLector()).campos(txt),u=a=>new Set(a).size===1?a[0]:'';l={caja:u(c.caja),ped:u(c.ped),fecha:u(c.fecha),placas:u(c.placas)}}}catch(e){console.warn(e)}
+ return{n:base,b64:fzB64(x.u),o:x.n.slice(-60),l,v:{...l}}}
 async function fzCarga(files){if(FZBUSY)return;fzDi('Leyendo archivos…','');const L=[];
  for(const f of files){const b=await f.arrayBuffer();if(/\.zip$/i.test(f.name))L.push(...await fzUnzip(b));else L.push({n:f.name,u:new Uint8Array(b)})}
  let sub=0,ya=0,cam=0;const mal=[];
- try{for(let i=0;i<L.length;i++){fzDi(`Leyendo ${i+1} de ${L.length}…`);const x=L[i],base=x.n.replace(/\.pdf$/i,'');
-  if(x.u.length>700000){mal.push(base+' (pesa más de 700 KB)');continue}
+ try{for(let i=0;i<L.length;i++){fzDi(`Leyendo ${i+1} de ${L.length}…`);const x=L[i],base=x.n.replace(/\.[^.]+$/,''),esPdf=String.fromCharCode(...x.u.subarray(0,5))==='%PDF-';
+  if(!esPdf){const y=await fzOtroTipo(x,base);if(y.mal)mal.push(y.mal);else FZMAN.push(y);continue}
+  if(x.u.length>700000){mal.push(base+' (pesa más de 700 KB; una foto sí se puede cargar)');continue}
   let r;try{r=await fzLee(x.u)}catch(e){if(/lector/.test(e.message))throw e;mal.push(base+' (no se pudo abrir)');continue}
   if(r.no){mal.push(base+' (no es el PDF original)');continue}
   const c=r.f?DB.fianzas.filter(y=>fzN(y.ped)===fzN(r.f.ped)&&y.caja===r.f.caja):[],f=r.f?c.find(y=>y.pdf===base)||c.find(y=>!fzTiene(y))||c[0]:DB.fianzas.find(y=>y.pdf===base);
-  if(f){if(fzTiene(f)){ya++;continue}if(!f.pdf){f.pdf=`${f.caja} ${f.fecha} ${fzN(f.ped)}`;cam=1}await fzSubePdf(f.pdf,fzB64(x.u));sub++}
+  if(f){if(fzTiene(f)){ya++;continue}if(!f.pdf){f.pdf=fzClave(f);cam=1}await fzSubePdf(f.pdf,fzB64(x.u));sub++}
   else if(r.f){if(FZNEW.some(y=>fzN(y.f.ped)===fzN(r.f.ped)&&y.f.caja===r.f.caja))ya++;else FZNEW.push({f:fzNueva(r.f),b64:fzB64(x.u)})}
-  else FZMAN.push({n:base,b64:fzB64(x.u)})}}
+  else{const l=await fzPdfFoto(x.u);FZMAN.push({n:base,b64:fzB64(x.u),l,v:{...l}})}}}
  finally{if(sub)await fzIdx();if(cam)guardar();FZBUSY=''}
- fzDi('',[sub?`${sub} PDF cargados`:'',ya?`${ya} ya estaban`:'',FZNEW.length?`${FZNEW.length} ${FZNEW.length===1?'fianza nueva':'fianzas nuevas'} por guardar`:'',mal.length?'No se cargaron: '+mal.join(', '):''].filter(Boolean).join(' · ')||'No encontré ningún PDF en lo que escogiste');fzLista();fzPend()}
+ fzDi('',[sub?`${sub} PDF cargados`:'',ya?`${ya} ya estaban`:'',FZNEW.length?`${FZNEW.length} ${FZNEW.length===1?'fianza nueva':'fianzas nuevas'} por guardar`:'',FZMAN.length?`${FZMAN.length} por revisar y guardar`:'',mal.length?'No se cargaron: '+mal.join(', '):''].filter(Boolean).join(' · ')||'No encontré archivos en lo que escogiste');fzLista();fzPend()}
 async function fzTrae(k){if(ONDB){const d=await ONDB.doc(fzDoc(k)).get();return d&&d.exists?d.data().data:null}return await b64De(k)}
 async function fzVer(f){let o=document.getElementById('evo');if(o)o.remove();o=document.createElement('div');o.id='evo';
  o.innerHTML=`<div class="evh"><b>${esc(f.caja)}</b><span>Fianza del ${esc(fF(f.fecha))}</span><button id="evc">Cerrar</button></div><div class="fzpg"><p>Abriendo…</p></div>`;document.body.appendChild(o);let url='';
  o.querySelector('#evc').onclick=()=>{o.remove();if(url)URL.revokeObjectURL(url)};const g=o.querySelector('.fzpg');let b=null;
  try{b=await fzTrae(f.pdf)}catch(e){g.innerHTML='<p>No se pudo abrir. Revisa tu internet.</p>';return}
- if(!b){g.innerHTML='<p>Este PDF todavía no está cargado en la app. Se carga en ☰ → Fianzas → Cargar PDFs.</p>';return}
- url=URL.createObjectURL(blobDe(b,'application/pdf'));
- const pie=document.createElement('div');pie.className='fzpie';pie.innerHTML=`<a href="${url}" target="_blank">Abrir el PDF original</a>`;o.appendChild(pie);
+ if(!b){g.innerHTML='<p>Este archivo todavía no está cargado en la app. Se carga en ☰ → Fianzas → Cargar fianzas.</p>';return}
+ const otro=fzOtro(f),img=!otro&&/^\/9j\//.test(b);url=URL.createObjectURL(blobDe(b,otro?'application/octet-stream':img?'image/jpeg':'application/pdf'));
+ const pie=document.createElement('div');pie.className='fzpie';pie.innerHTML=`<a href="${url}" ${otro?`download="${esc(otro)}"`:'target="_blank"'}>${otro?'Descargar el archivo':img?'Abrir la foto':'Abrir el PDF original'}</a>`;o.appendChild(pie);
+ if(otro){g.innerHTML=`<p>${esc(otro)}<br>Este tipo de archivo no se ve dentro de la app. Descárgalo para abrirlo.</p>`;return}
+ if(img){g.innerHTML='';const im=new Image();im.src=url;im.alt='Fianza';g.appendChild(im);return}
  try{const doc=await fzAbre(fzU8(b));g.innerHTML='';for(let i=1;i<=doc.numPages;i++){const pg=await doc.getPage(i),v=pg.getViewport({scale:2}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;g.appendChild(c);await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise}}catch(e){g.innerHTML='<p>No se pudo mostrar aquí. Usa «Abrir el PDF original».</p>'}}
 </script>
 </body></html>
