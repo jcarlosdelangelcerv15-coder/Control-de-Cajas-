@@ -47,13 +47,25 @@ service cloud.firestore {
     // ---------- permisos ----------
     match /usuarios/{uid} {
       allow get: if request.auth != null && request.auth.uid == uid;
-    }
-    match /solicitudes/{uid} {
-      allow create: if request.auth != null && request.auth.uid == uid
-        && !exists(/databases/$(database)/documents/usuarios/$(uid))
-        && request.resource.data.keys().hasOnly(['email', 'ms'])
+      // La persona se da de alta sola únicamente con una invitación vigente y sin usar, y solo con el permiso que trae.
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['nombre', 'nivel', 'laredo', 'nacional', 'activo', 'email', 'ms', 'inv'])
+        && request.resource.data.inv is string
         && request.resource.data.email == request.auth.token.email
-        && request.resource.data.ms is number;
+        && invitacionSirve(request.resource.data)
+        && getAfter(/databases/$(database)/documents/invitaciones/$(request.resource.data.inv)).data.por == uid;
+    }
+    function invitacionSirve(d) {
+      let i = get(/databases/$(database)/documents/invitaciones/$(d.inv)).data;
+      return !('por' in i) && i.vence > request.time.toMillis() && d.activo == true
+        && d.nombre == i.nombre && d.nivel == i.nivel && d.laredo == i.laredo && d.nacional == i.nacional;
+    }
+    match /invitaciones/{id} {
+      allow get: if request.auth != null;
+      allow update: if request.auth != null && !('por' in resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['por'])
+        && request.resource.data.por == request.auth.uid
+        && getAfter(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.inv == id;
     }
 
     // ---------- Laredo ----------

@@ -396,6 +396,7 @@ td.nt .nth{display:flex;justify-content:space-between;align-items:center;font-si
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
 <script src="config.js"></script>
 <style>
+#fbLogin [hidden]{display:none!important}
 #fbLogin{position:fixed;inset:0;z-index:999;background:#0f2747;display:flex;align-items:center;justify-content:center;padding:20px}
 #fbLogin .bx{background:#fff;color:#14213d;border-radius:16px;padding:24px;width:100%;max-width:340px;text-align:center;font:15px system-ui,-apple-system,sans-serif}
 #fbLogin img{width:150px;border-radius:20px;margin-bottom:6px}
@@ -421,6 +422,11 @@ window.APPV='1798504000';
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(chk,5*60*1000)})();
 /* Permisos: el dueño ve y cambia todo; los demás según usuarios/{uid}. Quien manda son las reglas de Firestore; esto solo acomoda la pantalla. */
 window.PERM=null;
+/* Invitación: llega en el enlace (#inv=…), sirve una sola vez y trae el permiso que eligió el administrador */
+const invLee=()=>{try{return localStorage.getItem('cc_inv')||''}catch(e){return window._inv||''}},invQuita=()=>{window._inv='';try{localStorage.removeItem('cc_inv')}catch(e){}};
+(()=>{const toma=()=>{const m=location.hash.match(/^#inv=([A-Za-z0-9_-]{16,64})$/);if(!m)return false;window._inv=m[1];try{localStorage.setItem('cc_inv',m[1])}catch(e){}history.replaceState(null,'',location.pathname+location.search);return true};toma();window.addEventListener('hashchange',()=>{if(toma())location.reload()})})();
+async function invUsa(fs,u,t){const ri=fs.doc('invitaciones/'+t),d=await conLimite(ri.get({source:'server'}),15000);if(!d.exists)throw {code:'inv'};const i=d.data();if(i.por||i.vence<Date.now())throw {code:'inv'};
+  const o={nombre:i.nombre,nivel:i.nivel,laredo:i.laredo,nacional:i.nacional,activo:true,email:u.email||'',ms:Date.now(),inv:t},b=fs.batch();b.set(fs.doc('usuarios/'+u.uid),o);b.update(ri,{por:u.uid});await conLimite(b.commit(),15000);return permDe(u.uid,o)}
 const esDueno=()=>!PERM||!!PERM.dueno;
 const puede=(op,que)=>esDueno()||(!!PERM[op]&&(que!=='gestionar'||PERM.nivel==='gestionar'));
 const permDe=(uid,d)=>d&&d.activo===true&&(d.laredo||d.nacional)?{uid,nivel:d.nivel==='gestionar'?'gestionar':'ver',laredo:!!d.laredo,nacional:!!d.nacional,nombre:String(d.nombre||'')}:null;
@@ -430,18 +436,17 @@ async function permLee(fs,u){
   try{const d=await conLimite(fs.doc('usuarios/'+u.uid).get({source:'server'}),15000);return d.exists?permDe(u.uid,d.data()):null}catch(e){if((e&&e.code)==='permission-denied')return null;throw e}}
 async function permOlvida(fs){try{Object.keys(localStorage).forEach(k=>{if(/^(perm_|gs_sent|control_cajas)/.test(k)||(typeof KEY!=='undefined'&&k===KEY))localStorage.removeItem(k)})}catch(e){}
   window._sinCopia=1;try{await fs.terminate();await fs.clearPersistence()}catch(e){}}
-function permEspera(fs,u,sinRed){let d=document.getElementById('fbLogin');if(!d){d=document.createElement('div');d.id='fbLogin';document.body.appendChild(d)}
-  d.innerHTML=`<div class="bx"><img src="icons/yajoh-app-512.png" alt=""><div style="font-weight:700;font-size:18px;margin-bottom:8px">${sinRed?'No hay conexión':'Falta tu permiso'}</div><div>${sinRed?'Revisa tu internet y vuelve a intentar.':'Tu cuenta ya existe. El administrador tiene que darte acceso. En cuanto lo haga, esta pantalla se abre sola.'}</div>${sinRed?'<button id="fbRe">Volver a intentar</button>':''}<button id="fbSal" style="background:#e8edf5;color:#14213d">Cerrar sesión</button></div>`;
+function permEspera(fs,u,sinRed,mala){let d=document.getElementById('fbLogin');if(!d){d=document.createElement('div');d.id='fbLogin';document.body.appendChild(d)}
+  d.innerHTML=`<div class="bx"><img src="icons/yajoh-app-512.png" alt=""><div style="font-weight:700;font-size:18px;margin-bottom:8px">${sinRed?'No hay conexión':mala?'Esta invitación ya no sirve':'Necesitas una invitación'}</div><div>${sinRed?'Revisa tu internet y vuelve a intentar.':mala?'Ya se usó o ya venció. Pide que te manden otra.':'Pide que te manden el enlace de invitación y ábrelo en este teléfono.'}</div>${sinRed?'<button id="fbRe">Volver a intentar</button>':''}<button id="fbSal" style="background:#e8edf5;color:#14213d">Cerrar sesión</button></div>`;
   d.querySelector('#fbSal').onclick=()=>firebase.auth().signOut().then(()=>location.reload());if(sinRed){d.querySelector('#fbRe').onclick=()=>location.reload();return}
-  fs.doc('solicitudes/'+u.uid).set({email:u.email||'',ms:Date.now()}).catch(()=>{});
   fs.doc('usuarios/'+u.uid).onSnapshot(x=>{if(x.exists&&permDe(u.uid,x.data()))location.reload()},()=>{})}
 /* devuelve true cuando ya se puede abrir la app */
 async function permEntra(fs,u){const K='perm_'+u.uid,J=JSON.stringify;let c=null;try{c=JSON.parse(localStorage.getItem(K))}catch(e){}
   const pon=p=>{try{p?localStorage.setItem(K,J(p)):localStorage.removeItem(K)}catch(e){}};
   const cambio=async p=>{if(J(p)===J(PERM))return;if(!p||!p.dueno)await permOlvida(fs);pon(p);location.reload()};
   if(c&&c.uid===u.uid){PERM=c;permLee(fs,u).then(cambio).catch(()=>{})}
-  else{let p;try{p=await permLee(fs,u)}catch(e){permEspera(fs,u,true);return false}if(!p){permEspera(fs,u);return false}pon(p);PERM=p}
-  if(!PERM.dueno)fs.doc('usuarios/'+u.uid).onSnapshot({includeMetadataChanges:true},d=>{if(!d.metadata.fromCache)cambio(d.exists?permDe(u.uid,d.data()):null)},()=>{});
+  else{let p,mala=false;try{p=await permLee(fs,u);const t=invLee();if(!p&&t){try{p=await invUsa(fs,u,t);invQuita()}catch(e){if(e&&e.code==='unavailable')throw e;invQuita();mala=true}}}catch(e){permEspera(fs,u,true);return false}if(!p){permEspera(fs,u,false,mala);return false}pon(p);PERM=p}
+  invQuita();if(!PERM.dueno)fs.doc('usuarios/'+u.uid).onSnapshot({includeMetadataChanges:true},d=>{if(!d.metadata.fromCache)cambio(d.exists?permDe(u.uid,d.data()):null)},()=>{});
   document.body.classList.toggle('sv',!puede('laredo','gestionar')&&!puede('nacional','gestionar'));document.body.classList.toggle('nodu',!PERM.dueno);if(!PERM.dueno){const q=document.querySelector('#more summary');if(q&&q.firstChild)q.firstChild.textContent='Tu cuenta '}return true}
 window.FBDB=function(){
   if(!window.firebase||!window.FB_CONFIG)return Promise.resolve(null);
@@ -458,11 +463,15 @@ window.FBDB=function(){
       if(u){permEntra(fs,u).then(ok=>{if(!ok)return;const l=document.getElementById('fbLogin');if(l)l.remove();res(api)});return}
       if(document.getElementById('fbLogin'))return;
       const d=document.createElement('div');d.id='fbLogin';
-      d.innerHTML='<form class="bx"><img src="icons/yajoh-app-512.png" alt=""><div style="font-weight:700;font-size:18px;margin-bottom:8px">Control de cajas</div><input type="email" id="fbE" placeholder="Correo" autocomplete="username" required><input type="password" id="fbP" placeholder="Contraseña" autocomplete="current-password" required><button>Entrar</button><div class="er" id="fbEr"></div><button type="button" id="fbOl" style="background:none;color:#1f6fd1;font-weight:600;margin-top:0">Olvidé mi contraseña</button></form>';
+      d.innerHTML='<form class="bx"><img src="icons/yajoh-app-512.png" alt=""><div style="font-weight:700;font-size:18px;margin-bottom:8px" id="fbT">Control de cajas</div><div id="fbN" style="margin-bottom:6px" hidden>Escribe tu correo e inventa una contraseña. Con eso entras.</div><input type="email" id="fbE" placeholder="Correo" autocomplete="username" required><input type="password" id="fbP" placeholder="Contraseña" autocomplete="current-password" required><button>Entrar</button><div class="er" id="fbEr"></div><button type="button" id="fbOl" style="background:none;color:#1f6fd1;font-weight:600;margin-top:0">Olvidé mi contraseña</button><button type="button" id="fbC" style="background:none;color:#1f6fd1;font-weight:600;margin-top:0" hidden></button></form>';
       document.body.appendChild(d);
+      let alta=!!invLee();const modo=()=>{d.querySelector('#fbT').textContent=alta?'Crea tu acceso':'Control de cajas';d.querySelector('#fbN').hidden=!alta;d.querySelector('#fbP').placeholder=alta?'Inventa una contraseña (8 o más)':'Contraseña';d.querySelector('#fbP').autocomplete=alta?'new-password':'current-password';d.querySelector('#fbOl').hidden=alta;const c=d.querySelector('#fbC');c.hidden=!invLee();c.textContent=alta?'Ya tengo cuenta':'Crear mi acceso'};modo();
+      d.querySelector('#fbC').onclick=()=>{alta=!alta;document.getElementById('fbEr').textContent='';modo()};
       d.querySelector('#fbOl').onclick=()=>{const m=document.getElementById('fbE').value.trim(),er=document.getElementById('fbEr');if(!m){er.textContent='Escribe arriba tu correo y vuelve a tocar aquí';return}er.textContent='Enviando…';
         firebase.auth().languageCode='es';firebase.auth().sendPasswordResetEmail(m).then(()=>{er.textContent='Si ese correo tiene cuenta, te llegará un mensaje para poner tu contraseña. Revisa también el correo no deseado.'}).catch(x=>{er.textContent=/user-not-found/.test(x.code||'')?'Si ese correo tiene cuenta, te llegará un mensaje para poner tu contraseña. Revisa también el correo no deseado.':/invalid-email/.test(x.code||'')?'Ese correo no está bien escrito':'No se pudo enviar. Revisa tu internet e intenta otra vez.'})};
       d.querySelector('form').onsubmit=e=>{e.preventDefault();document.getElementById('fbEr').textContent='Entrando…';
+        if(alta){const cl=document.getElementById('fbP').value,er=document.getElementById('fbEr');if(cl.length<8){er.textContent='La contraseña debe tener 8 letras o números, o más';return}
+          firebase.auth().createUserWithEmailAndPassword(document.getElementById('fbE').value.trim(),cl).catch(x=>{const c=x.code||'';er.textContent=/email-already/.test(c)?'Ese correo ya tiene cuenta. Toca «Ya tengo cuenta»':/invalid-email/.test(c)?'Ese correo no está bien escrito':/weak-password|password-does/.test(c)?'Usa una contraseña más larga':/admin-restricted|operation-not-allowed/.test(c)?'Todavía no se pueden crear cuentas. Avísale a quien te invitó':'No se pudo crear. Revisa tu internet e intenta otra vez'});return}
         firebase.auth().signInWithEmailAndPassword(document.getElementById('fbE').value.trim(),document.getElementById('fbP').value)
           .catch(x=>{document.getElementById('fbEr').textContent=/password|credential|user/i.test(x.code||'')?'Correo o contraseña incorrectos':'No se pudo entrar: '+(x.message||x)})};
     });
