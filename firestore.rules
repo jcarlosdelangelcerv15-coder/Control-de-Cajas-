@@ -1,8 +1,42 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // Cuenta de la app: ve y cambia todo.
+    function esLogistica() {
+      return request.auth != null && request.auth.uid == 'UID_DE_LOGISTICA';
+    }
+
+    // Usuario del atajo de WhatsApp: solo lee la lista de cajas activas y entrega archivos nuevos.
+    function esReceptor() {
+      return request.auth != null && request.auth.uid == 'UID_DEL_RECEPTOR';
+    }
+    function momentoValido(k) {
+      return k in ['w_sal', 'w_sin', 'w_pan', 'w_bol', 'cp', 'lay', 'ccp', 'doda', 'entry', 'gen'];
+    }
+
     match /{document=**} {
-      allow read, write: if request.auth != null;
+      allow read, write: if esLogistica();
+    }
+
+    match /catalogo/activas {
+      allow get: if esReceptor();
+    }
+
+    match /evid/{id} {
+      allow create: if esReceptor()
+        && request.resource.data.keys().hasOnly(['vid', 'k', 'data', 'ms'])
+        && request.resource.data.vid is string
+        && request.resource.data.data is string
+        && momentoValido(request.resource.data.k);
+    }
+
+    match /evq/{id} {
+      allow create: if esReceptor()
+        && request.resource.data.keys().hasOnly(['vid', 'caja', 'k', 'n', 'tipo', 't', 'mom'])
+        && request.resource.data.vid is string
+        && momentoValido(request.resource.data.k)
+        && request.resource.data.tipo in ['pdf', 'img'];
     }
   }
 }
