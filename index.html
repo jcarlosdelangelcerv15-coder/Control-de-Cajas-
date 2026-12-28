@@ -458,8 +458,9 @@ async function fbImportar(files){
   for(let i=0;i<ops.length;i+=400){const b=fs.batch();ops.slice(i,i+400).forEach(([k,id])=>{const r=fs.collection('viajes').doc(id);k==='set'?b.set(r,JSON.parse(JSON.stringify(viajes[id]))):b.delete(r)});await b.commit();$('#saved').textContent=`Cargando… ${Math.min(i+400,ops.length)}/${ops.length}`}
   if(cat){const c={tractos:cat.tractos||[],operadores:cat.operadores||[],cajas:cat.cajas||{},conf:resp&&cat.conf?cat.conf:DB.conf,fzN:cat.fianzas||[]};await fs.doc('catalogo/general').set(JSON.parse(JSON.stringify(c)))}
   if(resp&&resp.fzidx)await fs.doc('catalogo/fzpdf').set({j:JSON.stringify(resp.fzidx)});
+  if(resp&&Array.isArray(resp.viajesN))for(let i=0;i<resp.viajesN.length;i+=400){const b=fs.batch();resp.viajesN.slice(i,i+400).forEach(v=>{if(v&&v.id)b.set(fs.collection('viajesN').doc(v.id),JSON.parse(JSON.stringify(v)))});await b.commit()}if(resp&&resp.nacional)await fs.doc('catalogo/nacional').set(JSON.parse(JSON.stringify(resp.nacional)));
   toast('Datos cargados. Recargando…');setTimeout(()=>location.reload(),1200)}
-function respaldoCompleto(){const c=catObj();const o={respaldo:1,fecha:Date.now(),app:window.APPV,viajes:DB.viajes,catalogo:{tractos:c.tractos||[],operadores:c.operadores||[],cajas:c.cajas||{},conf:c.conf||{},fianzas:c.fzN||[]},fzidx:typeof FZIDX!=='undefined'?FZIDX:{}};
+function respaldoCompleto(){const c=catObj();const o={respaldo:1,fecha:Date.now(),app:window.APPV,viajes:DB.viajes,catalogo:{tractos:c.tractos||[],operadores:c.operadores||[],cajas:c.cajas||{},conf:c.conf||{},fianzas:c.fzN||[]},fzidx:typeof FZIDX!=='undefined'?FZIDX:{},...(window.NAC?NAC.datos():{})};
  const d=new Date(),p=n=>String(n).padStart(2,'0'),nm=`Respaldo_Clean_${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.json`;
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.download=nm;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast(`Respaldo listo: ${DB.viajes.length} viajes`)}
 document.addEventListener('click',e=>{if(e.target&&e.target.id==='fbResp')respaldoCompleto()});
@@ -472,11 +473,11 @@ document.addEventListener('click',e=>{if(e.target&&e.target.id==='fbOut'){if(con
 <button class="hb" id="bGT">Pegar lista de GT</button><button class="hb p" id="bNew">+ Caja</button></header>
 <div id="nvd" hidden><div class="nvp"><div class="nvh"><b>Secciones</b><button class="hb sm" id="nvx">Cerrar</button></div>
 <div class="nvg">Operación del día</div><button data-g="act">Hoy</button><button data-g="I">Impos</button><button data-g="T">En tránsito</button><button data-g="P">En planta</button><button data-g="E">Expos</button>
-<div class="nvg">Gestión</div><button data-g="qns">Por confirmar</button><button data-g="res">Resumen</button><button data-g="rel">Relevos</button><button data-g="pap">Papeles</button><button data-g="fza">Fianzas</button><button data-g="flo">Flotilla</button>
+<div class="nvg">Gestión</div><button data-g="qns">Por confirmar</button><button data-g="res">Resumen</button><button data-g="rel">Relevos</button><button data-g="pap">Papeles</button><button data-g="fza">Fianzas</button><button data-g="cli">Clientes</button><button data-g="flo">Flotilla</button>
 <div class="nvg">Monitoreo</div><button data-g="mon">Consola</button><button data-g="bit">Bitácora para el cliente</button><button data-g="per">Perímetros</button>
 <div class="nvg">Consulta</div><button data-g="all">Histórico</button></div></div>
 <main>
- <div class="bar"><button class="nvb" id="nvb">☰ <span id="nvl">Hoy</span></button><div class="seg" id="seg"><button data-f="act" class="on">Hoy</button><button data-f="I">Impos</button><button data-f="T">En tránsito</button><button data-f="P">En planta</button><button data-f="E">Expos</button><button data-f="all">Histórico</button><button data-f="pap">Papeles</button><button data-f="qns">Por confirmar</button><button data-f="res">Resumen</button><button data-f="rel">Relevos</button><button data-f="fza">Fianzas</button><button data-f="flo">Flotilla</button><button data-f="mon">Consola</button><button data-f="bit">Bitácora</button><button data-f="per">Perímetros</button></div>
+ <div class="bar"><button class="nvb" id="nvb">☰ <span id="nvl">Hoy</span></button><div class="seg" id="seg"><button data-f="act" class="on">Hoy</button><button data-f="I">Impos</button><button data-f="T">En tránsito</button><button data-f="P">En planta</button><button data-f="E">Expos</button><button data-f="all">Histórico</button><button data-f="pap">Papeles</button><button data-f="qns">Por confirmar</button><button data-f="res">Resumen</button><button data-f="rel">Relevos</button><button data-f="fza">Fianzas</button><button data-f="cli">Clientes</button><button data-f="flo">Flotilla</button><button data-f="mon">Consola</button><button data-f="bit">Bitácora</button><button data-f="per">Perímetros</button></div>
  <span class="cnt" id="cnt"></span></div>
  <div id="nc" class="panel" hidden><b>Agregar caja nueva</b> <span class="note">Llena todo. No se guarda nada hasta que le des «Agregar».</span>
   <div class="ncg"><label>Número de caja<input id="ncC" inputmode="numeric" placeholder="ej. 500123"></label>
@@ -600,7 +601,7 @@ function guardar(){if(ONDB){guardarNube();return}DB.guardado=Date.now();const j=
   clearTimeout(guardar._t);guardar._t=setTimeout(()=>escribirArchivo(j),1500);marcaGuardado()}
 /* nube (cuando se abre como link) */
 let ONDB=null,LAST={},LASTCAT='',WQ=Promise.resolve(),NUBEOK=false,PENDR=false;
-const FZIDS=new Set(FZSEED.map(f=>f.id));const catObj=()=>({tractos:DB.tractos,cajas:DB.cajas,conf:DB.conf,operadores:DB.operadores,fzN:(DB.fianzas||[]).filter(f=>!FZIDS.has(f.id))});
+const FZIDS=new Set(FZSEED.map(f=>f.id));const soloN=t=>!!t.fuera&&Array.isArray(t.ops)&&t.ops.length>0;const catObj=()=>({tractos:(DB.tractos||[]).filter(t=>!soloN(t)),cajas:DB.cajas,conf:DB.conf,operadores:DB.operadores,fzN:(DB.fianzas||[]).filter(f=>!FZIDS.has(f.id))});
 function marcarBase(){LAST={};DB.viajes.forEach(v=>LAST[v.id]=JSON.stringify(v));LASTCAT=JSON.stringify(catObj())}
 function escribe(path,obj){const ref=ONDB.doc(path);const o=JSON.parse(JSON.stringify(obj));WQ=WQ.then(()=>ref.set(o)).then(()=>{NUBEOK=true;marcaGuardado()}).catch(e=>{toast(e&&e.code==='quota_exceeded'?'Ya no cabe más información en la nube':'No se pudo guardar en la nube: revisa tu internet');$('#saved').textContent='Sin guardar'})}
 /* 22-dic: lista corta de cajas activas para el atajo de WhatsApp (catalogo/activas) */
@@ -608,9 +609,9 @@ function escribe(path,obj){const ref=ONDB.doc(path);const o=JSON.parse(JSON.stri
 const ACTO=['I','T','M','C','P','R','S','E','N'],ACTN={I:'Impo por cruzar',T:'Impo en Sinter',M:'Impo en Morelos',C:'Impo rumbo a la cita',P:'En planta',R:'Expo rumbo a Laredo',S:'Expo en Sinter',E:'Expo',N:'Sin definir'};
 /* color de cada estatus, igual que los encabezados del tablero (solo en la lista del atajo, a petición de Carlos) */
 const ACTC={I:'🔵',T:'🟠',M:'⚫',C:'🟡',P:'🟣',R:'🔴',S:'🟢',E:'🔴'};
-let LASTACT='';function activasNube(){if(!ONDB||!DB||!DB.viajes)return;let L;try{L=DB.viajes.filter(activo).map(v=>{const g=sub(v);return {id:v.id,c:String(v.caja||''),o:ACTO.indexOf(g),t:`${ACTC[g]||'⚪'} ${g==='P'?(v.sent||'')+' en planta':(ACTN[g]||GRP[g]||'Sin definir')} · ${v.caja} · ${v.cliente||''}`.trim()}}).sort((a,b)=>(a.o<0?99:a.o)-(b.o<0?99:b.o)||a.c.localeCompare(b.c)).map(({o,...x})=>x)}catch(e){return}const j=JSON.stringify(L);if(j===LASTACT)return;LASTACT=j;escribe('catalogo/activas',{j,ms:Date.now()})}
+let LASTACT='';function activasNube(){if(!ONDB||!DB||!DB.viajes)return;let L;try{L=DB.viajes.filter(activo).map(v=>{const g=sub(v);return {id:v.id,c:String(v.caja||''),o:ACTO.indexOf(g),t:`${ACTC[g]||'⚪'} ${g==='P'?(v.sent||'')+' en planta':(ACTN[g]||GRP[g]||'Sin definir')} · ${v.caja} · ${v.cliente||''}`.trim()}}).sort((a,b)=>(a.o<0?99:a.o)-(b.o<0?99:b.o)||a.c.localeCompare(b.c)).map(({o,...x})=>x);if(window.NAC)L=L.concat(NAC.activas())}catch(e){return}const j=JSON.stringify(L);if(j===LASTACT)return;LASTACT=j;escribe('catalogo/activas',{j,ms:Date.now()})}
 /* archivos que llegan del atajo (cola evq): se pegan al viaje y se borra el aviso */
-function evCola(snap){let n=0;const mk=[];snap.docChanges().forEach(ch=>{if(ch.type==='removed')return;const q=ch.doc.data()||{},id=ch.doc.id;let v=VID(q.vid);if(!v&&q.caja)v=DB.viajes.find(x=>String(x.caja)===String(q.caja)&&activo(x));
+function evCola(snap){let n=0;const mk=[];snap.docChanges().forEach(ch=>{if(ch.type==='removed')return;const q=ch.doc.data()||{},id=ch.doc.id;if(/^nac_/.test(q.vid||''))return;let v=VID(q.vid);if(!v&&q.caja)v=DB.viajes.find(x=>String(x.caja)===String(q.caja)&&activo(x));
   if(!v)return;v.ev=v.ev||[];if(!v.ev.some(x=>x.id===id)){const k0=q.k&&q.k!=='gen'?q.k:(momK(q.mom)||'gen');v.ev.push({id,k:k0,n:String(q.n||'archivo').slice(0,40),tipo:q.tipo==='pdf'?'pdf':'img',t:q.t||'',wa:1});v.hist=v.hist||[];v.hist.push({t:q.t||ahora(),x:`Evidencia desde WhatsApp: ${EVN[k0]||k0||'otro'} (${q.n||'archivo'})`,ms:Date.now()});n++;
    /* si compartiste un papel (CCP, DODA, Entry, carta porte, layout), queda marcado ese paso: tú lo elegiste en el atajo */
    const k=k0;v.d=v.d||{};v.ts=v.ts||{};if(PAPK.has(k)&&docsDe(v).some(x=>x[0]===k)&&!v.d[k]){v.d[k]=q.t||ahora();v.ts[v.sent+':'+k]=Date.now();v.hist.push({t:q.t||ahora(),x:`${v.sent}: ${(docsDe(v).find(x=>x[0]===k)||[])[1]} listo (compartido desde WhatsApp)`,ms:Date.now()});mk.push(v.caja+' '+(EVN[k]||k))}
@@ -635,7 +636,7 @@ function programaRespaldo(ya){if(!ESGAS())return;clearTimeout(RESPT);RESPT=setTi
 function respaldoHoja(ya){const p=datosRespaldo(),j=JSON.stringify(p);if(!ya&&j===RESPH)return;
   google.script.run.withSuccessHandler(()=>{RESPH=j;try{localStorage.setItem('cc_resp',String(Date.now()))}catch(e){}if(ya)toast('Tu hoja de Google ya tiene el respaldo al día');if($('#more').open)pintaMas()})
    .withFailureHandler(e=>{if(ya)toast('No se pudo actualizar la hoja: '+(e&&e.message||e))}).respaldo(j)}
-const enTabla=()=>!!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#tb,#moreB,.fza'));
+const enTabla=()=>!!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#tb,#moreB,.fza,#nacE,#nacH'));
 function repintar(){if(enTabla()){PENDR=true;return}PENDR=false;listas();pintar();if($('#more').open)pintaMas()}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(PENDR&&!enTabla())repintar()},0));
 function iniciarNube(){
@@ -648,7 +649,7 @@ function iniciarNube(){
     if(!snap.metadata.fromCache){clearTimeout(t);NUBEOK=true;marcaGuardado()}if(cambio)repintar()},e=>{clearTimeout(t);$('#saved').textContent='Sin conexión a la nube'});
   ONDB.collection('evq').onSnapshot(s=>{try{evCola(s)}catch(e){console.error(e)}},()=>{});setTimeout(activasNube,4000);fzEscucha();
   ONDB.doc('catalogo/general').onSnapshot(d=>{if(!d.exists)return;const o=JSON.parse(JSON.stringify(d.data()));const j=JSON.stringify(o);if(j===LASTCAT)return;
-    DB.tractos=o.tractos||DB.tractos;DB.cajas=o.cajas||DB.cajas;if(o.fzN){o.fzN.forEach(f=>{const i=DB.fianzas.findIndex(x=>x.id===f.id);if(i<0)DB.fianzas.push(f);else DB.fianzas[i]=f})}DB.conf=o.conf||DB.conf;DB.operadores=o.operadores||DB.operadores;LASTCAT=JSON.stringify(catObj());repintar()},()=>{});
+    if(o.tractos)DB.tractos=[...o.tractos,...(DB.tractos||[]).filter(t=>soloN(t)&&!o.tractos.some(x=>x.num===t.num))];DB.cajas=o.cajas||DB.cajas;if(o.fzN){o.fzN.forEach(f=>{const i=DB.fianzas.findIndex(x=>x.id===f.id);if(i<0)DB.fianzas.push(f);else DB.fianzas[i]=f})}DB.conf=o.conf||DB.conf;DB.operadores=o.operadores||DB.operadores;LASTCAT=JSON.stringify(catObj());repintar()},()=>{});
 }
 /* archivo de guardado en la computadora */
 let FH=null,FHok=false;
@@ -1629,7 +1630,7 @@ function pintaFlo(){const c=C();DB.tractos=DB.tractos||[];DB.operadores=DB.opera
   else if(x==='fun'){const de=b.dataset.de,a=b.dataset.a;if(!de||!a)return;if(!confirmar('fun'+de+'|'+a,`¿«${de}» es la misma persona que «${a}»? Se queda solo «${a}» y sus tractos y cajas activas pasan a ese nombre. El historial no cambia.`))return;
    const o=DB.operadores.find(y=>y.nombre===de),t=DB.operadores.find(y=>y.nombre===a);if(o&&t){if(!t.tel&&o.tel)t.tel=o.tel;if(!t.permisionario&&o.permisionario)t.permisionario=o.permisionario}
    DB.operadores=DB.operadores.filter(y=>y.nombre!==de);DB.tractos.forEach(y=>{if(y.operador===de)y.operador=a});DB.viajes.filter(activo).forEach(v=>['operador','opCita','opExpo'].forEach(k=>{if(v[k]===de)v[k]=a}));fin(`Unido: ahora solo queda ${a}`)}
-  else if(x==='tq'){if(!confirmar('ftq'+n,`¿Quitar el tracto ${n} de la flotilla? Los viajes que ya hizo se quedan igual.`))return;DB.tractos=DB.tractos.filter(t=>t.num!==n);fin('Tracto quitado')}
+  else if(x==='tq'){if(!confirmar('ftq'+n,`¿Quitar el tracto ${n} de la flotilla? Los viajes que ya hizo se quedan igual.`))return;const tq=DB.tractos.find(t=>t.num===n);if(tq&&(tq.ops||[]).length)tq.fuera=true;else DB.tractos=DB.tractos.filter(t=>t.num!==n);fin('Tracto quitado')}
   else if(x==='cq'){if(!confirmar('fcq'+n,`¿Quitar al chofer ${n}? Los viajes que ya hizo se quedan igual.`))return;DB.operadores=DB.operadores.filter(o=>o.nombre!==n);DB.tractos.forEach(t=>{if(nk(t.operador)===nk(n))t.operador=''});fin('Chofer quitado')}};
 }
 function pintaMas(){
@@ -1907,4 +1908,5 @@ async function fzVer(f){let o=document.getElementById('evo');if(o)o.remove();o=d
 </script>
 <script src="lib/bitacora.js"></script>
 <script src="lib/monitoreo.js"></script>
+<script src="lib/nacional.js"></script>
 </body></html>
