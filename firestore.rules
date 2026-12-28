@@ -11,12 +11,24 @@ service cloud.firestore {
     function esReceptor() {
       return request.auth != null && request.auth.uid == 'UID_DEL_RECEPTOR';
     }
+    // Usuario del respaldo diario a Google Drive: solo lee viajes, Flotilla/configuración y la lista de fianzas.
+    function esRespaldo() {
+      return request.auth != null && request.auth.uid == 'UID_DEL_RESPALDO';
+    }
     function momentoValido(k) {
       return k in ['w_sal', 'w_sin', 'w_pan', 'w_bol', 'cp', 'lay', 'ccp', 'doda', 'entry', 'gen'];
     }
 
     match /{document=**} {
       allow read, write: if esLogistica();
+    }
+
+    match /viajes/{id} {
+      allow read: if esRespaldo();
+    }
+
+    match /catalogo/{doc} {
+      allow get: if esRespaldo() && doc in ['general', 'fzpdf'];
     }
 
     match /catalogo/activas {
