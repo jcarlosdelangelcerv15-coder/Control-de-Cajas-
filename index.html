@@ -1898,7 +1898,7 @@ async function fzVer(f){let o=document.getElementById('evo');if(o)o.remove();o=d
  if(!b){g.innerHTML='<p>Este archivo todavía no está cargado en la app. Se carga en ☰ → Fianzas → Cargar fianzas.</p>';return}
  const otro=fzOtro(f),img=!otro&&/^\/9j\//.test(b);url=URL.createObjectURL(blobDe(b,otro?'application/octet-stream':img?'image/jpeg':'application/pdf'));
  const pie=document.createElement('div');pie.className='fzpie';
- const tipo=otro?'application/octet-stream':img?'image/jpeg':'application/pdf',nomF=('Fianza '+f.caja+' vence '+fF(fzISO(venceFz(f)))).replace(/[\\/:*?"<>|]/g,'-')+(otro?(otro.match(/\.[^.]+$/)||[''])[0]:img?'.jpg':'.pdf'),arch=new File([blobDe(b,tipo)],nomF,{type:tipo}),puede=!!(navigator.canShare&&navigator.canShare({files:[arch]}));
+ const tipo=otro?'application/octet-stream':img?'image/jpeg':'application/pdf',nomF=('Fianza '+f.caja+' del '+fF(f.fecha)).replace(/[\\/:*?"<>|]/g,'-')+(otro?(otro.match(/\.[^.]+$/)||[''])[0]:img?'.jpg':'.pdf'),arch=new File([blobDe(b,tipo)],nomF,{type:tipo}),puede=!!(navigator.canShare&&navigator.canShare({files:[arch]}));
  pie.innerHTML=`${puede?'<button class="fzwa">Mandar por WhatsApp</button>':''}<a href="${url}" ${otro?`download="${esc(otro)}"`:'target="_blank"'}>${otro?'Descargar el archivo':img?'Abrir la foto':'Abrir el PDF original'}</a>`;o.appendChild(pie);
  if(puede)pie.querySelector('.fzwa').onclick=()=>navigator.share({files:[arch]}).catch(e=>{if(e&&e.name!=='AbortError')toast('No se pudo compartir. Usa «'+(img?'Abrir la foto':'Abrir el PDF original')+'» y compártelo desde ahí.')});
  if(otro){g.innerHTML=`<p>${esc(otro)}<br>Este tipo de archivo no se ve dentro de la app. Descárgalo para abrirlo.</p>`;return}
