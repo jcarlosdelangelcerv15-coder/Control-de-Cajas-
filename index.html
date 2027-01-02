@@ -741,6 +741,8 @@ const transito=v=>cruzado(v)&&!v.enPl;
 const enPlanta=v=>cruzado(v)&&!!v.enPl;
 const PLS=[['lleg','Llegó a planta'],['carg','Ya está cargada'],['sal','Salió → EXPO']];
 const plN=(v,k,n)=>k==='carg'&&v&&v.cliente==='JAC'?'Ya descargó':n;
+/* día y hora de la cita; sin hora va al final de su día, sin cita al final de todas */
+const ordCita=v=>(v.citaF||'9999')+' '+(v.citaH?String(v.citaH).padStart(5,'0'):'99');
 const fOrd=v=>v.enganche||v.citaF||v.entrega||'';
 function venceFz(f){const[y,m,d]=f.fecha.split('-').map(Number);const dt=new Date(y,m,d);if(dt.getDate()!==d)dt.setDate(0);return dt}
 /* registro documental: cuenta la de fecha más reciente según el papel; si su pedimento ya salió antes, se anota solo en su detalle */
@@ -764,7 +766,7 @@ function filas(){
   if(DONDE)L=L.filter(v=>activo(v)&&rutaK(v)===DONDE);if(q)L=L.filter(v=>q.split(/\s+/).every(w=>[v.caja,placaDe(v.caja),v.unidad,v.operador,v.permisionario,v.fact,v.gt,v.ccp,v.notas,v.ubic,v.estatus,v.cliente].join(' ').toLowerCase().includes(w)));
   if(ORD.k)L=[...L].sort((a,b)=>String(a[ORD.k]??'').localeCompare(String(b[ORD.k]??''),'es',{numeric:true})*ORD.d);
   else if(F==='all'||F==='cob')L=[...L].sort((a,b)=>fOrd(b).localeCompare(fOrd(a)));
-  else L=[...L].sort((a,b)=>('ITMCPRSN'.indexOf(sub(a))-'ITMCPRSN'.indexOf(sub(b)))||((b.prio?1:0)-(a.prio?1:0))||(a.sent===b.sent?0:a.sent==='Impo'?-1:1)||(a.citaF||'9').localeCompare(b.citaF||'9')||String(a.caja).localeCompare(String(b.caja)));
+  else L=[...L].sort((a,b)=>('ITMCPRSN'.indexOf(sub(a))-'ITMCPRSN'.indexOf(sub(b)))||((b.prio?1:0)-(a.prio?1:0))||(a.sent===b.sent?0:a.sent==='Impo'?-1:1)||ordCita(a).localeCompare(ordCita(b))||String(a.caja).localeCompare(String(b.caja)));
   return L;
 }
 function celda(v,[k,,t,w]){
