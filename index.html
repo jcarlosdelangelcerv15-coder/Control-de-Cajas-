@@ -406,7 +406,7 @@ td.nt .nth{display:flex;justify-content:space-between;align-items:center;font-si
 .fza #fzQ{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:11px 12px;margin-top:8px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
 .fza .fzt{font-size:13px;font-weight:700;color:var(--soft);margin:14px 0 2px}.fza .fzr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}.fza .fzt+.fzr{border-top:0}.fza .off{opacity:.5;pointer-events:none}.fza .fzal{color:var(--warn);font-weight:700}.fza .fzm [data-fzo]{margin:8px 0;font-size:14px}.fza .fzv{white-space:nowrap}.fza .mut{font-style:normal}.fza .fzok{width:100%;padding:10px;margin-top:6px}
 .fza .fzm label{display:block;font-size:13px;font-weight:600;margin:6px 0}.fza .fzm input{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:8px;margin-top:3px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
-#evo .fzpg{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}#evo .fzpg img{flex:none;display:block;height:auto;max-width:900px;margin:0 auto}.fza .fzm img{display:block;width:100%;max-width:420px;margin:6px 0;border:1px solid var(--line);border-radius:8px}#evo .fzpg canvas{display:block;width:100%;max-width:900px;margin:0 auto 8px;background:#fff}#evo .fzpg p{color:#fff;text-align:center;padding:40px 20px}#evo .fzpie{padding:10px 14px calc(10px + env(safe-area-inset-bottom));text-align:center}#evo .fzpie a{color:#fff;font-weight:700}
+#evo .fzpg{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}#evo .fzpg img{flex:none;display:block;height:auto;max-width:900px;margin:0 auto}.fza .fzm img{display:block;width:100%;max-width:420px;margin:6px 0;border:1px solid var(--line);border-radius:8px}#evo .fzpg canvas{display:block;width:100%;max-width:900px;margin:0 auto 8px;background:#fff}#evo .fzpg p{color:#fff;text-align:center;padding:40px 20px}#evo .fzre{display:block;margin:0 auto;min-height:46px;font-size:16px;padding:10px 20px}#evo .fzpie{padding:10px 14px calc(10px + env(safe-area-inset-bottom));text-align:center}#evo .fzpie a{color:#fff;font-weight:700}
 .nodu .sdu,.sv #bNew,.sv #bGT{display:none!important}
 .sv #tb input,.sv #tb select,.sv #tb textarea,.sv .flo input,.sv .flo select{pointer-events:none}.sv .evb,.sv .evx,.sv .ntb{display:none!important}
 .usr .in{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:11px 12px;margin-top:4px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
@@ -417,7 +417,7 @@ td.nt .nth{display:flex;justify-content:space-between;align-items:center;font-si
 </style>
 <script>
 /* Firebase: misma interfaz que usa la app (collection/onSnapshot, doc/set) */
-window.APPV='1798529120';
+window.APPV='1798879500';
 (function(){function chk(){if(!/^https?:/.test(location.protocol))return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(!t||t===window.APPV)return;const k='appv_'+t;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+t)}).catch(()=>{})}
  chk();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(chk,5*60*1000)})();
 /* Permisos: el dueño ve y cambia todo; los demás según usuarios/{uid}. Quien manda son las reglas de Firestore; esto solo acomoda la pantalla. */
@@ -448,6 +448,12 @@ async function permEntra(fs,u){const K='perm_'+u.uid,J=JSON.stringify;let c=null
   else{let p,mala=false;try{p=await permLee(fs,u);const t=invLee();if(!p&&t){try{p=await invUsa(fs,u,t);invQuita()}catch(e){if(e&&e.code==='unavailable')throw e;invQuita();mala=true}}}catch(e){permEspera(fs,u,true);return false}if(!p){permEspera(fs,u,false,mala);return false}pon(p);PERM=p}
   invQuita();if(!PERM.dueno)fs.doc('usuarios/'+u.uid).onSnapshot({includeMetadataChanges:true},d=>{if(!d.metadata.fromCache)cambio(d.exists?permDe(u.uid,d.data()):null)},()=>{});
   document.body.classList.toggle('sv',!puede('laredo','gestionar')&&!puede('nacional','gestionar'));document.body.classList.toggle('nodu',!PERM.dueno);if(!PERM.dueno){const q=document.querySelector('#more summary');if(q&&q.firstChild)q.firstChild.textContent='Tu cuenta '}return true}
+/* Lectura de un archivo: si la conexión de Firebase se quedó dormida (pasa en iPhone al volver a la app), lo pide directo al servidor */
+const fsVal=v=>'mapValue' in v?fsObj(v.mapValue.fields):'arrayValue' in v?(v.arrayValue.values||[]).map(fsVal):'integerValue' in v?+v.integerValue:'nullValue' in v?null:Object.values(v)[0],fsObj=f=>Object.fromEntries(Object.entries(f||{}).map(([k,v])=>[k,fsVal(v)]));
+async function fsDirecto(p){const u=firebase.auth().currentUser;if(!u)throw {code:'unauthenticated'};const t=await conLimite(u.getIdToken(),10000);
+  const r=await conLimite(fetch(`${window.FS_REST||'https://firestore.googleapis.com'}/v1/projects/${firebase.app().options.projectId}/databases/(default)/documents/${p.split('/').map(encodeURIComponent).join('/')}`,{headers:{Authorization:'Bearer '+t},cache:'no-store'}),30000);
+  if(r.status===404)return {exists:false,data:()=>undefined};if(!r.ok)throw {code:r.status===403?'permission-denied':r.status===401?'unauthenticated':'unavailable'};const o=fsObj((await conLimite(r.json(),30000)).fields);return {exists:true,data:()=>o}}
+const fsLee=(fs,p)=>conLimite(fs.doc(p).get(),8000).catch(e=>{if(e&&e.code==='permission-denied')throw e;return fsDirecto(p)});
 window.FBDB=function(){
   if(!window.firebase||!window.FB_CONFIG)return Promise.resolve(null);
   if(!firebase.apps.length)firebase.initializeApp(window.FB_CONFIG);
@@ -455,7 +461,7 @@ window.FBDB=function(){
   try{fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
   const api={
     collection:(n)=>({onSnapshot:(cb,er)=>fs.collection(n).onSnapshot({includeMetadataChanges:true},cb,er)}),
-    doc:(p)=>({set:(o)=>fs.doc(p).set(o),cambia:(A)=>fs.doc(p).update(...A),get:()=>fs.doc(p).get(),del:()=>fs.doc(p).delete(),onSnapshot:(cb,er)=>fs.doc(p).onSnapshot(cb,er||(()=>{}))}),
+    doc:(p)=>({set:(o)=>fs.doc(p).set(o),cambia:(A)=>fs.doc(p).update(...A),get:()=>fsLee(fs,p),del:()=>fs.doc(p).delete(),onSnapshot:(cb,er)=>fs.doc(p).onSnapshot(cb,er||(()=>{}))}),
     fs
   };
   return new Promise(res=>{
@@ -542,7 +548,7 @@ document.addEventListener('click',e=>{if(e.target&&e.target.id==='fbOut'){if(con
  <div id="info"></div>
  <div class="sheet"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
  <div class="pager" id="pager"></div>
- <details class="more" id="more"><summary>Más: respaldo, Drive y listas <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 29-dic 01:25</span></summary><div id="moreB"></div></details>
+ <details class="more" id="more"><summary>Más: respaldo, Drive y listas <span style="font-weight:400;color:#8a94a6;font-size:.8em">· versión 2-ene 02:45</span></summary><div id="moreB"></div></details>
 </main>
 <div class="toast" id="toast"></div>
 <script id="datos" type="application/json">null</script>
@@ -1959,7 +1965,8 @@ async function fzTrae(k){if(ONDB){const d=await ONDB.doc(fzDoc(k)).get();return 
 async function fzVer(f){let o=document.getElementById('evo');if(o)o.remove();o=document.createElement('div');o.id='evo';
  o.innerHTML=`<div class="evh"><b>${esc(f.caja)}</b><span>Fianza del ${esc(fF(f.fecha))} · ${fzISO(venceFz(f))<hoyISO()?'venció':'vence'} ${esc(fF(fzISO(venceFz(f))))}<br>Pedimento ${esc(f.ped||'—')}</span><button id="evc">Cerrar</button></div><div class="fzpg"><p>Abriendo…</p></div>`;document.body.appendChild(o);let url='';
  o.querySelector('#evc').onclick=()=>{o.remove();if(url)URL.revokeObjectURL(url)};const g=o.querySelector('.fzpg');let b=null;
- try{b=await fzTrae(f.pdf)}catch(e){g.innerHTML='<p>No se pudo abrir. Revisa tu internet.</p>';return}
+ try{b=await fzTrae(f.pdf)}catch(e){if(!o.isConnected)return;const c=e&&e.code;g.innerHTML=`<p>${c==='permission-denied'?'Tu cuenta no tiene permiso para ver este archivo.':c==='unauthenticated'?'Tu sesión se cerró. Cierra la app, ábrela otra vez e inicia sesión.':'No se pudo bajar el archivo. Puede ser el internet.'}</p>${c==='permission-denied'?'':'<button class="btn fzre">Intentar otra vez</button>'}`;const q=g.querySelector('.fzre');if(q)q.onclick=()=>fzVer(f);return}
+ if(!o.isConnected)return;
  if(!b){g.innerHTML='<p>Este archivo todavía no está cargado en la app. Se carga en ☰ → Fianzas → Cargar fianzas.</p>';return}
  const otro=fzOtro(f),img=!otro&&/^\/9j\//.test(b);url=URL.createObjectURL(blobDe(b,otro?'application/octet-stream':img?'image/jpeg':'application/pdf'));
  const pie=document.createElement('div');pie.className='fzpie';
